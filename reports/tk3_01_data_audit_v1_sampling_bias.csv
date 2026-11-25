@@ -1,0 +1,41 @@
+group,metric,key,n,pct
+raw_all,search_mode,recent,5232,55.8
+raw_all,search_mode,reply_crawl,4063,43.4
+raw_all,search_mode,top,73,0.8
+raw_all,query_membership,anggaran MBG 2027,1034,11.0
+raw_all,query_membership,MBG 2027,1357,14.5
+raw_all,query_membership,anggaran BGN 2027,742,7.9
+raw_all,query_membership,makan bergizi gratis 2027,188,2.0
+raw_all,query_membership,MBG 240 triliun,518,5.5
+raw_all,query_membership,MBG 232 triliun,224,2.4
+raw_all,query_membership,RAPBN 2027 MBG,152,1.6
+raw_all,query_membership,RKA BGN 2027,61,0.7
+raw_all,query_membership,efisiensi anggaran MBG,662,7.1
+raw_all,query_membership,MBG anggaran pendidikan,2661,28.4
+raw_all,query_membership,MBG dana pendidikan,1159,12.4
+raw_all,query_membership,anggaran MBG dipangkas,463,4.9
+raw_all,units_without_query,,4063,43.4
+raw_all,peak_day_share,2026-09-30,2253,24.0
+raw_all,peak_to_median_day,,2253,9.37
+raw_all,top10_thread_share,,2044,21.8
+raw_all,authors_with_one_unit,,6060,88.1
+in_final,search_mode,recent,2849,83.5
+in_final,search_mode,reply_crawl,509,14.9
+in_final,search_mode,top,55,1.6
+in_final,query_membership,anggaran MBG 2027,329,9.6
+in_final,query_membership,MBG 2027,487,14.3
+in_final,query_membership,anggaran BGN 2027,196,5.7
+in_final,query_membership,makan bergizi gratis 2027,97,2.8
+in_final,query_membership,MBG 240 triliun,176,5.2
+in_final,query_membership,MBG 232 triliun,81,2.4
+in_final,query_membership,RAPBN 2027 MBG,34,1.0
+in_final,query_membership,RKA BGN 2027,20,0.6
+in_final,query_membership,efisiensi anggaran MBG,441,12.9
+in_final,query_membership,MBG anggaran pendidikan,1191,34.9
+in_final,query_membership,MBG dana pendidikan,881,25.8
+in_final,query_membership,anggaran MBG dipangkas,362,10.6
+in_final,units_without_query,,509,14.9
+in_final,peak_day_share,2026-09-30,324,9.5
+in_final,peak_to_median_day,,324,2.77
+in_final,top10_thread_share,,269,7.9
+in_final,authors_with_one_unit,,2478,87.8

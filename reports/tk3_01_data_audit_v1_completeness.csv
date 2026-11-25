@@ -1,0 +1,5 @@
+group,units,replies_and_self_threads,parent_in_data,parent_missing_pct,root_in_data,root_missing_pct,distinct_threads,threads_with_root_in_data,reply_crawl_share_pct
+raw_all,9368,7172,4341,39.5,4157,42.0,4687,2196,43.4
+in_all,8759,6909,4170,39.6,3987,42.3,4266,1858,44.4
+in_clean,6762,5968,4024,32.6,3925,34.2,2437,803,57.0
+in_final,3413,2622,678,74.1,579,77.9,2430,796,14.9

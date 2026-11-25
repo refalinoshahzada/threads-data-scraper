@@ -1,0 +1,51 @@
+{
+  "pipeline": {
+    "script": "01_data_audit_v1.py",
+    "path": "analysis/01_data_audit_v1.py",
+    "script_sha256": "99caefb213bf3365349172c32bcb8bb4f5ab70a1df3b5b955f3a8bd725626c4d",
+    "helpers": {
+      "analysis/tk3_charts.py": "d2f1a7d1b628cc58ae4c4352924d1e31675c9aa9e184f895f8cf0eaa875a30f6",
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
+    },
+    "git": {
+      "commit": "974cc4165a86a590a70c49066063d63e9c3a2a58",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-25T15:47:13+00:00",
+  "inputs": {
+    "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "metadata/preprocessing_manifest_pp3.json": "5a89da0cc7644d67fd9bd1e6ee9aa5790c357f51195ba7686ff562d00d81a2b9",
+    "reports/funnel_pp3.csv": "90a4042c79e9501416cd85eb346bb6b926b567895c5910c405a93cde2c73e71f",
+    "keywords.txt": "7015d99dfbe6e3a0a4f03e29016793f96443a72b27fa64064132059628dec03b"
+  },
+  "parameters": {
+    "version": "1.0",
+    "window_wib": [
+      "2026-09-03 00:00:00+07:00",
+      "2026-09-30 23:59:59+07:00"
+    ]
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "raw_rows": 9368,
+    "final_rows": 3413,
+    "checks": 21,
+    "checks_with_issues": 6
+  },
+  "outputs": {
+    "reports/tk3_01_data_audit_v1_schema.csv": "938a6b3e300d07808b720b0c0d18a7f22d4deae75498be1eb1f3f25dd0fcd324",
+    "reports/tk3_01_data_audit_v1_validity.csv": "7eaceaed053cfefcd781007765abe0601ad160e10e3941e9e6c9c7300f675361",
+    "reports/tk3_01_data_audit_v1_completeness.csv": "535829071389f398465176f539c63c5ccee31ea73e70384b6b00f34afacf95d6",
+    "reports/tk3_01_data_audit_v1_filter_impact.csv": "34df16bf2d8a15caa8b5240b2f66dce9e173ebc8e59dca34e9e851fa2c6aec6a",
+    "reports/tk3_01_data_audit_v1_sampling_bias.csv": "940112404ade31cabf2370483277aa779a5f9b0734f73beda3680f9971d963b5",
+    "reports/figures/tk3_01_funnel_pp3.svg": "955b2ed86241a7a8a99b9a00de881e7ddf4b4035560116d6df6a7b7ff24bdb0a",
+    "reports/figures/tk3_01_query_membership_raw.svg": "1507be0bc9842b55efddb9f0bb24133ec3e59836400be5484445a6aea70e4d78",
+    "reports/tk3_01_data_audit_v1_summary.json": "fdfa6328e45cdd2c16ba4b59f9006339661a9b0adc8a514acd40bd2fad3a0f5a"
+  }
+}

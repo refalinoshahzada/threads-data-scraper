@@ -1,0 +1,67 @@
+{
+  "pipeline": {
+    "script": "02_descriptive_v1.py",
+    "path": "analysis/02_descriptive_v1.py",
+    "script_sha256": "66979b9c5bfacef183e11a769297878028b868fe5abfa3652b09afcfd02c73cd",
+    "helpers": {
+      "analysis/tk3_charts.py": "d2f1a7d1b628cc58ae4c4352924d1e31675c9aa9e184f895f8cf0eaa875a30f6",
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
+    },
+    "git": {
+      "commit": "974cc4165a86a590a70c49066063d63e9c3a2a58",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-25T15:47:14+00:00",
+  "inputs": {
+    "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "metadata/preprocessing_manifest_pp3.json": "5a89da0cc7644d67fd9bd1e6ee9aa5790c357f51195ba7686ff562d00d81a2b9",
+    "resources/stopwords_id.txt": "a42f19f5ca6179e43b78c6e730fc10ad190e4c7a1908b8c2833f59233ec7173f",
+    "keywords.txt": "7015d99dfbe6e3a0a4f03e29016793f96443a72b27fa64064132059628dec03b"
+  },
+  "parameters": {
+    "version": "1.0",
+    "top_n": 20,
+    "min_token_len": 3,
+    "indicators": {
+      "angka_anggaran (triliun/miliar/Rp)": "triliun|miliar|\\brp\\s?\\d|\\b\\d+\\s?t\\b",
+      "pendidikan (sekolah/guru/siswa)": "pendidikan|sekolah|guru|siswa|murid|beasiswa",
+      "efisiensi_pemangkasan": "efisien|pangkas|dipotong|potong|hemat",
+      "keracunan_mutu_makanan": "keracun|basi|mentah|higien|kualitas",
+      "korupsi_transparansi": "korup|mark ?up|transparan|audit|kpk",
+      "utang_apbn_pajak": "utang|hutang|apbn|defisit|pajak"
+    }
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "final_units": 3413,
+    "tables": 12,
+    "figures": 6
+  },
+  "outputs": {
+    "reports/tk3_02_descriptive_v1_characteristics.csv": "16c54dcf1c3652db13cc69d24b67704339be8caaed633dffd2ae64599acb2498",
+    "reports/tk3_02_descriptive_v1_thread_structure.csv": "ca0b5af78328fb4dc8494fdf9e35265e9358ba24d5eabe287ab4fb7f404369e4",
+    "reports/tk3_02_descriptive_v1_daily.csv": "51aba8a0df15dbb4764ae27090396392d88fd029f3d8e0e3fb8856cd1f5ec0ad",
+    "reports/tk3_02_descriptive_v1_hourly.csv": "8f1ab0dad6c628440cedfe7443874c55d0759b781fe163ec93902294b81c2ec4",
+    "reports/tk3_02_descriptive_v1_weekday.csv": "78be348705f068267741f0e7f48bd3ecd0eab6596a08c69b2134dfa2dd412c94",
+    "reports/tk3_02_descriptive_v1_terms.csv": "52304602e2d63f10fdfed6ff6d1d1d1253b3452a3dcd6d3340c44c9c0f482fbe",
+    "reports/tk3_02_descriptive_v1_hashtags.csv": "3f3c935a84a3dd3ee5bb253474b94c48fc8c8848531a45939faa7e2d71374de2",
+    "reports/tk3_02_descriptive_v1_lexical_indicators.csv": "3fb09a7d4399e66f47d532baa13c9d09368ad9605a399a45cf282292aa6f7d10",
+    "reports/tk3_02_descriptive_v1_length.csv": "45897b322bacdd7094ebec426ecd7f88e1fedfbc3d9a748f5c3453ffd439ae04",
+    "reports/tk3_02_descriptive_v1_engagement.csv": "1472e21e25087985f78a5f9c2c6c15acb09b75389e947eb14e1ece1ab2c0a4b6",
+    "reports/tk3_02_descriptive_v1_engagement_concentration.csv": "36c0511b26551aecafb37a00cb31944fe98b04e860fb7f024b8de7a2f19e7f44",
+    "reports/tk3_02_descriptive_v1_likes_bins.csv": "0bbc6fd2a34aa6550e0cb4de56704148ae32f60aa871fccfb900043dd4611a63",
+    "reports/figures/tk3_02_daily_final_by_type.svg": "5cb415315fff36513bb82ae11c0c6e68cff219646cce199eb939df97dd9718e0",
+    "reports/figures/tk3_02_hourly_final.svg": "d9128850b5109d46fc77239e2977cba25e06fad60b9bb7f1198e66da18abba12",
+    "reports/figures/tk3_02_lexical_indicators.svg": "e0cca0174071fc53a0049e0f1928a263c89c77338c7f186fd48ca8a4efc0566b",
+    "reports/figures/tk3_02_likes_distribution.svg": "fba6b706b4de14609075b6b320cbac3943218366426c2dd5a0592683bc0c7670",
+    "reports/figures/tk3_02_top_hashtags.svg": "08c3a21260cc7719e4bfde636de97c845b55bfa1b59e3fdce6e4466eb03eb9d9",
+    "reports/figures/tk3_02_top_terms.svg": "57ed6c1a951ea1e2afba888dbde1887939dd4b017b655c65899df476bb3bedda",
+    "reports/tk3_02_descriptive_v1_summary.json": "c0154a2865471fe61e6a1158d5013fde076939ba671fd9a576a2c467797a0a20"
+  }
+}

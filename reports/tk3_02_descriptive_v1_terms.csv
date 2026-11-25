@@ -1,0 +1,61 @@
+list,rank,term,units,pct
+unigram_all,1,mbg,3267,95.7
+unigram_all,2,anggaran,2002,58.7
+unigram_all,3,pendidikan,1893,55.5
+unigram_all,4,dana,890,26.1
+unigram_all,5,program,771,22.6
+unigram_all,6,gratis,556,16.3
+unigram_all,7,aja,495,14.5
+unigram_all,8,kopdes,470,13.8
+unigram_all,9,efisiensi,457,13.4
+unigram_all,10,sekolah,425,12.5
+unigram_all,11,makan,412,12.1
+unigram_all,12,pemerintah,409,12.0
+unigram_all,13,kesehatan,405,11.9
+unigram_all,14,gak,399,11.7
+unigram_all,15,dipangkas,387,11.3
+unigram_all,16,triliun,386,11.3
+unigram_all,17,bgn,384,11.3
+unigram_all,18,keracunan,349,10.2
+unigram_all,19,apbn,335,9.8
+unigram_all,20,anak,328,9.6
+unigram_excluding_query_words,1,program,771,22.6
+unigram_excluding_query_words,2,aja,495,14.5
+unigram_excluding_query_words,3,kopdes,470,13.8
+unigram_excluding_query_words,4,sekolah,425,12.5
+unigram_excluding_query_words,5,pemerintah,409,12.0
+unigram_excluding_query_words,6,kesehatan,405,11.9
+unigram_excluding_query_words,7,gak,399,11.7
+unigram_excluding_query_words,8,keracunan,349,10.2
+unigram_excluding_query_words,9,apbn,335,9.8
+unigram_excluding_query_words,10,anak,328,9.6
+unigram_excluding_query_words,11,rakyat,322,9.4
+unigram_excluding_query_words,12,nya,304,8.9
+unigram_excluding_query_words,13,negara,295,8.6
+unigram_excluding_query_words,14,bencana,293,8.6
+unigram_excluding_query_words,15,indonesia,285,8.4
+unigram_excluding_query_words,16,udah,255,7.5
+unigram_excluding_query_words,17,kalo,244,7.1
+unigram_excluding_query_words,18,gizi,242,7.1
+unigram_excluding_query_words,19,presiden,231,6.8
+unigram_excluding_query_words,20,guru,230,6.7
+bigram_excluding_query_words,1,gizi nasional,87,2.5
+bigram_excluding_query_words,2,badan gizi,81,2.4
+bigram_excluding_query_words,3,anak anak,71,2.1
+bigram_excluding_query_words,4,gaji guru,65,1.9
+bigram_excluding_query_words,5,juta mahasiswa,60,1.8
+bigram_excluding_query_words,6,penerima manfaat,60,1.8
+bigram_excluding_query_words,7,penanggulangan bencana,54,1.6
+bigram_excluding_query_words,8,tata kelola,49,1.4
+bigram_excluding_query_words,9,pemenuhan gizi,45,1.3
+bigram_excluding_query_words,10,juta penerima,44,1.3
+bigram_excluding_query_words,11,anak keracunan,42,1.2
+bigram_excluding_query_words,12,bencana alam,42,1.2
+bigram_excluding_query_words,13,komisi dpr,40,1.2
+bigram_excluding_query_words,14,program prioritas,39,1.1
+bigram_excluding_query_words,15,pelaksanaan program,39,1.1
+bigram_excluding_query_words,16,merah putih,38,1.1
+bigram_excluding_query_words,17,orang tua,38,1.1
+bigram_excluding_query_words,18,presiden prabowo,37,1.1
+bigram_excluding_query_words,19,sekolah rakyat,36,1.1
+bigram_excluding_query_words,20,mitigasi bencana,35,1.0

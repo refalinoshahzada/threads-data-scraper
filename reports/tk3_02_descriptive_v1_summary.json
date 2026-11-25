@@ -1,0 +1,12 @@
+{
+  "final_units": 3413,
+  "unique_authors": 2823,
+  "unique_threads": 2430,
+  "peak_days": {
+    "2026-09-30": 324,
+    "2026-09-06": 224,
+    "2026-09-07": 189
+  },
+  "network_note": "No user-user network was collected; only reply-thread structure is described.",
+  "indicators_are_not_topics": true
+}

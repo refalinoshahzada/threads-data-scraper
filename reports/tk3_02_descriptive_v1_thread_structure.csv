@@ -1,0 +1,10 @@
+measure,threads,units
+threads with 1 unit(s) in final,2087,2087
+threads with 2 unit(s) in final,197,394
+threads with 3-5 unit(s) in final,104,365
+threads with 6-10 unit(s) in final,23,177
+threads with >10 unit(s) in final,19,390
+largest thread (units in final),1,51
+final units that are the thread root,0,791
+final threads whose root is in the dataset,796,0
+final threads whose root is NOT in the dataset,1634,0

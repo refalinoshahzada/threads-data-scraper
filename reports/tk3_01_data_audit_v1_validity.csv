@@ -1,0 +1,22 @@
+check,description,n_checked,n_violations,handled_by,violation_pct,status
+unit_id_unique,unit_id is unique,9368,0,preprocess_v3 step1: run stops,0.0,OK
+ids_digit_only,unit_id/parent_id/root_id are digit strings,9368,0,preprocess_v3 step1: run stops,0.0,OK
+platform_threads,platform is threads,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+unit_type_valid,unit_type is post/reply/self_thread,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+created_at_wib_valid,created_at_wib parses,9368,0,preprocess_v3 step1: run stops,0.0,OK
+created_at_utc_valid,created_at_utc parses,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+utc_wib_consistent,UTC and WIB timestamps agree (<= 1 s),9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+inside_window,created inside 3-30 Sep 2026 WIB,9368,0,flag_out_of_window (outside in_all),0.0,OK
+engagement_valid,all four engagement counts are non-negative numbers,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+text_present,text is not empty,9368,81,flag_text_missing (outside in_all),0.86,ISSUE (handled)
+text_has_words,text has words after URL/mention masking,9287,16,flag_no_words (outside in_all),0.17,ISSUE (handled)
+post_without_parent,posts have no parent_id,2196,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+reply_with_parent,replies/self-threads have a parent_id,7172,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+scraped_after_created,scraped_at_utc is not before created_at_utc,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+author_hash_valid,author_hash is a 64-hex pseudonym,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+permalink_https,permalink is an https URL,9368,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+search_units_have_keywords,units found by search carry matched_keywords,5305,0,audit only; no preprocessing rule needed (0 violations required),0.0,OK
+off_topic_mbg,text is not an unrelated 'MBG 2027' (Malaysia),9368,5,flag_offtopic (outside in_all),0.05,ISSUE (handled)
+raw_text_duplicate,exact duplicate of an earlier raw text,9287,476,see model_text_duplicate,5.13,ISSUE (handled)
+model_text_duplicate,identical model text (case/URL/mention masked) beyond the kept copy,9368,507,flag_dup_text (one copy kept),5.41,ISSUE (handled)
+same_author_duplicate,same author repeats the same model text,9368,149,flag_dup_same_author (kept in in_all),1.59,ISSUE (handled)

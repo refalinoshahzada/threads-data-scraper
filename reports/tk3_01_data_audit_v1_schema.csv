@@ -1,0 +1,18 @@
+column,expected,non_null,missing_n,missing_pct,unique_n,violations
+platform,category = threads,9368,0,0.0,1,0
+unit_id,"digit string, unique",9368,0,0.0,9368,0
+unit_type,post | reply | self_thread,9368,0,0.0,3,0
+parent_id,"digit string, empty for posts",7172,2196,23.44,3463,0
+root_id,digit string,7581,1787,19.08,3129,0
+text,string,9287,81,0.86,8811,81
+created_at_utc,ISO timestamp,9368,0,0.0,9161,0
+created_at_wib,"ISO timestamp, inside window",9368,0,0.0,9161,0
+like_count,non-negative integer,9368,0,0.0,212,0
+reply_count,non-negative integer,9368,0,0.0,64,0
+repost_count,non-negative integer,9368,0,0.0,65,0
+quote_count,non-negative integer,9368,0,0.0,22,0
+permalink,https URL,9368,0,0.0,9368,0
+author_hash,64-hex pseudonym,9368,0,0.0,6880,0
+matched_keywords,; separated query list,5305,4063,43.37,151,0
+search_mode,recent | top | reply_crawl,9368,0,0.0,3,0
+scraped_at_utc,ISO timestamp,9368,0,0.0,1409,0

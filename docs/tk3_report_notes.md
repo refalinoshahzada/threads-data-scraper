@@ -39,7 +39,9 @@ RQ (dari TK1/TK2): **RQ1** distribusi sentimen positif/negatif/netral terhadap a
 
 Rubrik tingkat tertinggi menuntut: isu kualitas dinilai sistematis, pra-pemrosesan dijelaskan, bukti bahwa data cocok untuk analisis, dan bias/batas dijelaskan. Semuanya sudah ada.
 
-**Funnel 9.368 → 3.413** (tampilkan sebagai tabel/diagram aliran): teks kosong −81; tanpa kata −16; off-topic −5; duplikat teks −507 (→ 8.759); bot Meta AI −818; hashtag kampanye −1.079; penulis repetitif −100 (→ 6.762); teks sendiri tidak menyebut MBG −3.349 (→ **3.413**, 36,4% dari ekspor). Tiap langkah punya alasan di [preprocessing_protocol.md](preprocessing_protocol.md) §4.
+Bahan rinci dan interpretasi per pemeriksaan ada di [tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md) Bagian A (21 pemeriksaan validitas, kelengkapan konteks, dampak penyaringan per kelompok, bias sampling).
+
+**Funnel 9.368 → 3.413** (tampilkan sebagai tabel/diagram aliran; gambar `tk3_01_funnel_pp3.svg`): teks kosong −81; tanpa kata −16; off-topic −5; duplikat teks −507 (→ 8.759); bot Meta AI −818; hashtag kampanye −1.079; penulis repetitif −100 (→ 6.762); teks sendiri tidak menyebut MBG −3.349 (→ **3.413**, 36,4% dari ekspor). Tiap langkah punya alasan di [preprocessing_protocol.md](preprocessing_protocol.md) §4.
 
 **Pernyataan kunci untuk menjustifikasi penyusutan** (pertanyaan yang pasti muncul: "kenapa data berkurang banyak?"):
 - Ekspor berisi 6.835 reply dari *reply crawl*; banyak tidak menyebut topik. Ekspor tidak pernah berarti "semua pembicaraan tentang MBG".
@@ -52,6 +54,8 @@ Rubrik tingkat tertinggi menuntut: isu kualitas dinilai sistematis, pra-pemroses
 **Bias dan batas data:** pencarian berbasis kata kunci dan antarmuka (12 kueri; urutan Top/Recent; batas crawl reply); pengguna Threads yang membahas MBG tidak mewakili warga; **konteks reply tidak lengkap** (74% parent dan 78% root tidak ada di data pada reply korpus final); lonjakan 30 September (324 unit, 9,5%; 22% pada `in_all`); teks berulang bisa sah (repost) maupun terkoordinasi; engagement sangat miring (59% tanpa like, median 0, p90 = 8).
 
 ## 5. Bahan Deskriptif (rubrik kriteria 2, 10 poin) — karakteristik korpus final (n = 3.413)
+
+**Sumber lengkap beserta interpretasi: [tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md)** (Bagian A = §3.1, Bagian B = §3.2; 12 tabel dan 8 gambar di `reports/` dan `reports/figures/`). Ringkasan angka:
 
 | Ukuran | Nilai |
 |---|---|

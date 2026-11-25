@@ -1,0 +1,13 @@
+indicator,group,units,pct
+angka_anggaran (triliun/miliar/Rp),raw_all,2174,23.2
+angka_anggaran (triliun/miliar/Rp),in_final,655,19.2
+pendidikan (sekolah/guru/siswa),raw_all,4269,45.6
+pendidikan (sekolah/guru/siswa),in_final,2127,62.3
+efisiensi_pemangkasan,raw_all,1501,16.0
+efisiensi_pemangkasan,in_final,1065,31.2
+keracunan_mutu_makanan,raw_all,795,8.5
+keracunan_mutu_makanan,in_final,444,13.0
+korupsi_transparansi,raw_all,1277,13.6
+korupsi_transparansi,in_final,371,10.9
+utang_apbn_pajak,raw_all,1499,16.0
+utang_apbn_pajak,in_final,547,16.0

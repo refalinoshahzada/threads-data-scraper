@@ -6,7 +6,7 @@ Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang
 
 1. **Koleksi**: `scraper.py` (Selenium + Chrome login) mencari 12 kueri di `keywords.txt`, meng-crawl reply, lalu menulis `output/threads_raw.csv` (17 kolom) dan `output/threads_dataset.csv` (6 kolom). Panduan langkah demi langkah ada di **[docs/collection_pipeline.md](docs/collection_pipeline.md)**.
 2. **Pembekuan**: ekspor disalin ke `data/raw/` dan hash-nya dicatat di `metadata/`.
-3. **Preprocessing**: `preprocessing/preprocess_v3.py` (iterasi 3) menambah flag, relevansi, dan teks model, lalu menulis **satu** dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` dan `preprocess_v2.py` adalah iterasi sebelumnya (keluarannya `pp1`/`pp2` tidak diubah). Protokol lengkap dan bukti: **[docs/preprocessing_protocol.md](docs/preprocessing_protocol.md)**.
+3. **Preprocessing**: `preprocessing/preprocess_v3.py` (iterasi 3) menambah flag, relevansi, dan teks model, lalu menulis **satu** dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` dan `preprocess_v2.py` adalah iterasi sebelumnya (keluarannya `pp1`/`pp2` tidak diubah). Protokol lengkap dan bukti: **[docs/preprocessing_protocol.md](docs/preprocessing_protocol.md)**. Bagian awal TK3 (§3.1 persiapan/validasi dan §3.2 deskriptif): `analysis/01_data_audit_v1.py` dan `analysis/02_descriptive_v1.py`; hasil dan interpretasi di **[docs/tk3_data_audit_and_descriptive.md](docs/tk3_data_audit_and_descriptive.md)**.
 
 Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik; yang dipublikasikan hanya kode, dokumentasi, dan ringkasan agregat.
 
@@ -20,6 +20,8 @@ Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python preprocessing\preprocess_v3.py
+.venv\Scripts\python analysis_data_audit_v1.py   # TK3 §3.1: audit persiapan dan validasi data
+.venv\Scripts\python analysis_descriptive_v1.py   # TK3 §3.2: analitika deskriptif + gambar
 .venv\Scripts\python scriptserify_manifest.py   # periksa ulang semua hash input/skrip/keluaran
 .venv\Scripts\python -m unittest discover -s tests
 ```

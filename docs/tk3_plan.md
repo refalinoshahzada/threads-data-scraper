@@ -9,13 +9,17 @@ Dokumen ini menetapkan **alur kerja, keputusan yang sudah final, dan tata letak 
      │
  [preprocessing]  preprocess_v3.py (pp3)  ──►  korpus final 3.413 unit        ✔ selesai
      │
- [01 annotation]  label sentimen (positif/negatif/netral) dari tiga persona AI; split train/val/test
+ [01 data audit]  TK3 §3.1: struktur, nilai hilang, duplikat, kelengkapan, dampak penyaringan, bias   ✔ selesai
+     │
+ [02 descriptive] TK3 §3.2: karakteristik, temporal, konten, engagement, struktur thread + gambar     ✔ selesai
+     │
+ [03 annotation]  label sentimen (positif/negatif/netral) dari tiga persona AI; split train/val/test
      │            (sebagian data latih = label yang sudah ada; lihat §3)
- [02 sentiment]   baseline TF-IDF+LR → fine-tune IndoBERTweet → evaluasi sekali di test → prediksi unit tak berlabel
+ [04 sentiment]   baseline TF-IDF+LR → fine-tune IndoBERTweet → evaluasi sekali di test → prediksi unit tak berlabel
      │
- [03 topics]      topik pada seluruh 3.413 unit (BERTopic; NMF/LDA pembanding)
+ [05 topics]      topik pada seluruh 3.413 unit (BERTopic; NMF/LDA pembanding)
      │
- [04 synthesis]   gabung per unit_id → RQ1, RQ2, RQ3 + sensitivitas
+ [06 synthesis]   gabung per unit_id → RQ1, RQ2, RQ3 + sensitivitas
      │
  [report]         laporan PDF pada template
 ```
@@ -53,10 +57,13 @@ Aturan repo: skrip bernomor versi, konstanta di bagian atas, beberapa fungsi sed
 ```text
 preprocessing/preprocess_v1..v3.py          # sudah ada
 analysis/
-    01_annotation_v1.py                     # impor/konsensus/split label
-    02_sentiment_v1.py                      # baseline, fine-tune, prediksi
-    03_topics_v1.py                         # pemodelan topik
-    04_synthesis_v1.py                      # RQ1-RQ3 + sensitivitas
+    tk3_common.py, tk3_charts.py            # pembantu bersama (hash, manifest, grafik SVG)   ✔
+    01_data_audit_v1.py                     # TK3 §3.1 persiapan dan validasi data           ✔
+    02_descriptive_v1.py                    # TK3 §3.2 analitika deskriptif                  ✔
+    03_annotation_v1.py                     # impor/konsensus/split label
+    04_sentiment_v1.py                      # baseline, fine-tune, prediksi
+    05_topics_v1.py                         # pemodelan topik
+    06_synthesis_v1.py                      # RQ1-RQ3 + sensitivitas
 scripts/
     audit_collection.py, audit_relevance_pp3.py, verify_manifest.py
 data/analysis/<NN>_<tahap>_v1/              # PRIVAT: per-unit (label, split, prediksi, topik)
@@ -76,6 +83,7 @@ Setiap langkah selesai bila `python scripts/verify_manifest.py` dan seluruh tes 
 
 | Langkah | Pekerjaan | Selesai bila |
 |---|---|---|
+| 0. Persiapan dan deskriptif | §3.1 dan §3.2 selesai ([tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md)): 21 pemeriksaan validitas, funnel, dampak penyaringan, bias sampling; 12 tabel deskriptif dan 8 gambar | **selesai**; keluaran identik saat diulang, manifest lolos |
 | 1. Anotasi | impor label (§3), konsensus, split train/val/test per komponen kebocoran dan penyeimbangan kelas; ringkasan keandalan | split tanpa kebocoran terbukti oleh tes; jumlah per kelas dan kappa antar persona tercatat |
 | 2. Lingkungan ML | `requirements-analysis.txt` (torch CUDA, transformers, bertopic, sentence-transformers, dll.) dipin; ID dan revisi IndoBERTweet serta model embedding dipin; ukur panjang token | uji impor dan deteksi GPU lolos |
 | 3. Sentimen: baseline | TF-IDF + regresi logistik berbobot kelas; hyperparameter di validation; evaluasi test sekali | confusion matrix, P/R/F1, macro-F1, dukungan, interval bootstrap + manifest + baris log |

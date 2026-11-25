@@ -1,0 +1,40 @@
+{
+  "raw_rows": 9368,
+  "final_rows": 3413,
+  "checks_run": 21,
+  "checks_with_issues": [
+    "text_present",
+    "text_has_words",
+    "off_topic_mbg",
+    "raw_text_duplicate",
+    "model_text_duplicate",
+    "same_author_duplicate"
+  ],
+  "checks_clean": [
+    "unit_id_unique",
+    "ids_digit_only",
+    "platform_threads",
+    "unit_type_valid",
+    "created_at_wib_valid",
+    "created_at_utc_valid",
+    "utc_wib_consistent",
+    "inside_window",
+    "engagement_valid",
+    "post_without_parent",
+    "reply_with_parent",
+    "scraped_after_created",
+    "author_hash_valid",
+    "permalink_https",
+    "search_units_have_keywords"
+  ],
+  "retained_pct": 36.4,
+  "limitations": [
+    "Keyword- and interface-dependent discovery (12 queries; Recent/Top ordering; reply crawl) is not a census of Threads.",
+    "Threads users who discuss MBG are not representative of Indonesian citizens; no demographic or geographic inference.",
+    "Reply context is incomplete: many parents/roots of collected replies are not in the dataset.",
+    "Repeated text can be reposting, coordination or formulaic replies; frequency alone is not bot evidence.",
+    "Bot, campaign, repetitive-account and relevance rules are operational decisions, not ground truth.",
+    "The final checkpoint/log of the collection job is absent, so completeness of every search cannot be proven."
+  ],
+  "readiness": "Structure, types, IDs, timestamps and engagement are valid; the issues found (missing text, duplicates, off-topic, bots, campaign, repetitive accounts, unrelated replies) are flagged, counted in the funnel and excluded from the final corpus; context completeness is the main remaining limitation."
+}

@@ -39,10 +39,16 @@ def check(manifest_path: Path) -> list[str]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     problems: list[str] = []
     checks: list[tuple[str, str, bool, str]] = []  # (label, name, is_text, expected)
-    if "pipeline" in manifest:  # preprocessing manifest
-        script = f"preprocessing/{manifest['pipeline']['script']}"
-        checks.append(("script", script, True, manifest["pipeline"]["script_sha256"]))
-        checks.append(("input", f"data/raw/{manifest['input']['file']}", False, manifest["input"]["sha256"]))
+    if "pipeline" in manifest:  # preprocessing or analysis manifest
+        pipe = manifest["pipeline"]
+        script = pipe.get("path") or f"preprocessing/{pipe['script']}"
+        checks.append(("script", script, True, pipe["script_sha256"]))
+        for helper, digest in pipe.get("helpers", {}).items():
+            checks.append(("helper", helper, True, digest))
+        if "input" in manifest:  # single raw input (preprocessing)
+            checks.append(("input", f"data/raw/{manifest['input']['file']}", False, manifest["input"]["sha256"]))
+        for name, digest in manifest.get("inputs", {}).items():  # analysis: hashed inputs by relative path
+            checks.append(("input", name, False, digest))
     else:  # relevance-audit manifest
         checks.append(("script", f"scripts/{manifest['script']}", True, manifest["script_sha256"]))
         for name, digest in manifest["inputs"].items():
