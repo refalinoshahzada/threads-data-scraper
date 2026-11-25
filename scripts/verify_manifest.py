@@ -1,0 +1,76 @@
+"""Re-check a provenance manifest: input hash, script hash, and every output hash.
+
+Run: python scripts/verify_manifest.py                       # all manifests in metadata/
+     python scripts/verify_manifest.py metadata/preprocessing_manifest_pp3.json
+
+A script hash matches if the file's bytes match, or if they match after CRLF -> LF (so a Windows checkout
+verifies). Exit code 1 and a list of mismatches if anything differs; nothing is ever rewritten.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOOKUP_DIRS = ("data/interim", "data/interim/relevance_audit_pp3", "reports", "scripts")
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_matches(path: Path, expected: str, text: bool = False) -> bool:
+    data = path.read_bytes()
+    return sha256(data) == expected or (text and sha256(data.replace(b"\r\n", b"\n")) == expected)
+
+
+def locate(name: str) -> Path | None:
+    if (ROOT / name).exists():
+        return ROOT / name
+    for folder in LOOKUP_DIRS:
+        if (ROOT / folder / name).exists():
+            return ROOT / folder / name
+    return None
+
+
+def check(manifest_path: Path) -> list[str]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    problems: list[str] = []
+    checks: list[tuple[str, str, bool, str]] = []  # (label, name, is_text, expected)
+    if "pipeline" in manifest:  # preprocessing manifest
+        script = f"preprocessing/{manifest['pipeline']['script']}"
+        checks.append(("script", script, True, manifest["pipeline"]["script_sha256"]))
+        checks.append(("input", f"data/raw/{manifest['input']['file']}", False, manifest["input"]["sha256"]))
+    else:  # relevance-audit manifest
+        checks.append(("script", f"scripts/{manifest['script']}", True, manifest["script_sha256"]))
+        for name, digest in manifest["inputs"].items():
+            checks.append(("input", name, False, digest))
+    for name, digest in manifest["outputs"].items():
+        checks.append(("output", name, False, digest))
+    for label, name, is_text, expected in checks:
+        path = locate(name)
+        if path is None:
+            problems.append(f"{label} missing: {name}")
+        elif not file_matches(path, expected, is_text):
+            problems.append(f"{label} hash differs: {name}")
+    return problems
+
+
+def main() -> int:
+    paths = [Path(a).resolve() for a in sys.argv[1:]] or sorted((ROOT / "metadata").glob("*manifest*.json"))
+    failed = 0
+    for path in paths:
+        if "collection" in path.name:
+            continue
+        problems = check(path)
+        print(f"{'OK  ' if not problems else 'FAIL'} {path.relative_to(ROOT).as_posix()}")
+        for problem in problems:
+            print(f"     - {problem}")
+        failed += bool(problems)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,86 @@
+{
+  "pipeline": {
+    "script": "preprocess_v3.py",
+    "version": "3.0",
+    "script_sha256": "b2139d5c791ae1322d0e2f1163daef21e33e84c92eade056e79634fa24357b99",
+    "git": {
+      "commit": "4a11025a4f2fb8cf0dfab6ce83a872359f02e09f",
+      "dirty": true
+    }
+  },
+  "dataset_version": "2026-09_v1",
+  "run_utc": "2026-11-25T15:36:44+00:00",
+  "input": {
+    "file": "threads_units_2026-09_v1.csv",
+    "sha256": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df"
+  },
+  "parameters": {
+    "window_wib": [
+      "2026-09-03T00:00:00+07:00",
+      "2026-09-30T23:59:59+07:00"
+    ],
+    "campaign_hashtags": [
+      "#jagaindonesia",
+      "#gizidanpendidikan"
+    ],
+    "repeat_author": {
+      "jaccard": 0.4,
+      "min_copies": 10
+    },
+    "bot_author_hash": "80ac16d6a37404aab983670ed2377d29d47475f8f68e3b6036b379ede67eb0c7",
+    "model_tokens": {
+      "url": "HTTPURL",
+      "user": "@USER"
+    },
+    "relevance": {
+      "reply_cue_pattern": "\\b(?:anggar|dana|duit|uang|triliun|miliar|apbn|apbd|pajak|biaya|budget|utang|hutang|defisit|efisien|subsidi|bpjs|makan|gizi|susu|menu|dapur|keracun|siswa|sekolah|murid|anak|guru|pendidik|program|pemerintah|prabowo|presiden|menkeu|purbaya|dpr|negara|rakyat|korup|rp)\\w*|\\b\\d+\\s*t\\b",
+      "min_words": 5,
+      "rule": "own_mention_only",
+      "audit_only_reply_cue_pattern": "\\b(?:anggar|dana|duit|uang|triliun|miliar|apbn|apbd|pajak|biaya|budget|utang|hutang|defisit|efisien|subsidi|bpjs|makan|gizi|susu|menu|dapur|keracun|siswa|sekolah|murid|anak|guru|pendidik|program|pemerintah|prabowo|presiden|menkeu|purbaya|dpr|negara|rakyat|korup|rp)\\w*|\\b\\d+\\s*t\\b",
+      "audit_per_stratum": 60,
+      "audit_seed": 42
+    },
+    "target_model": "indolem/indobertweet-base-uncased"
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3",
+    "emoji": "2.14.1"
+  },
+  "counts": {
+    "units": 9368,
+    "flag_text_missing": 81,
+    "flag_no_words": 16,
+    "flag_offtopic": 5,
+    "flag_out_of_window": 0,
+    "flag_bot": 818,
+    "flag_campaign": 1354,
+    "flag_repeat_author": 153,
+    "flag_context_root": 371,
+    "flag_campaign_authors": 1267,
+    "flag_campaign_on_30_sep": 1205,
+    "rows_in_identical_text_groups": 728,
+    "flag_dup_text_extra_copies": 507,
+    "flag_dup_same_author": 149,
+    "max_same_text_by_one_author": 48,
+    "reply_crawl_units": 4063,
+    "reply_crawl_without_mbg": 3526,
+    "flag_context_needed": 3526,
+    "flag_no_context": 0,
+    "not_relevant_among_in_clean": 3349,
+    "in_clean_own_mention": 3413,
+    "in_clean_root_and_cue_rejected": 1344,
+    "short_text_in_final": 23,
+    "in_all": 8759,
+    "in_clean": 6762,
+    "in_final": 3413
+  },
+  "outputs": {
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_relevance_audit_sample.csv": "7cb6b0581adbf931c5eac27ec8de2434b73868b4e2e4e31da18655d8f1456d53",
+    "reports/funnel_pp3.csv": "90a4042c79e9501416cd85eb346bb6b926b567895c5910c405a93cde2c73e71f",
+    "reports/flag_summary_pp3.csv": "1b9443f0255e01d99a4df4f3fd28eacd328a51355c2412b976d1f50a1ab0786c",
+    "reports/missing_text_check_pp3.csv": "602cc05f3a07587a7d15db70e83d9489235bd82c83db1dd2384bdb84e202b7d4"
+  }
+}

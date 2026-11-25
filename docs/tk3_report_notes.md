@@ -1,0 +1,110 @@
+# Catatan penulisan laporan TK3
+
+Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: preprocessing (`pp3`) selesai dan terverifikasi; anotasi, model sentimen, topik, dan sintesis RQ **belum**. Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
+
+## 1. Pesan inti dan batas klaim
+
+RQ (dari TK1/TK2): **RQ1** distribusi sentimen positif/negatif/netral terhadap alokasi anggaran MBG/BGN 2027; **RQ2** tema diskusi dominan; **RQ3** hubungan tema dan sentimen.
+
+**Boleh diklaim** (dengan bukti di repo): karakter dan bias sampel Threads yang menyebut MBG secara eksplisit; pola temporal dan engagement; bahwa korpus dipilih dengan aturan yang diuji lewat audit baca; hasil model terhadap label AI pada test terkunci (setelah dijalankan).
+
+**Tidak boleh diklaim:**
+- opini publik Indonesia atau seluruh pengguna Threads;
+- distribusi sentimen "seluruh percakapan MBG" (reaksi tanpa kata MBG tidak masuk korpus);
+- bahwa semua 3.413 unit membahas alokasi (hanya ±53% menurut audit);
+- label AI atau penilaian audit AI sebagai ground truth manusia;
+- sebab-akibat (mis. lonjakan 30 September "disebabkan" peristiwa tertentu);
+- kelengkapan koleksi (log/checkpoint akhir tidak ada).
+
+## 2. Pernyataan wajib (integritas akademik dan etika)
+
+- **Penggunaan AI.** Kode dan dokumentasi ditulis dengan bantuan asisten AI; audit relevansi dinilai dua penilai AI; anotasi sentimen oleh tiga persona AI. Rencana TK2 menyebut penilai manusia; perubahan ini diputuskan tim dan dinyatakan terbuka. Contoh kalimat: *"Penilaian relevansi dan label sentimen dalam studi ini dihasilkan oleh penilai AI dan tidak divalidasi oleh penilai manusia."*
+- **Privasi.** Konten publik; `author_hash` adalah pseudonim bergaram, bukan anonimitas pasti; teks post, permalink, dan data per unit tidak dibagikan; di laporan hanya agregat (dan contoh yang telah ditinjau privasinya, tanpa username/tautan).
+- **Platform dan etika** dijelaskan di bagian dataset: akun login manusia, jeda acak 3–7 detik, tanpa menembus tantangan login.
+
+## 3. Peta ke struktur laporan (template §4) dan sumber bukti
+
+| Bagian (kata) | Isi yang harus ada | Sumber bukti | Status |
+|---|---|---|---|
+| Judul & abstrak (10–20 / 150–250) | masalah, data, metode, temuan, kontribusi | tulis terakhir | tunda |
+| Pendahuluan (500–700) | latar, RQ, justifikasi Threads, pendekatan, kontribusi | gunakan TK2 | ambil dari TK2 |
+| Tinjauan pustaka (500–700) | sintesis, bukan daftar ringkasan | §8 | tulis |
+| Dataset & metodologi (800–1.000) | sumber, periode, jumlah baris, atribut, pra-pemrosesan, isu kualitas; prosedur deskriptif, metode, parameter, evaluasi, tools | `docs/preprocessing_protocol.md`, `reports/funnel_pp3.csv`, `reports/flag_summary_pp3.csv`, `reports/relevance_audit_pp3.csv`, `metadata/*.json` | **bahan siap** |
+| Hasil (800–1.000) | deskriptif, hasil metode, visualisasi, evaluasi, per RQ | §4–§5; model/topik menyusul | sebagian |
+| Diskusi (700–900) | tafsir, jawaban RQ, bandingkan pustaka, hasil mengejutkan, implikasi, batasan, penjelasan alternatif | §6 | setelah hasil |
+| Penutup (200–300) | ringkasan; **tanpa hasil baru** | | terakhir |
+| Lampiran | konfigurasi model, rincian evaluasi, dokumentasi pra-pemrosesan | `docs/`, `metadata/` | |
+
+## 4. Bahan "Persiapan dan Penilaian Kualitas Data" (rubrik kriteria 1, 10 poin)
+
+Rubrik tingkat tertinggi menuntut: isu kualitas dinilai sistematis, pra-pemrosesan dijelaskan, bukti bahwa data cocok untuk analisis, dan bias/batas dijelaskan. Semuanya sudah ada.
+
+**Funnel 9.368 → 3.413** (tampilkan sebagai tabel/diagram aliran): teks kosong −81; tanpa kata −16; off-topic −5; duplikat teks −507 (→ 8.759); bot Meta AI −818; hashtag kampanye −1.079; penulis repetitif −100 (→ 6.762); teks sendiri tidak menyebut MBG −3.349 (→ **3.413**, 36,4% dari ekspor). Tiap langkah punya alasan di [preprocessing_protocol.md](preprocessing_protocol.md) §4.
+
+**Pernyataan kunci untuk menjustifikasi penyusutan** (pertanyaan yang pasti muncul: "kenapa data berkurang banyak?"):
+- Ekspor berisi 6.835 reply dari *reply crawl*; banyak tidak menyebut topik. Ekspor tidak pernah berarti "semua pembicaraan tentang MBG".
+- Penyaringan **tidak memakai sentimen**; ia memakai ada-tidaknya kata MBG/BGN, sehingga tidak langsung membiaskan distribusi sentimen.
+- 3.413 dokumen memadai untuk deskriptif, model sentimen, dan topik.
+- Bukan hanya dibuang: semua baris tetap di interim dengan flag; kelompok yang dikeluarkan dilaporkan sebagai temuan (818 balasan otomatis Meta AI; 1.354 unit berhashtag kampanye, 1.205 di antaranya pada 30 September).
+
+**Bukti pemilihan aturan relevansi (audit baca)**, tampilkan sebagai satu tabel: kelompok yang dipertahankan 53% (CI 41–65%) membahas alokasi; aturan "reply dengan induk MBG + kata petunjuk" 3% (dengan konteks 12%); reply relevan hanya lewat thread 0%. Kappa antar penilai 0,57–0,68. Nyatakan: penilai AI, n = 60 per kelompok, interval lebar.
+
+**Bias dan batas data:** pencarian berbasis kata kunci dan antarmuka (12 kueri; urutan Top/Recent; batas crawl reply); pengguna Threads yang membahas MBG tidak mewakili warga; **konteks reply tidak lengkap** (74% parent dan 78% root tidak ada di data pada reply korpus final); lonjakan 30 September (324 unit, 9,5%; 22% pada `in_all`); teks berulang bisa sah (repost) maupun terkoordinasi; engagement sangat miring (59% tanpa like, median 0, p90 = 8).
+
+## 5. Bahan Deskriptif (rubrik kriteria 2, 10 poin) — karakteristik korpus final (n = 3.413)
+
+| Ukuran | Nilai |
+|---|---|
+| Jenis unit | 2.434 reply, 791 post, 188 self-thread |
+| `author_hash` unik / root thread unik | 2.823 / 2.430 (pseudonim, bukan jumlah orang) |
+| Konsentrasi | penulis teratas 0,8%; 10 penulis teratas 2,9%; thread teratas 1,5%; 10 thread teratas 7,9% |
+| Waktu | rata-rata ±122 unit/hari; puncak 30 Sep = 324, lalu 6 Sep = 224 dan 7 Sep = 189 |
+| Teks | median 37 kata (teks model); 23 unit < 5 kata; 211 < 10 kata |
+| Engagement | like: 58,7% nol, median 0, p90 8; balasan: 62% nol; repost: 91,8% nol; kutipan: 97,6% nol |
+| Mode penemuan | `recent` 2.849, `reply_crawl` 509, `top` 55 |
+
+Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan semuanya (rubrik: "bukan melaporkan setiap pengukuran statistik"). Usulan: funnel, pola harian (dengan catatan cakupan), konsentrasi thread/penulis (menunjukkan korpus tidak didominasi segelintir akun setelah penyaringan), dan engagement miring sebagai alasan tidak memakai engagement sebagai bobot.
+
+## 6. Keputusan dan risiko yang harus tertulis di Diskusi/Batasan
+
+1. Hanya ±53% unit final membahas alokasi; sisanya menyebut MBG tetapi membahas pelaksanaan. Sentimen "netral" hasil prediksi dapat memuat unit seperti itu.
+2. Reply sebagai reaksi (opini tanpa kata MBG) tidak masuk korpus; ini pilihan konstruk, bukan kelalaian: sikap terhadap alokasi tidak terbaca dari teks mereka (0% pada audit, bahkan dengan konteks).
+3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar persona bukan validasi. Percobaan sebelumnya menunjukkan dua keluarga model dapat berbeda jauh pada ambang "membahas anggaran" (kappa target 0,24), sedangkan arah sentimen stabil (kappa 0,82).
+4. Positif langka; evaluasi harus melaporkan dukungan per kelas, interval, dan analisis kesalahan.
+5. Penjelasan alternatif untuk lonjakan 30 September: cakupan pencarian dan kampanye berhashtag seragam, bukan hanya peristiwa.
+
+## 7. Peta rubrik (100 poin) ke bukti
+
+| # | Kriteria (bobot) | Bukti yang ada | Kekurangan |
+|---|---|---|---|
+| 1 | Persiapan & kualitas data (10) | funnel, flag, audit baca, manifest, protokol | tulis dampak tiap langkah |
+| 2 | Deskriptif (10) | §5 | interpretasi dan kaitan dengan RQ |
+| 3 | Metode substantif (15) | rencana di `tk3_plan.md` | implementasi sentimen dan/atau topik |
+| 4 | Evaluasi & validasi (10) | audit relevansi, tes | metrik model, analisis kesalahan, interval |
+| 5 | Hasil & visualisasi (10) | funnel/grafik deskriptif | confusion matrix, prevalensi topik, tabel RQ3 |
+| 6 | Interpretasi & diskusi (15) | §6 | penjelasan alternatif |
+| 7 | RQ–literatur (10) | | sintesis pustaka (§8) |
+| 8 | Batasan, implikasi, etika (5) | §1–§2, §6 | bedakan bukti vs spekulasi |
+| 9 | Reproduksibilitas (5) | manifest, `verify_manifest.py`, tes, protokol | README TK3 final, versi model dan seed |
+| 10 | Penulisan, pustaka, format (10) | | template, caption, ACM, PDF |
+
+## 8. Kandidat pustaka (harus dibaca dan diverifikasi sebelum disitasi)
+
+Daftar ini dari pengetahuan umum dan **belum diperiksa terhadap sumbernya**; jangan disitasi sebelum bibliografi lengkapnya dipastikan dan sumbernya dibaca.
+- Koto, Lau, Baldwin (2021), IndoBERTweet (EMNLP 2021): alasan pemilihan model dan format masukan.
+- Grootendorst (2022), BERTopic, bila dipakai.
+- Cohen (1960), Fleiss (1971) untuk kesepakatan antar penilai; Wilson (1927) untuk interval proporsi.
+- Literatur *stance detection* / sentimen berbasis target (mis. tugas bersama stance di tweet, SemEval-2016 Task 6) untuk menjustifikasi mengapa reply tanpa target tidak diberi label sentimen terhadap anggaran.
+- Literatur anotasi berbantuan model bahasa untuk membingkai keterbatasan label AI.
+- Karya tentang sentimen berbahasa Indonesia dan opini terhadap kebijakan anggaran/program pemerintah (cari dan verifikasi sendiri).
+
+## 9. Daftar periksa akhir
+
+- [ ] `python scripts/verify_manifest.py` dan `python -m unittest discover -s tests` lolos; jalankan ulang bila ada skrip/konfigurasi diubah.
+- [ ] Setiap angka di laporan dapat dilacak ke berkas agregat di `reports/` atau `metadata/`; tidak ada angka dari ingatan.
+- [ ] Pernyataan penggunaan AI, etika, dan batas klaim (§1–§2) tertulis.
+- [ ] Denominator dan n tercantum pada setiap tabel/gambar; caption informatif; funnel lengkap ditampilkan.
+- [ ] Tidak ada teks post, permalink, username, atau `author_hash` mentah di laporan atau lampiran.
+- [ ] Penutup tidak memuat hasil baru; pustaka yang disitasi ada di daftar dan sebaliknya (ACM).
+- [ ] Repositori publik hanya berisi kode, dokumen, dan agregat; `git status` bersih dari `data/`, `runs/`, `profiles/`, `output/`; tinjau riwayat Git sebelum dipublikasikan (riwayat lama mungkin memuat teks).
+- [ ] PDF (bukan format lain), mengikuti template tanpa modifikasi, diunggah ke SCeLE sebelum tenggat.

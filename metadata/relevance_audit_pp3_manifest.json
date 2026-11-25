@@ -1,0 +1,15 @@
+{
+  "script": "audit_relevance_pp3.py",
+  "script_sha256": "6663d886a59ed3c73db6767bd5eef7b56b178602af6ac622bddd85c901b4918b",
+  "inputs": {
+    "threads_2026-09_pp3_relevance_audit_sample.csv": "7cb6b0581adbf931c5eac27ec8de2434b73868b4e2e4e31da18655d8f1456d53",
+    "blind.csv": "7049274015f93540ac4c9fea5f42d0c790d68daa6221709d989da624643f26f9",
+    "key.csv": "a4483899077e37657172143a0f0d58afd58870c7d4a1fa82b5d6e35493646a6e",
+    "rater_a.csv": "d2cdc7db9e21af917226f83d3592e05a009e1e5a62456772cdfacf84de9e6f2f",
+    "rater_b.csv": "50dd4d26bd5d5e485cb261c31b1bc396a05bab5282c8e4e2c482d7584927afda"
+  },
+  "outputs": {
+    "relevance_audit_pp3.csv": "61efb15228f284a7d6b29129222250768675c89aa3ed5922effcae74a6e6f98a"
+  },
+  "note": "AI raters (not human); aggregates only"
+}

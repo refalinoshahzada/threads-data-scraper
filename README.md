@@ -1,12 +1,12 @@
 # Threads MBG 2027: collection and preprocessing
 
-Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data; IndoBERTweet belum dilatih/dijalankan.
+Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; model sentimen (IndoBERTweet), pemodelan topik, dan sintesis RQ belum dijalankan (rencana: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
 
 ## Alur singkat
 
 1. **Koleksi**: `scraper.py` (Selenium + Chrome login) mencari 12 kueri di `keywords.txt`, meng-crawl reply, lalu menulis `output/threads_raw.csv` (17 kolom) dan `output/threads_dataset.csv` (6 kolom). Panduan langkah demi langkah ada di **[docs/collection_pipeline.md](docs/collection_pipeline.md)**.
 2. **Pembekuan**: ekspor disalin ke `data/raw/` dan hash-nya dicatat di `metadata/`.
-3. **Preprocessing**: `preprocessing/preprocess_v2.py` menambah flag dan teks model, lalu menulis satu dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` adalah iterasi sebelumnya.
+3. **Preprocessing**: `preprocessing/preprocess_v3.py` (iterasi 3) menambah flag, relevansi, dan teks model, lalu menulis **satu** dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` dan `preprocess_v2.py` adalah iterasi sebelumnya (keluarannya `pp1`/`pp2` tidak diubah). Protokol lengkap dan bukti: **[docs/preprocessing_protocol.md](docs/preprocessing_protocol.md)**.
 
 Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik; yang dipublikasikan hanya kode, dokumentasi, dan ringkasan agregat.
 
@@ -19,19 +19,21 @@ Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python preprocessing\preprocess_v2.py
+.venv\Scripts\python preprocessing\preprocess_v3.py
+.venv\Scripts\python scriptserify_manifest.py   # periksa ulang semua hash input/skrip/keluaran
+.venv\Scripts\python -m unittest discover -s tests
 ```
 
 Pipeline tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi v1 → v2, dan jejak reproduksi: [protokol preprocessing](docs/preprocessing_protocol.md) dan [reproduksibilitas](docs/reproducibility.md).
 
 | Keluaran privat | Isi |
 |---|---|
-| `data/interim/threads_2026-09_pp1_*.csv`, `pp2_flagged.csv` | Hasil antara tiap iterasi (semua unit + flag). |
-| `data/processed/threads_2026-09_pp2_final.csv` | **Satu** dataset final: 8.759 unit `in_all`, kolom `text_model`, `context_model`, flag, `in_clean`. |
-| `reports/*_pp2.csv` | Funnel, ringkasan flag, 81 teks kosong untuk dicek manual. |
-| `metadata/preprocessing_manifest_pp2.json` | Hash, parameter, versi library, commit git (tanpa teks). |
+| `data/interim/threads_2026-09_pp1_*.csv`, `pp2_flagged.csv`, `pp3_flagged.csv` | Hasil antara tiap iterasi: semua 9.368 unit + semua flag (`pp3` menambah `relevance_basis`, `in_final`). |
+| `data/processed/threads_2026-09_pp3_final.csv` | **Satu** dataset final TK3: **3.413 unit** yang teks sendirinya menyebut MBG/BGN dan lolos semua flag; kolom `text_model` dan metadata. (`pp2_final.csv`: 8.759 unit, iterasi sebelumnya.) |
+| `reports/*_pp3.csv` | Funnel, ringkasan flag, teks kosong, dan `relevance_audit_pp3.csv` (hasil audit baca, agregat). |
+| `metadata/preprocessing_manifest_pp3.json`, `relevance_audit_pp3_manifest.json` | Hash, parameter, versi library, commit git (tanpa teks). |
 
-Run saat ini: **9.368 unit**, **8.759 `in_all`**, **6.762 `in_clean`**; 818 balasan dari satu akun otomatis, 1.354 unit kampanye (1.205 pada 30 September), 100 unit dari satu akun repetitif, 507 salinan teks identik dibuang. Flag bersifat sementara, bukan bukti identitas atau koordinasi.
+Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clean`** → **3.413 `in_final`** (teks sendiri menyebut MBG/BGN; aturan diuji dengan audit baca, lihat protokol); 818 balasan dari satu akun otomatis, 1.354 unit kampanye (1.205 pada 30 September), 100 unit dari satu akun repetitif, 507 salinan teks identik dibuang. Flag bersifat sementara, bukan bukti identitas atau koordinasi.
 
 ## Keputusan terbuka
 

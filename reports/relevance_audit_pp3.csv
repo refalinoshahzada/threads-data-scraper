@@ -1,0 +1,7 @@
+stratum,judged_on,n,yes_rater_a,yes_rater_b,yes_both,yes_both_share,yes_both_ci95_low,yes_both_ci95_high,yes_any,no_both,kappa_a_b
+own_mention,own_text,60,32,38,32,0.533,0.409,0.654,38,12,0.681
+own_mention,with_context,60,32,38,32,0.533,0.409,0.654,38,12,0.681
+root_and_cue,own_text,60,2,3,2,0.033,0.009,0.114,3,45,0.587
+root_and_cue,with_context,60,11,8,7,0.117,0.058,0.222,12,11,0.574
+context_only_excluded,own_text,60,0,0,0,0.0,0.0,0.06,0,59,0.0
+context_only_excluded,with_context,60,0,3,0,0.0,0.0,0.06,3,26,0.595
