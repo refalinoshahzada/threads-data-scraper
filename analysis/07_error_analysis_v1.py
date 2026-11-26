@@ -2,7 +2,7 @@
 
 Run: python analysis/07_error_analysis_v1.py run
   - confusion matrices (validation for the analysis, test only as the already-reported final figure)
-  - error rate by true class and unit type, by confidence, and confusion pairs
+  - error rate by true class and unit type, and by model confidence
   - qualitative categories of every validation error, assigned by reading the units (single AI reader) and stored in
     data/analysis/07_error_analysis_v1/error_categories.csv; the script stops if an error has no category
 
@@ -82,13 +82,6 @@ def confidence_table(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def pair_table(frame: pd.DataFrame) -> pd.DataFrame:
-    err = frame[frame.error]
-    table = err.groupby(["label", "pred"]).agg(n=("unit_id", "size"), mean_confidence=("confidence", "mean")).reset_index()
-    table["mean_confidence"] = table.mean_confidence.round(4)
-    return table.rename(columns={"label": "true_label", "pred": "predicted_label"}).sort_values("n", ascending=False)
-
-
 def category_table(errors: pd.DataFrame) -> pd.DataFrame:
     table = errors.groupby("category").agg(n=("unit_id", "size"),
                                            true_labels=("label", lambda s: "/".join(sorted(set(s)))),
@@ -126,7 +119,7 @@ def stage_run() -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     private = DATA / "validation_errors.csv"
     errors[["unit_id", "unit_type", "label", "pred", "confidence", "n_words", "category"]].round(4).to_csv(private, index=False)
-    outputs = {"by_class_type": class_type_table(val), "confidence": confidence_table(val), "pairs": pair_table(val),
+    outputs = {"by_class_type": class_type_table(val), "confidence": confidence_table(val),
                "categories": category_table(errors)}
     paths = []
     for name, table in outputs.items():
@@ -147,7 +140,7 @@ def stage_run() -> None:
                           [private, *paths, *figures],
                           {"validation": len(val), "validation_errors": len(errors), "test": len(frames["test"])})
     print(f"validation: {len(val)} units, {len(errors)} errors, accuracy {1 - val.error.mean():.3f}")
-    for name in ("by_class_type", "confidence", "pairs", "categories"):
+    for name in ("by_class_type", "confidence", "categories"):
         print(outputs[name].drop(columns=["description"], errors="ignore").to_string(index=False))
 
 

@@ -4,15 +4,15 @@
     "path": "analysis/01_data_audit_v1.py",
     "script_sha256": "99caefb213bf3365349172c32bcb8bb4f5ab70a1df3b5b955f3a8bd725626c4d",
     "helpers": {
-      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
+      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e",
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
     },
     "git": {
-      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T14:25:03+00:00",
+  "run_utc": "2026-11-26T16:18:13+00:00",
   "inputs": {
     "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -44,7 +44,7 @@
     "reports/tk3_01_data_audit_v1_completeness.csv": "535829071389f398465176f539c63c5ccee31ea73e70384b6b00f34afacf95d6",
     "reports/tk3_01_data_audit_v1_filter_impact.csv": "34df16bf2d8a15caa8b5240b2f66dce9e173ebc8e59dca34e9e851fa2c6aec6a",
     "reports/tk3_01_data_audit_v1_sampling_bias.csv": "940112404ade31cabf2370483277aa779a5f9b0734f73beda3680f9971d963b5",
-    "reports/figures/tk3_01_funnel_pp3.svg": "955b2ed86241a7a8a99b9a00de881e7ddf4b4035560116d6df6a7b7ff24bdb0a",
+    "reports/figures/tk3_01_funnel_pp3.svg": "c113dee5d74af0b691e0eeb5b050794138d1b2ad52f80be933ca40fe6e5ea917",
     "reports/figures/tk3_01_query_membership_raw.svg": "1507be0bc9842b55efddb9f0bb24133ec3e59836400be5484445a6aea70e4d78",
     "reports/tk3_01_data_audit_v1_summary.json": "fdfa6328e45cdd2c16ba4b59f9006339661a9b0adc8a514acd40bd2fad3a0f5a"
   }

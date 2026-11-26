@@ -36,7 +36,7 @@ Dokumen ini memuat **alur, keputusan final, rancangan metode, dan hasil ringkas*
 | 6 | Split 70/15/15 per komponen thread/penulis/duplikat, bertingkat per kelas; test dikunci | positif di validation dan test masing-masing 12 |
 | 7 | Model sentimen tiga kelas (IndoBERTweet) di-fine-tune pada train; unit tak berlabel (75%) diberi label model; relevansi diserahkan ke model (tanpa kelas "tidak relevan") | "netral" prediksi dapat memuat unit yang tidak membahas alokasi; proporsi positif prediksi dapat bias |
 | 8 | Test dievaluasi sekali; laju belajar dan epoch dipilih lewat validation; ketidakseimbangan ditangani dengan bobot kelas; tanpa oversampling atau data sintetis | interval kepercayaan lebar pada kelas positif |
-| 9 | Topik dimodelkan dengan BERTopic pada seluruh 3.413 unit; nama topik ditetapkan oleh tim/AI | proporsi outlier dan stabilitas rendah dilaporkan |
+| 9 | Topik dimodelkan dengan BERTopic pada seluruh 3.413 unit; nama topik dan enam aspek kebijakan ditetapkan oleh peneliti/AI sesuai tujuan TK2 (tema dalam diskusi alokasi anggaran) | proporsi outlier dan stabilitas rendah dilaporkan |
 | 10 | Sintesis = gabungan topik dan sentimen per `unit_id` (label anotasi untuk 853, prediksi untuk 2.560); yang dilihat: sentimen di dalam tiap topik | tiap tabel menyebut denominator dan membedakan anotasi vs prediksi |
 
 ## 3. Tata letak dan penamaan
@@ -83,11 +83,11 @@ Hasil per seed IndoBERTweet bervariasi (test 0,67–0,77). Positif adalah kelas 
 - **BERTopic:** embedding kalimat multibahasa (`paraphrase-multilingual-MiniLM-L12-v2`, revisi dipin di `analysis/ml_models.json`) + UMAP (5 dimensi, kosinus) + HDBSCAN + `CountVectorizer` dengan `resources/stopwords_id.txt` + c-TF-IDF. Grid: `min_topic_size` {15, 25, 40, 60, 80} × `n_neighbors` {10, 15} × 3 seed.
 - **Metrik:** koherensi NPMI (ko-kemunculan dokumen, 10 istilah teratas), keragaman topik, proporsi outlier, stabilitas antar-seed (ARI).
 - **Aturan pemilihan (tetap):** konfigurasi layak bila **setiap** seed menghasilkan 5–20 topik dan ≤ 40% outlier (seed yang runtuh menjadi 2 topik menggugurkan konfigurasi); dari yang layak, NPMI rata-rata tertinggi, lalu keragaman.
-- **Nama topik:** ditetapkan setelah membaca 15 istilah teratas dan, pada lintasan kedua, 10 unit per topik; tersimpan di `analysis/topic_names_v1.json` dan dicocokkan dengan konfigurasi terpilih (skrip berhenti bila tidak cocok). Tinjauan per topik: [tk3_topic_review.md](tk3_topic_review.md).
+- **Nama dan aspek:** ditetapkan setelah membaca 15 istilah teratas dan 10 unit per topik, disesuaikan dengan tujuan TK2 (tema atau aspek kebijakan dalam diskusi alokasi anggaran); sembilan topik dikelompokkan ke enam aspek (prioritas antar sektor; besaran dan penetapan anggaran; sumber dana dan efisiensi; pelaksanaan dan efektivitas program; kritik umum dan penolakan; reaksi singkat tanpa argumen). Tersimpan di `analysis/topic_names_v1.json` dan dicocokkan dengan konfigurasi terpilih (skrip berhenti bila tidak cocok). Tinjauan per topik: [tk3_topic_review.md](tk3_topic_review.md).
 
-**Keluaran** (`reports/tk3_05_topics_v1_*`): grid dan ringkasan konfigurasi, tabel topik (nama, ukuran, istilah), porsi topik per minggu ISO, gambar `figures/tk3_05_topic_prevalence.svg`.
+**Keluaran** (`reports/tk3_05_topics_v1_*`): grid dan ringkasan konfigurasi, tabel topik (nama, aspek, ukuran, istilah), porsi topik per minggu ISO, gambar `figures/tk3_05_topic_prevalence.svg`.
 
-**Hasil:** terpilih `min_topic_size` 80, `n_neighbors` 15 → **9 topik dan 29,2% outlier**. Stabilitas antar-seed rendah (ARI 0,40), sehingga batas topik tidak tajam. Seluruh korpus membahas MBG dan anggaran, jadi "mbg anggaran" muncul di hampir semua topik dan nama topik bertumpu pada istilah pembeda. Topik terbesar: perdebatan dana pendidikan dipakai untuk MBG (17,6%), keracunan MBG dan kritik pelaksanaan (11,5%), besaran pagu MBG/BGN 2027 dan pengesahan DPR (9,8%). Keracunan, bencana, dan efisiensi memudar sepanjang September; topik pagu-vs-kuliah-gratis melonjak pada minggu terakhir.
+**Hasil:** terpilih `min_topic_size` 80, `n_neighbors` 15 → **9 topik dan 29,2% outlier**. Stabilitas antar-seed rendah (ARI 0,40), sehingga batas topik tidak tajam. Seluruh korpus membahas MBG dan anggaran, jadi "mbg anggaran" muncul di hampir semua topik dan nama topik bertumpu pada istilah pembeda. Topik terbesar: prioritas anggaran, dana pendidikan dipakai untuk MBG (17,6%); pelaksanaan, keracunan dan kualitas MBG (11,5%); besaran pagu MBG/BGN 2027 dan pengesahan DPR (9,8%). Keracunan, bencana, dan efisiensi memudar sepanjang September; topik pagu-vs-kuliah-gratis melonjak pada minggu terakhir.
 
 ## 6. Tahap 06: sintesis topik × sentimen
 
@@ -95,14 +95,14 @@ Menggabungkan topik (tahap 05) dan sentimen (tahap 04) per `unit_id` untuk menja
 
 | Keluaran (`reports/tk3_06_synthesis_v1_*`) | Isi |
 |---|---|
-| `topic_sentiment.csv` | per topik: jumlah dan persen positif/negatif/netral, untuk semua unit dan lima subset pemeriksa: hanya teranotasi, hanya prediksi, hanya post, hanya reply, tanpa positif yang diperdebatkan; baris "Semua unit" = sebaran sentimen keseluruhan |
+| `topic_sentiment.csv` | per topik dan per aspek kebijakan (kolom `level`): jumlah dan persen positif/negatif/netral, untuk semua unit dan lima subset pemeriksa: hanya teranotasi, hanya prediksi, hanya post, hanya reply, tanpa positif yang diperdebatkan; baris "Semua unit" = sebaran sentimen keseluruhan |
 | `association.csv` | khi-kuadrat dan Cramér's V topik × sentimen per subset (CI bootstrap per thread); unit outlier dikeluarkan |
 | `figures/tk3_06_topic_sentiment_heatmap.svg`, `tk3_06_sentiment_by_source.svg` | peta panas topik × sentimen; sebaran sentimen menurut sumber label |
 
 **Hasil:**
 
 - **Sebaran keseluruhan (3.413 unit):** negatif 76,5%, netral 18,1%, positif 5,4%. Teranotasi vs prediksi: negatif 63,7% vs 80,8%; netral 27,1% vs 15,1%; positif 9,3% vs 4,1%. Sebaran teranotasi bukan prevalensi karena semua positif dipertahankan dan negatif/netral dipangkas.
-- **Sentimen per topik:** topik opini hampir seluruhnya negatif (keracunan 95%, kritik umum 94%, sindiran 92%, bencana 92%, seruan menghentikan 91%, dana pendidikan dan efisiensi 85%); positif paling banyak di dana pendidikan (9,3%, pembelaan atas kritik). Topik berita dan angka didominasi netral: pagu vs kuliah gratis 86% netral, pagu dan DPR 65% netral (30% negatif).
+- **Sentimen per topik dan aspek:** aspek opini hampir seluruhnya negatif (pelaksanaan 95%, kritik umum dan penolakan 93%, reaksi singkat 92%, prioritas antar sektor 86%, sumber dana 85%); positif terbanyak di prioritas antar sektor (8%; topik dana pendidikan 9,3%, pembelaan atas kritik). Aspek besaran dan penetapan anggaran (berita dan angka) didominasi netral (73%; pagu vs kuliah gratis 86%, pagu dan DPR 65%) dan hanya 24% negatif; pada reply saja aspek itu 66% negatif.
 - **Asosiasi:** kuat, Cramér's V 0,52 (CI 0,50–0,55; 2.418 unit bertopik). Sebagian besar asosiasi mengikuti jenis unit: post 55,5% netral, reply 90,8% negatif; pada reply saja V = 0,27 (topik berita hampir seluruhnya post). V 0,50–0,56 pada subset lain.
 - **Batas:** label prediksi dan topik sama-sama diturunkan dari teks, sehingga asosiasi dapat terinflasi; positif kemungkinan terlalu rendah (tahap 07). Hasil deskriptif, bukan sebab-akibat.
 
@@ -113,7 +113,7 @@ Menggabungkan topik (tahap 05) dan sentimen (tahap 04) per `unit_id` untuk menja
 
 ## 8. Sisa pekerjaan
 
-1. Persetujuan tim atas nama topik (`analysis/topic_names_v1.json`); mengubah nama = menyunting berkas lalu menjalankan ulang tahap 05 dan 06.
+1. Nama topik dan aspek sudah ditetapkan; tim dapat mengubahnya (`analysis/topic_names_v1.json`) dengan menjalankan ulang tahap 05 dan 06.
 2. Laporan pada template mengikuti [tk3_report_notes.md](tk3_report_notes.md); ekspor PDF.
 3. Daftar periksa akhir di `tk3_report_notes.md` §9, lalu `git status` dan publikasi hanya setelah izin pemilik repo.
 

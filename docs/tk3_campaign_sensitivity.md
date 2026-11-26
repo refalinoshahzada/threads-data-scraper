@@ -44,7 +44,7 @@ Keyakinan model pada unit kampanye sangat tinggi (rata-rata `max_prob` 0,97; 0,0
 ## 6. Batasan
 
 - Prediksi saja; pergeseran domain (teks seragam bergaya siaran vs data latih organik).
-- Hanya sebaran sentimen; unit kampanye tidak diberi topik dan tidak dimasukkan ke tabel RQ2 atau RQ3.
+- Hanya sebaran sentimen; unit kampanye tidak diberi topik dan tidak dimasukkan ke sintesis topik × sentimen.
 - Aturan kampanye (dua tagar) bersifat sementara; unggahan berformat serupa tanpa tagar tersebut tetap berada di korpus utama (terutama topik 4 di [tk3_topic_review.md](tk3_topic_review.md)).
 - Pembacaan 18 unit tidak mewakili seluruh 1.068.
 

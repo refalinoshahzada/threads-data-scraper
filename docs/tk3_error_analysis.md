@@ -1,6 +1,6 @@
 # Analisis kesalahan model sentimen (tahap 07)
 
-Bahan untuk bagian Evaluasi/Hasil dan Diskusi laporan. Skrip: `analysis/07_error_analysis_v1.py run`. Agregat: `reports/tk3_07_error_analysis_v1_*.csv`; gambar: `reports/figures/tk3_07_confusion_validation.svg` dan `tk3_07_confusion_test.svg`; manifest: `metadata/analysis_07_error_analysis_v1_run_manifest.json`. Data per unit (privat): `data/analysis/07_error_analysis_v1/` (`validation_errors.csv` dan `error_categories.csv`).
+Bahan untuk bagian Evaluasi dan Diskusi laporan. Skrip: `analysis/07_error_analysis_v1.py run`. Agregat: `reports/tk3_07_error_analysis_v1_*.csv`; gambar: `reports/figures/tk3_07_confusion_validation.svg` dan `tk3_07_confusion_test.svg`; manifest: `metadata/analysis_07_error_analysis_v1_run_manifest.json`. Data per unit (privat): `data/analysis/07_error_analysis_v1/` (`validation_errors.csv` dan `error_categories.csv`).
 
 ## 1. Cara kerja
 
@@ -57,7 +57,7 @@ Contoh dalam bentuk parafrasa (tanpa kutipan, username, atau tautan): sebuah rep
 1. **Positif lemah karena bentuknya, bukan hanya karena sedikit.** Tujuh dari sembilan positif yang salah adalah pembelaan yang ditulis sebagai bantahan atas kritik. Model yang bersandar pada kosakata (pemotongan, pendidikan, dialihkan) tidak membedakan "mengkritik pemotongan" dari "membantah tuduhan pemotongan". Ini menjelaskan recall positif 25% dan mengapa porsi positif prediksi (4,1%) kemungkinan **terlalu rendah**.
 2. **Negatif dan netral relatif andal**, tetapi kritik yang halus (sindiran, fakta) lolos sebagai netral; "netral" prediksi dapat memuat kritik tersirat, sehingga porsi negatif prediksi cenderung sedikit terlalu rendah.
 3. **Kesalahan tidak dapat difilter dengan keyakinan** (§3). Sensitivitas dan interval, bukan ambang keyakinan, adalah cara menyatakan ketidakpastian.
-4. **Dampak pada RQ3:** kesalahan tersebar di hampir semua topik (terbanyak 4 dari 15 pada perdebatan dana pendidikan; 3 pada topik pagu vs kuliah gratis, yaitu post berita yang kritiknya tersirat atau dukungannya tersirat; 2 pada keracunan; 2 pada outlier). Kurang-hitung positif karena pembelaan berbentuk bantahan tidak khusus satu topik, sehingga persen positif per topik pada RQ3 semuanya cenderung terlalu rendah.
+4. **Dampak pada sentimen per topik:** kesalahan tersebar di hampir semua topik (terbanyak 4 dari 15 pada perdebatan dana pendidikan; 3 pada topik pagu vs kuliah gratis, yaitu post berita yang kritiknya tersirat atau dukungannya tersirat; 2 pada keracunan; 2 pada outlier). Kurang-hitung positif karena pembelaan berbentuk bantahan tidak khusus satu topik, sehingga persen positif per topik semuanya cenderung terlalu rendah.
 
 ## 6. Batasan yang harus ditulis
 

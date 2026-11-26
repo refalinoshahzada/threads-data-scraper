@@ -1,16 +1,28 @@
 {
   "chosen": {"min_topic_size": 80, "n_neighbors": 15, "seed": 20261201},
-  "basis": "Names assigned after reading the 15 top terms and, in a second pass, 10 units per topic (5 highest-probability, 5 random). Topics share the vocabulary 'mbg anggaran', so names rest on the distinguishing terms and the documents; topics 6 and 8 overlap strongly.",
+  "basis": "Names and aspects assigned after reading the 15 top terms and, in a second pass, 10 units per topic (5 highest-probability, 5 random), then aligned with the TK2 research questions: themes (policy aspects) in the discussion of the 2027 MBG/BGN budget allocation. Topics share the vocabulary 'mbg anggaran', so names rest on the distinguishing terms and the units; topics 6 and 8 overlap strongly. An aspect groups topics that raise the same budget issue.",
   "names": {
-    "0": "Perdebatan dana pendidikan dipakai untuk MBG",
-    "1": "Keracunan MBG dan kritik pelaksanaan",
+    "0": "Prioritas anggaran: dana pendidikan dipakai untuk MBG",
+    "1": "Pelaksanaan: keracunan dan kualitas MBG",
     "2": "Besaran pagu MBG/BGN 2027 dan pengesahan DPR",
-    "3": "Komentar pendek bernada sindiran, banyak emoji",
-    "4": "Pagu BGN dibanding kuliah gratis (unggahan berformat serupa)",
-    "5": "Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes",
+    "3": "Reaksi singkat bernada sindiran (banyak emoji)",
+    "4": "Besaran pagu BGN dibanding kuliah gratis (unggahan serupa)",
+    "5": "Sumber dana: efisiensi anggaran dialihkan ke MBG dan Kopdes",
     "6": "Kritik umum: pemborosan APBN dan prioritas negara",
-    "7": "Pemangkasan anggaran bencana demi MBG",
-    "8": "Seruan menghentikan MBG dan kritik langsung ke pemerintah",
+    "7": "Prioritas anggaran: dana bencana dipangkas demi MBG",
+    "8": "Penolakan: seruan menghentikan MBG dan kritik ke pemerintah",
     "-1": "Outlier (tanpa topik)"
+  },
+  "aspects": {
+    "0": "Prioritas antar sektor",
+    "1": "Pelaksanaan dan efektivitas program",
+    "2": "Besaran dan penetapan anggaran",
+    "3": "Reaksi singkat tanpa argumen",
+    "4": "Besaran dan penetapan anggaran",
+    "5": "Sumber dana dan efisiensi",
+    "6": "Kritik umum dan penolakan",
+    "7": "Prioritas antar sektor",
+    "8": "Kritik umum dan penolakan",
+    "-1": "Tanpa topik"
   }
 }

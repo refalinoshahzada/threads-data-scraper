@@ -4,15 +4,15 @@
     "path": "analysis/02_descriptive_v1.py",
     "script_sha256": "66979b9c5bfacef183e11a769297878028b868fe5abfa3652b09afcfd02c73cd",
     "helpers": {
-      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
+      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e",
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
     },
     "git": {
-      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T14:25:05+00:00",
+  "run_utc": "2026-11-26T16:18:15+00:00",
   "inputs": {
     "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -58,7 +58,7 @@
     "reports/tk3_02_descriptive_v1_likes_bins.csv": "0bbc6fd2a34aa6550e0cb4de56704148ae32f60aa871fccfb900043dd4611a63",
     "reports/figures/tk3_02_daily_final_by_type.svg": "5cb415315fff36513bb82ae11c0c6e68cff219646cce199eb939df97dd9718e0",
     "reports/figures/tk3_02_hourly_final.svg": "d9128850b5109d46fc77239e2977cba25e06fad60b9bb7f1198e66da18abba12",
-    "reports/figures/tk3_02_lexical_indicators.svg": "e0cca0174071fc53a0049e0f1928a263c89c77338c7f186fd48ca8a4efc0566b",
+    "reports/figures/tk3_02_lexical_indicators.svg": "3031bde934ff2b111b2aae0caf345e75cf9e1d1b709559a2d11374dd5195b42f",
     "reports/figures/tk3_02_likes_distribution.svg": "fba6b706b4de14609075b6b320cbac3943218366426c2dd5a0592683bc0c7670",
     "reports/figures/tk3_02_top_hashtags.svg": "08c3a21260cc7719e4bfde636de97c845b55bfa1b59e3fdce6e4466eb03eb9d9",
     "reports/figures/tk3_02_top_terms.svg": "57ed6c1a951ea1e2afba888dbde1887939dd4b017b655c65899df476bb3bedda",

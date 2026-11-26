@@ -1,11 +1,11 @@
-topic,name,n,share,top_terms
-0,Perdebatan dana pendidikan dipakai untuk MBG,602,0.1764,pendidikan mbg anggaran dana sekolah guru aja gak apbn gratis bos nya kalo kopdes program
-1,Keracunan MBG dan kritik pelaksanaan,392,0.1149,keracunan mbg pendidikan anak kesehatan makan dana anggaran gak rakyat makanan sekolah aja korupsi nya
-2,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,334,0.0979,triliun bgn anggaran mbg program dpr bergizi nasional badan gizi pagu penerima makan manfaat purbaya
-3,"Komentar pendek bernada sindiran, banyak emoji",279,0.0817,mbg gak anggaran udah pendidikan aja rollingonthefloorlaughing facewithtearsofjoy kalo loudlycryingface dana dipangkas buzzer bgn kopdes
-4,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),200,0.0586,triliun gratis kuliah anggaran pendidikan kebutuhan juta program mahasiswa bgn ptn mbg angka prioritas sasaran
-5,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,168,0.0492,efisiensi anggaran mbg dipangkas kopdes pusat daerah program bnpb gak pemerintah nya aja kena apbn
-6,Kritik umum: pemborosan APBN dan prioritas negara,161,0.0472,indonesia mbg anggaran pendidikan bencana rakyat negara anak kopdes guru dana bnpb gak presiden program
-7,Pemangkasan anggaran bencana demi MBG,154,0.0451,bencana dipangkas anggaran presiden mbg mitigasi aja penanggulangan gak alam bnpb kopdes prabowo rakyat efisiensi
-8,Seruan menghentikan MBG dan kritik langsung ke pemerintah,128,0.0375,mbg dana pendidikan aja anggaran nya rakyat klo org diatas bnyak diem pemerintah sekolah anak
--1,Outlier (tanpa topik),995,0.2915,(outlier)
+topic,name,aspect,n,share,top_terms
+0,Prioritas anggaran: dana pendidikan dipakai untuk MBG,Prioritas antar sektor,602,0.1764,pendidikan mbg anggaran dana sekolah guru aja gak apbn gratis bos nya kalo kopdes program
+1,Pelaksanaan: keracunan dan kualitas MBG,Pelaksanaan dan efektivitas program,392,0.1149,keracunan mbg pendidikan anak kesehatan makan dana anggaran gak rakyat makanan sekolah aja korupsi nya
+2,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,Besaran dan penetapan anggaran,334,0.0979,triliun bgn anggaran mbg program dpr bergizi nasional badan gizi pagu penerima makan manfaat purbaya
+3,Reaksi singkat bernada sindiran (banyak emoji),Reaksi singkat tanpa argumen,279,0.0817,mbg gak anggaran udah pendidikan aja rollingonthefloorlaughing facewithtearsofjoy kalo loudlycryingface dana dipangkas buzzer bgn kopdes
+4,Besaran pagu BGN dibanding kuliah gratis (unggahan serupa),Besaran dan penetapan anggaran,200,0.0586,triliun gratis kuliah anggaran pendidikan kebutuhan juta program mahasiswa bgn ptn mbg angka prioritas sasaran
+5,Sumber dana: efisiensi anggaran dialihkan ke MBG dan Kopdes,Sumber dana dan efisiensi,168,0.0492,efisiensi anggaran mbg dipangkas kopdes pusat daerah program bnpb gak pemerintah nya aja kena apbn
+6,Kritik umum: pemborosan APBN dan prioritas negara,Kritik umum dan penolakan,161,0.0472,indonesia mbg anggaran pendidikan bencana rakyat negara anak kopdes guru dana bnpb gak presiden program
+7,Prioritas anggaran: dana bencana dipangkas demi MBG,Prioritas antar sektor,154,0.0451,bencana dipangkas anggaran presiden mbg mitigasi aja penanggulangan gak alam bnpb kopdes prabowo rakyat efisiensi
+8,Penolakan: seruan menghentikan MBG dan kritik ke pemerintah,Kritik umum dan penolakan,128,0.0375,mbg dana pendidikan aja anggaran nya rakyat klo org diatas bnyak diem pemerintah sekolah anak
+-1,Outlier (tanpa topik),Tanpa topik,995,0.2915,(outlier)

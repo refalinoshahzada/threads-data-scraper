@@ -2,8 +2,9 @@
 
 Run: python analysis/06_synthesis_v1.py run
   unit_table       one row per unit: topic and sentiment label (annotated by the AI agents or predicted by IndoBERTweet)
-  topic_sentiment  per topic: number and share of positif / negatif / netral, for all units and for subsets that
-                   check the picture (annotated only, predicted only, posts only, replies only, without contested positives)
+  topic_sentiment  per topic and per policy aspect (groups of topics): number and share of positif / negatif / netral,
+                   for all units and for subsets that check the picture (annotated only, predicted only, posts only,
+                   replies only, without contested positives)
   association      chi-square and Cramer's V of topic x sentiment per subset (CI: bootstrap over whole threads)
   figures          heatmap topic x sentiment; sentiment by label source
 
@@ -52,33 +53,37 @@ def build_unit_table(final: pd.DataFrame) -> pd.DataFrame:
     pred = pd.read_csv(PREDICTIONS, dtype={"unit_id": str}, keep_default_na=False)
     top = pd.read_csv(TOPICS, dtype={"unit_id": str}).rename(columns={"prob": "topic_prob"})
     split = pd.read_csv(SPLIT, dtype=str, keep_default_na=False)
-    names = json.loads(NAMES.read_text(encoding="utf-8"))["names"]
+    names = json.loads(NAMES.read_text(encoding="utf-8"))
     table = final[["unit_id", "unit_type", "thread_root_id"]].merge(pred[["unit_id", "source", "label", "max_prob"]], on="unit_id", validate="one_to_one")
     table = table.merge(top, on="unit_id", validate="one_to_one")
     table["topic"] = table.topic.astype(str)
-    table["topic_name"] = table.topic.map(names)
+    table["topic_name"] = table.topic.map(names["names"])
+    table["aspect"] = table.topic.map(names["aspects"])
     table["positive_contested"] = table.unit_id.isin(set(split[split.positive_contested.str.lower() == "true"].unit_id))
-    if len(table) != len(final) or table.unit_id.duplicated().any() or table.topic_name.isna().any():
+    if len(table) != len(final) or table.unit_id.duplicated().any() or table.topic_name.isna().any() or table.aspect.isna().any():
         raise ValueError("Join lost, duplicated or left units without a topic name")
     return table
 
 
-def sentiment_counts(frame: pd.DataFrame, order: list[str]) -> pd.DataFrame:
-    """Rows = topic names in `order` (those present in the frame), columns = LABELS."""
-    tab = pd.crosstab(frame.topic_name, frame.label).reindex(columns=list(LABELS), fill_value=0)
+def sentiment_counts(frame: pd.DataFrame, order: list[str], column: str = "topic_name") -> pd.DataFrame:
+    """Rows = values of `column` in `order` (those present in the frame), columns = LABELS."""
+    tab = pd.crosstab(frame[column], frame.label).reindex(columns=list(LABELS), fill_value=0)
     return tab.reindex([t for t in order if t in tab.index])
 
 
-def topic_sentiment(table: pd.DataFrame, order: list[str]) -> pd.DataFrame:
+def topic_sentiment(table: pd.DataFrame, topic_order: list[str], aspect_order: list[str]) -> pd.DataFrame:
+    aspect_of = dict(zip(table.topic_name, table.aspect))
     rows = []
     for subset, pick in SUBSETS.items():
         frame = pick(table)
-        tab = sentiment_counts(frame, order)
-        tab.loc["Semua unit"] = tab.sum()
-        for topic, counts in tab.iterrows():
-            n = int(counts.sum())
-            rows.append({"subset": subset, "topic_name": topic, "n": n, **{f"n_{c}": int(counts[c]) for c in LABELS},
-                         **{f"pct_{c}": round(100 * counts[c] / n, 1) for c in LABELS}})
+        by_topic = sentiment_counts(frame, topic_order)
+        parts = (("topic", by_topic), ("aspect", sentiment_counts(frame, aspect_order, "aspect")),
+                 ("all", pd.DataFrame([by_topic.sum()], index=["Semua unit"])))
+        for level, tab in parts:
+            for name, counts in tab.iterrows():
+                n = int(counts.sum())
+                rows.append({"subset": subset, "level": level, "name": name, "aspect": aspect_of.get(name, "") if level == "topic" else "",
+                             "n": n, **{f"n_{c}": int(counts[c]) for c in LABELS}, **{f"pct_{c}": round(100 * counts[c] / n, 1) for c in LABELS}})
     return pd.DataFrame(rows)
 
 
@@ -122,25 +127,26 @@ def association(table: pd.DataFrame, order: list[str]) -> pd.DataFrame:
 def stage_run() -> None:
     _, final = common.load_corpus()
     table = build_unit_table(final)
-    order = table.topic_name.value_counts().index.tolist()  # largest topic first
+    order = table.topic_name.value_counts().index.tolist()  # largest first
+    aspects = table.aspect.value_counts().index.tolist()
     DATA.mkdir(parents=True, exist_ok=True)
     unit_path = DATA / "unit_table.csv"
     table.to_csv(unit_path, index=False)
-    reports = {"topic_sentiment": topic_sentiment(table, order), "association": association(table, order)}
+    reports = {"topic_sentiment": topic_sentiment(table, order, aspects), "association": association(table, order)}
     paths = []
     for name, frame in reports.items():
         path = REPORTS / f"{PREFIX}_{name}.csv"
         frame.to_csv(path, index=False)
         paths.append(path)
 
-    main = reports["topic_sentiment"].query("subset == 'all'").set_index("topic_name")
+    main = reports["topic_sentiment"].query("subset == 'all' and level == 'topic'").set_index("name")
     outlier_name = table.loc[table.topic == OUTLIER, "topic_name"].iloc[0]
     topics = [t for t in order if t != outlier_name]
     heatmap = FIGURES / "tk3_06_topic_sentiment_heatmap.svg"
     charts.heatmap_svg(heatmap, "Sentimen per topik (persen baris dan jumlah unit)", topics, list(LABELS),
                        [[main.loc[t, f"pct_{c}"] for c in LABELS] for t in topics], [[int(main.loc[t, f"n_{c}"]) for c in LABELS] for t in topics],
                        note="unit outlier dikeluarkan; gabungan label anotasi dan prediksi; hubungan deskriptif, bukan sebab-akibat")
-    totals = reports["topic_sentiment"].query("topic_name == 'Semua unit'").set_index("subset")
+    totals = reports["topic_sentiment"].query("level == 'all'").set_index("subset")
     groups = {"annotated only": "annotated", "predicted only": "predicted", "all": "gabungan"}
     by_source = FIGURES / "tk3_06_sentiment_by_source.svg"
     charts.stacked_bar_svg(by_source, "Sebaran sentimen menurut sumber label (%)", list(groups.values()),
@@ -153,7 +159,7 @@ def stage_run() -> None:
                           {"units": len(table), "annotated": int((table.source == "annotated").sum()),
                            "predicted": int((table.source == "predicted").sum())})
     print(reports["association"].to_string(index=False))
-    print(main[["n", "pct_positif", "pct_negatif", "pct_netral"]].to_string())
+    print(reports["topic_sentiment"].query("subset == 'all'")[["level", "name", "n", "pct_positif", "pct_negatif", "pct_netral"]].to_string(index=False))
 
 
 if __name__ == "__main__":

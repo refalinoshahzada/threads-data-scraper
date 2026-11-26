@@ -76,9 +76,9 @@ def stacked_bar_svg(path: Path, title: str, labels: list[str], series: dict[str,
 def hbar_svg(path: Path, title: str, labels: list[str], values: list[float], *, note: str = "",
              color: str = PALETTE[0]) -> None:
     n = len(labels)
-    left, top, right = 170, 44, 70
+    left, top, right = max(170, int(5.6 * max(map(len, map(str, labels)), default=0)) + 16), 44, 70
     row = 22
-    width, height = 640, top + n * row + 34
+    width, height = left + 400 + right, top + n * row + 34
     vmax = _nice_max(max(values) if values else 1)
     plot_w = width - left - right
     parts = []

@@ -5,7 +5,8 @@ Run: python analysis/05_topics_v1.py run
   NPMI coherence, diversity, outlier share and seed stability for every configuration; one configuration chosen by a
   fixed rule; final topic of every unit, topic sizes and weekly shares.
 
-Topic names are assigned by the team after reading terms and representative units (analysis/topic_names_v1.json).
+Topic names and policy aspects (a coarser grouping of topics) come from analysis/topic_names_v1.json, set after
+reading terms and representative units.
 Per-unit files stay under data/analysis/; reports hold aggregates and topic terms only.
 """
 from __future__ import annotations
@@ -151,7 +152,7 @@ def stage_run() -> None:
         raise ValueError("topic_names_v1.json was written for a different configuration; re-read the topics and rename")
     name_of = {int(k): v for k, v in names["names"].items()}
     size = pd.Series(topics).value_counts()
-    topic_table = pd.DataFrame([{"topic": t, "name": name_of[t], "n": int(size[t]), "share": round(size[t] / len(topics), 4),
+    topic_table = pd.DataFrame([{"topic": t, "name": name_of[t], "aspect": names["aspects"][str(t)], "n": int(size[t]), "share": round(size[t] / len(topics), 4),
                                  "top_terms": " ".join(terms[t]) if t != -1 else "(outlier)"}
                                 for t in sorted(size.index, key=lambda t: (t == -1, -size[t]))])
     week = pd.to_datetime(final.created_at_wib, utc=True).dt.tz_convert("Asia/Jakarta").dt.strftime("%G-W%V").rename("week")

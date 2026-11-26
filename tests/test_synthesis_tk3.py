@@ -23,16 +23,20 @@ class TopicSentimentTests(unittest.TestCase):
                 ("b", "netral", "post", "predicted", False), ("b", "positif", "reply", "annotated", True), ("-1", "negatif", "reply", "predicted", False)]
         frame = pd.DataFrame(rows, columns=["topic", "label", "unit_type", "source", "positive_contested"])
         frame["topic_name"] = frame.topic.map({"a": "Topik A", "b": "Topik B", "-1": "Outlier"})
+        frame["aspect"] = frame.topic.map({"a": "Aspek 1", "b": "Aspek 1", "-1": "Tanpa topik"})
         return frame.assign(thread_root_id=[str(i) for i in range(len(frame))])
 
-    def test_counts_and_shares_per_topic_with_total_row(self):
-        out = syn.topic_sentiment(self.table(), ["Topik A", "Topik B", "Outlier"])
-        main = out[out.subset == "all"].set_index("topic_name")
+    def test_counts_shares_aspects_and_total_row(self):
+        out = syn.topic_sentiment(self.table(), ["Topik A", "Topik B", "Outlier"], ["Aspek 1", "Tanpa topik"])
+        main = out[(out.subset == "all") & (out.level == "topic")].set_index("name")
         self.assertEqual(main.loc["Topik A", ["n_positif", "n_negatif", "n_netral"]].tolist(), [1, 2, 0])
         self.assertEqual(main.loc["Topik A", "pct_negatif"], 66.7)
-        self.assertEqual(int(main.loc["Semua unit", "n"]), 6)
-        self.assertEqual(int(out[(out.subset == "annotated only") & (out.topic_name == "Semua unit")].n.iloc[0]), 2)
-        self.assertEqual(int(out[(out.subset == "without contested positives") & (out.topic_name == "Semua unit")].n.iloc[0]), 5)
+        self.assertEqual(main.loc["Topik A", "aspect"], "Aspek 1")
+        aspect = out[(out.subset == "all") & (out.level == "aspect")].set_index("name")
+        self.assertEqual(int(aspect.loc["Aspek 1", "n"]), 5)
+        self.assertEqual(int(out[(out.subset == "all") & (out.level == "all")].n.iloc[0]), 6)
+        self.assertEqual(int(out[(out.subset == "annotated only") & (out.level == "all")].n.iloc[0]), 2)
+        self.assertEqual(int(out[(out.subset == "without contested positives") & (out.level == "all")].n.iloc[0]), 5)
 
 
 class StatTests(unittest.TestCase):
@@ -80,11 +84,10 @@ class OutputTests(unittest.TestCase):
     @unittest.skipUnless(path.exists(), "synthesis not run")
     def test_report_counts_add_up(self):
         out = pd.read_csv(ROOT / "reports/tk3_06_synthesis_v1_topic_sentiment.csv")
-        totals = out[out.topic_name == "Semua unit"].set_index("subset").n
+        totals = out[out.level == "all"].set_index("subset").n
         self.assertEqual((totals["all"], totals["annotated only"], totals["predicted only"]), (3413, 853, 2560))
-        for subset, frame in out.groupby("subset"):
-            topics = frame[frame.topic_name != "Semua unit"]
-            self.assertEqual(int(topics.n.sum()), int(frame[frame.topic_name == "Semua unit"].n.iloc[0]))
+        for (subset, level), frame in out.groupby(["subset", "level"]):
+            self.assertEqual(int(frame.n.sum()), int(totals[subset]))
 
 
 if __name__ == "__main__":

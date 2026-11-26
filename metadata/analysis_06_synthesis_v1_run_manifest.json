@@ -2,18 +2,18 @@
   "pipeline": {
     "script": "06_synthesis_v1.py",
     "path": "analysis/06_synthesis_v1.py",
-    "script_sha256": "ff579748662d74721471c0b774fc8894e6b36da67fa6311e73d5ab68ecdf1333",
+    "script_sha256": "08e65a1ed1572b1f0aab457110bf686a7c828e4cec08e93625df657b4e011278",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
-      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
-      "analysis/topic_names_v1.json": "c88ee5b72ad85a559bacaacf50fe7f221ea0c278daad03300eb1c327aeb6f905"
+      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e",
+      "analysis/topic_names_v1.json": "4aa1a6cbc9d543cff4a616551fd927c5e2b752cc5876aa6fcd97fe86a6357b56"
     },
     "git": {
-      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
+      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T15:43:29+00:00",
+  "run_utc": "2026-11-26T16:28:19+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/analysis/04_sentiment_v1/predictions.csv": "55154e75d8affedc5ce7b66fa24e893fb21135c245e100c13d4c03e433de645d",
@@ -37,10 +37,10 @@
     "predicted": 2560
   },
   "outputs": {
-    "data/analysis/06_synthesis_v1/unit_table.csv": "5ba7bc56bb21f473e3cfdafa86fd56e2599e1640e18317baf26fc111d9cf4032",
-    "reports/tk3_06_synthesis_v1_topic_sentiment.csv": "a03163bfbddd03a52250e998a2d2afdcf30d1ad54eabe3721765584e4af4ddc7",
+    "data/analysis/06_synthesis_v1/unit_table.csv": "050a96cb2cae516aeeae0f07ac2a0d8f444757fca8d228ca747effda1978c3ff",
+    "reports/tk3_06_synthesis_v1_topic_sentiment.csv": "577db332f85df2975383c72ab4ae36d109bbe775a8aef291de0a43544df2d3a9",
     "reports/tk3_06_synthesis_v1_association.csv": "2c4ecc08a4331976c3ff77c27943c866c710448875e76543a5e5450039f711a0",
-    "reports/figures/tk3_06_topic_sentiment_heatmap.svg": "fa1c46504c490e442d9dd7fe2a0cea8963a7f8615517f031cfda031d02e7405b",
+    "reports/figures/tk3_06_topic_sentiment_heatmap.svg": "d3c1fff65c8b9d0f051a59f2c03d02f53484af8ed2b6f9dc797bf4118aceddb9",
     "reports/figures/tk3_06_sentiment_by_source.svg": "5f40590574e773681e6a73cc8911cec1b2aa0aff03615b44a89f4acf19845ccf"
   }
 }

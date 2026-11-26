@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "07_error_analysis_v1.py",
     "path": "analysis/07_error_analysis_v1.py",
-    "script_sha256": "c5c2437595e94eabefafbfaeac047f7b334651a2f784513d53b3546849bf2969",
+    "script_sha256": "717b2544a376d0a5721df7e2a5a7b65da8abf6018c13fad2796b0ed74dca50d9",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
-      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5"
+      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e"
     },
     "git": {
-      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T14:25:13+00:00",
+  "run_utc": "2026-11-26T16:18:17+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -51,7 +51,6 @@
     "data/analysis/07_error_analysis_v1/validation_errors.csv": "c90f24e3a3bda7f79d6c5d827ecda385ea9d940e5c50bccf3ad299fefce5ddf9",
     "reports/tk3_07_error_analysis_v1_by_class_type.csv": "9e5f6149c22d7a2edc8f2f1be4c0a7c58e010706a12f1ba74930e2268aa1b60b",
     "reports/tk3_07_error_analysis_v1_confidence.csv": "79d1e07c0e97ee5f1ab0887f95a1e0d3b6d7082278938048efcbd8d3ef608181",
-    "reports/tk3_07_error_analysis_v1_pairs.csv": "6877f04993a2aead6ec83738ef4c9384e6c3f67b951d3ad343cdb064d05a4157",
     "reports/tk3_07_error_analysis_v1_categories.csv": "6030454e93928d010a2c9dfdcb5edd76b8752befcfe9e199aa263b4fc0fbda9b",
     "reports/figures/tk3_07_confusion_validation.svg": "6e10dae3adf8a5ffb8ddd934ca396329574b85f95ba3b3e9d5c2380fd5655c8f",
     "reports/figures/tk3_07_confusion_test.svg": "dcecb61e6935d443a69fb360b04408746801c7848add35382a057c7cc1ca8781"
