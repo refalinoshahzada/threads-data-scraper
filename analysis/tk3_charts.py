@@ -90,3 +90,25 @@ def hbar_svg(path: Path, title: str, labels: list[str], values: list[float], *, 
                      f'<text x="{left + w + 5:.1f}" y="{y + 14}" font-size="11" {FONT}>{value:g}</text>')
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_frame(width, height, title, note, "".join(parts)), encoding="utf-8", newline="\n")
+
+
+def heatmap_svg(path: Path, title: str, row_labels: list[str], col_labels: list[str], pct: list[list[float]],
+                counts: list[list[int]], *, note: str = "") -> None:
+    """Row-percentage heatmap; each cell prints the row percentage and the count. Darker blue = larger share."""
+    left, top, cell_w, cell_h = 330, 60, 96, 26
+    width = left + cell_w * len(col_labels) + 20
+    height = top + cell_h * len(row_labels) + 40
+    parts = []
+    for j, label in enumerate(col_labels):
+        parts.append(f'<text x="{left + j * cell_w + cell_w / 2}" y="{top - 10}" font-size="11" text-anchor="middle" {FONT}>{escape(label)}</text>')
+    for i, label in enumerate(row_labels):
+        y = top + i * cell_h
+        parts.append(f'<text x="{left - 8}" y="{y + 17}" font-size="11" text-anchor="end" {FONT}>{escape(label)}</text>')
+        for j in range(len(col_labels)):
+            share = pct[i][j]
+            shade = int(255 - 175 * min(share / 100, 1.0))
+            ink = "white" if share > 55 else "#111"
+            parts.append(f'<rect x="{left + j * cell_w}" y="{y}" width="{cell_w - 2}" height="{cell_h - 2}" fill="rgb({shade},{shade + 20 if shade < 235 else 255},255)"/>'
+                         f'<text x="{left + j * cell_w + cell_w / 2 - 1}" y="{y + 17}" font-size="11" text-anchor="middle" fill="{ink}" {FONT}>{share:.0f}% ({counts[i][j]})</text>')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_frame(width, height, title, note, "".join(parts)), encoding="utf-8", newline="\n")

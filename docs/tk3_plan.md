@@ -107,6 +107,13 @@ Setiap skrip memverifikasi hash masukan, menulis manifest (skema sama dengan tah
 
 **Sensitivitas:** hanya teranotasi; hanya prediksi; tanpa unit di bawah 5 kata; tanpa 30 September; post vs reply; tanpa positif yang diperdebatkan pada audit.
 
+**Hasil (`06 run`, sudah dijalankan; angka lengkap di `reports/tk3_06_synthesis_v1_*.csv`):**
+
+- **RQ1:** gabungan 3.413 unit: negatif 76,5%, netral 18,1%, positif 5,4%. Teranotasi (853) dan prediksi (2.560) berbeda (negatif 63,7% vs 80,8%; netral 27,1% vs 15,1%; positif 9,3% vs 4,1%) karena sampel anotasi mempertahankan semua positif dan memangkas negatif/netral, jadi sebaran teranotasi bukan estimasi prevalensi. Koreksi matriks konfusi (validation, hanya 12 positif) menaikkan positif prediksi dari 4,1% ke 16,3%; perkiraan ini sangat tidak pasti dan hanya sensitivitas.
+- **RQ2:** topik terbesar "anggaran pendidikan dan sekolah dibanding MBG" (17,6%); 29,2% unit outlier.
+- **RQ3:** hubungan topik–sentimen kuat (Cramér's V 0,52; CI bootstrap per thread 0,50–0,55). Topik berita/angka (pagu BGN, perbandingan kuliah gratis) didominasi netral (65% dan 86%); topik opini hampir seluruhnya negatif (85–95%). Sebagian besar asosiasi mencerminkan jenis unit: post 57% netral, reply 90% negatif; pada reply saja V turun ke 0,27. Label prediksi dan topik sama-sama berasal dari teks, sehingga asosiasi dapat terinflasi; baca sebagai deskriptif, bukan sebab-akibat.
+- **Sensitivitas:** V 0,48–0,56 pada semua subset kecuali reply saja (0,27).
+
 **Selesai bila:** tabel dan gambar tersimpan, manifest dan tes lolos, dan semua angka laporan dapat ditelusuri ke satu berkas agregat.
 
 ## 7. Urutan pekerjaan

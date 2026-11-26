@@ -4,15 +4,15 @@
     "path": "analysis/01_data_audit_v1.py",
     "script_sha256": "99caefb213bf3365349172c32bcb8bb4f5ab70a1df3b5b955f3a8bd725626c4d",
     "helpers": {
-      "analysis/tk3_charts.py": "d2f1a7d1b628cc58ae4c4352924d1e31675c9aa9e184f895f8cf0eaa875a30f6",
+      "analysis/tk3_charts.py": "9857be608a9da4550648df046f7ece43291f259602325700123c2ddfb856999e",
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
     },
     "git": {
-      "commit": "974cc4165a86a590a70c49066063d63e9c3a2a58",
+      "commit": "2b8eea56381b7f1de3cf31925171a5465780027e",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-25T15:47:13+00:00",
+  "run_utc": "2026-11-26T01:02:18+00:00",
   "inputs": {
     "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",

@@ -80,6 +80,10 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan s
 3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar persona bukan validasi. Percobaan sebelumnya menunjukkan dua keluarga model dapat berbeda jauh pada ambang "membahas anggaran" (kappa target 0,24), sedangkan arah sentimen stabil (kappa 0,82).
 4. Positif langka; evaluasi harus melaporkan dukungan per kelas, interval, dan analisis kesalahan.
 5. Penjelasan alternatif untuk lonjakan 30 September: cakupan pencarian dan kampanye berhashtag seragam, bukan hanya peristiwa.
+6. Model sentimen: IndoBERTweet dipilih sebagai keputusan tim; macro-F1 validation 0,737 (baseline TF-IDF 0,743), test 0,704 (CI 95% 0,57–0,81) dengan 129 unit dan hanya 12 positif; hasil per seed bervariasi (test 0,67–0,77).
+7. Sebaran sentimen teranotasi dan prediksi berbeda karena pengambilan sampel anotasi (semua positif dipertahankan); sebaran gabungan bukan prevalensi, dan koreksi matriks konfusi sangat tidak pasti.
+8. Topik: 9 topik dan 29% outlier; stabilitas antar-seed rendah (ARI 0,40); topik berbagi kosakata "mbg anggaran" dan batasnya tidak tajam; nama topik ditetapkan oleh kami/AI setelah membaca istilah dan dokumen.
+9. RQ3: asosiasi topik–sentimen sebagian besar mengikuti jenis unit (post vs reply) dan bukan sebab-akibat; label prediksi dan topik sama-sama berasal dari teks.
 
 ## 7. Peta rubrik (100 poin) ke bukti
 

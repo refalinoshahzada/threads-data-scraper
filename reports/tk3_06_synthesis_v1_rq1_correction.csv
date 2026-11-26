@@ -1,0 +1,4 @@
+label,predicted_observed,predicted_corrected,combined_observed,combined_corrected
+positif,0.0406,0.1625,0.0536,0.145
+negatif,0.8082,0.7447,0.7653,0.7177
+netral,0.1512,0.0928,0.1811,0.1373

@@ -1,0 +1,10 @@
+group,label,n,total,share,ci_low,ci_high
+annotated,positif,79,853,0.0926,0.0749,0.1139
+annotated,negatif,543,853,0.6366,0.6038,0.6682
+annotated,netral,231,853,0.2708,0.2421,0.3016
+predicted,positif,104,2560,0.0406,0.0336,0.049
+predicted,negatif,2069,2560,0.8082,0.7925,0.823
+predicted,netral,387,2560,0.1512,0.1378,0.1656
+combined,positif,183,3413,0.0536,0.0466,0.0617
+combined,negatif,2612,3413,0.7653,0.7508,0.7792
+combined,netral,618,3413,0.1811,0.1685,0.1943

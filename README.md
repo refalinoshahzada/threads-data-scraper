@@ -1,6 +1,6 @@
 # Threads MBG 2027: collection and preprocessing
 
-Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; model sentimen (IndoBERTweet), pemodelan topik, dan sintesis RQ belum dijalankan (rencana: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
+Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; anotasi AI, model sentimen (IndoBERTweet), pemodelan topik, dan sintesis RQ1–RQ3 sudah dijalankan; laporan belum ditulis (rencana dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
 
 ## Alur singkat
 
@@ -20,13 +20,13 @@ Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python preprocessing\preprocess_v3.py
-.venv\Scripts\python analysis_data_audit_v1.py   # TK3 §3.1: audit persiapan dan validasi data
-.venv\Scripts\python analysis_descriptive_v1.py   # TK3 §3.2: analitika deskriptif + gambar
-.venv\Scripts\python scriptserify_manifest.py   # periksa ulang semua hash input/skrip/keluaran
+.venv\Scripts\python analysis\01_data_audit_v1.py        # TK3 3.1: audit persiapan dan validasi data
+.venv\Scripts\python analysis\02_descriptive_v1.py       # TK3 3.2: analitika deskriptif + gambar
+.venv\Scripts\python scripts\verify_manifest.py          # periksa ulang semua hash input/skrip/keluaran
 .venv\Scripts\python -m unittest discover -s tests
 ```
 
-Pipeline tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi v1 → v2, dan jejak reproduksi: [protokol preprocessing](docs/preprocessing_protocol.md) dan [reproduksibilitas](docs/reproducibility.md).
+Preprocessing dan tahap 01–02 tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi v1 → v2, dan jejak reproduksi: [protokol preprocessing](docs/preprocessing_protocol.md) dan [reproduksibilitas](docs/reproducibility.md).
 
 | Keluaran privat | Isi |
 |---|---|
@@ -37,9 +37,22 @@ Pipeline tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `d
 
 Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clean`** → **3.413 `in_final`** (teks sendiri menyebut MBG/BGN; aturan diuji dengan audit baca, lihat protokol); 818 balasan dari satu akun otomatis, 1.354 unit kampanye (1.205 pada 30 September), 100 unit dari satu akun repetitif, 507 salinan teks identik dibuang. Flag bersifat sementara, bukan bukti identitas atau koordinasi.
 
+## TK3: anotasi, sentimen, topik, sintesis
+
+Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, CUDA) dan dua model di cache lokal (`analysis/ml_models.json`; set `HF_HOME`). Di Windows torch harus dimuat sebelum pandas (sudah ditangani di skrip).
+
+```powershell
+.venv\Scripts\python analysis\03_annotation_v1.py split      # tahap anotasi lain: lihat docs/annotation_protocol.md
+.venv\Scripts\python analysis\04_sentiment_v1.py baseline    # lalu: finetune, predict
+.venv\Scripts\python analysis\05_topics_v1.py run
+.venv\Scripts\python analysis\06_synthesis_v1.py run
+```
+
+Anotasi 25% korpus (853 unit) oleh tiga persona AI ([protokol](docs/annotation_protocol.md), [status](docs/tk3_annotation_status.md)); IndoBERTweet dilatih pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menghasilkan tabel RQ1–RQ3 di `reports/tk3_06_*` dan gambar di `reports/figures/`. Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
+
 ## Keputusan terbuka
 
-Akun `80ac16d6…` diberi flag sebagai bot Meta AI karena 818 balasannya; identitasnya sudah dicek pada 3 permalink publik (halaman bernama Meta AI, @meta.ai); 114 dari 120 induk reply yang terkumpul men-tag @meta.ai dan jawaban muncul median 26 detik kemudian. 81 teks kosong sudah diperiksa pada halaman publik dan seluruhnya berisi media tanpa caption (satu halaman tidak tersedia), sehingga dikeluarkan. Berikutnya: melabeli sampel sentimen, lalu split per `thread_root_id` dan melatih IndoBERTweet.
+Akun `80ac16d6…` diberi flag sebagai bot Meta AI karena 818 balasannya; identitasnya sudah dicek pada 3 permalink publik (halaman bernama Meta AI, @meta.ai); 114 dari 120 induk reply yang terkumpul men-tag @meta.ai dan jawaban muncul median 26 detik kemudian. 81 teks kosong sudah diperiksa pada halaman publik dan seluruhnya berisi media tanpa caption (satu halaman tidak tersedia), sehingga dikeluarkan. Berikutnya: menulis laporan TK3.
 
 ## Scraper
 
