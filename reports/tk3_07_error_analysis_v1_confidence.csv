@@ -1,0 +1,6 @@
+confidence,n,errors,error_rate,mean_correct,mean_error
+0-0.6,3,1,0.3333,,
+0.6-0.8,9,2,0.2222,,
+0.8-0.9,35,5,0.1429,,
+0.9-1,80,7,0.0875,,
+mean confidence correct vs error,127,15,,0.9006,0.8495

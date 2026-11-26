@@ -1,0 +1,42 @@
+{
+  "pipeline": {
+    "script": "08_campaign_sensitivity_v1.py",
+    "path": "analysis/08_campaign_sensitivity_v1.py",
+    "script_sha256": "9023ea0473f6a50af1cda8ff41332ebe3f5c417e959abb96a3a12d8c30541160",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "analysis/04_sentiment_v1.py": "a13f086745c231baa9798f2d0543805c1ebb40a9d9478ae673a53aef0de09f3c",
+      "preprocessing/preprocess_v3.py": "b2139d5c791ae1322d0e2f1163daef21e33e84c92eade056e79634fa24357b99",
+      "metadata/analysis_04_sentiment_v1_finetune_manifest.json": "33ab0af700596d8e4e6288adda1bf2ff1dfcfe2d71fadceea16b25bc99ebd979"
+    },
+    "git": {
+      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-26T14:26:21+00:00",
+  "inputs": {
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/analysis/04_sentiment_v1/predictions.csv": "55154e75d8affedc5ce7b66fa24e893fb21135c245e100c13d4c03e433de645d"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "run",
+    "rule": "in_all & flag_campaign & relevant (own mention) & not bot",
+    "model": "IndoBERTweet 3-seed ensemble from stage 04 (weights read from runs/)"
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "campaign_units": 1068,
+    "main_corpus": 3413
+  },
+  "outputs": {
+    "data/analysis/08_campaign_sensitivity_v1/campaign_predictions.csv": "0c5c9f118d2c0271b86c285a18c67756e85dfe73dd686f4c7fa251e46fa77d59",
+    "reports/tk3_08_campaign_sensitivity_v1_distribution.csv": "b08a0434ada2a62a2cf429ae19e6fb8516ee0597594f547bcdfb9e91e28d4dff",
+    "reports/tk3_08_campaign_sensitivity_v1_profile.csv": "c42061c787c1aa70caf911160f1e02ae083fa2722c5a796f822466dbe6559266"
+  }
+}

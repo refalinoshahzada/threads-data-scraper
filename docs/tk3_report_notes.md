@@ -1,6 +1,6 @@
 # Catatan penulisan laporan TK3
 
-Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: seluruh analisis (preprocessing `pp3`, anotasi, sentimen, topik, sintesis RQ1–RQ3) selesai dan terverifikasi; yang tersisa adalah analisis kesalahan model dan penulisan laporan ([tk3_plan.md](tk3_plan.md) §7). Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
+Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: seluruh analisis (preprocessing `pp3`, anotasi, sentimen, topik, sintesis RQ1–RQ3) selesai dan terverifikasi; ditambah analisis kesalahan (tahap 07), tinjauan topik, dan sensitivitas unit kampanye (tahap 08); yang tersisa adalah persetujuan tim atas nama topik dan penulisan laporan ([tk3_plan.md](tk3_plan.md) §8). Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
 
 ## 1. Pesan inti dan batas klaim
 
@@ -34,8 +34,8 @@ Keputusan tim: sampel anotasi diambil **25% dari korpus siap pakai (853 dari 3.4
 | Pendahuluan (500–700) | latar, RQ, justifikasi Threads, pendekatan, kontribusi | gunakan TK2 | ambil dari TK2 |
 | Tinjauan pustaka (500–700) | sintesis, bukan daftar ringkasan | §8 | tulis |
 | Dataset & metodologi (800–1.000) | sumber, periode, jumlah baris, atribut, pra-pemrosesan, isu kualitas; prosedur deskriptif, metode, parameter, evaluasi, tools | `docs/preprocessing_protocol.md`, `reports/funnel_pp3.csv`, `reports/flag_summary_pp3.csv`, `reports/relevance_audit_pp3.csv`, `metadata/*.json` | **bahan siap** |
-| Hasil (800–1.000) | deskriptif, hasil metode, visualisasi, evaluasi, per RQ | §5 dan §10 | **bahan siap** (kecuali analisis kesalahan) |
-| Diskusi (700–900) | tafsir, jawaban RQ, bandingkan pustaka, hasil mengejutkan, implikasi, batasan, penjelasan alternatif | §6, §10 | tulis |
+| Hasil (800–1.000) | deskriptif, hasil metode, visualisasi, evaluasi, per RQ | §5 dan §10; [tk3_error_analysis.md](tk3_error_analysis.md); [tk3_topic_review.md](tk3_topic_review.md) | **bahan siap** |
+| Diskusi (700–900) | tafsir, jawaban RQ, bandingkan pustaka, hasil mengejutkan, implikasi, batasan, penjelasan alternatif | §6, §10; [tk3_campaign_sensitivity.md](tk3_campaign_sensitivity.md) | tulis |
 | Penutup (200–300) | ringkasan; **tanpa hasil baru** | | terakhir |
 | Lampiran | konfigurasi model, rincian evaluasi, dokumentasi pra-pemrosesan | `docs/`, `metadata/` | |
 
@@ -84,6 +84,9 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan s
 7. Sebaran sentimen teranotasi dan prediksi berbeda karena pengambilan sampel anotasi (semua positif dipertahankan); sebaran gabungan bukan prevalensi, dan koreksi matriks konfusi sangat tidak pasti.
 8. Topik: 9 topik dan 29% outlier; stabilitas antar-seed rendah (ARI 0,40); topik berbagi kosakata "mbg anggaran" dan batasnya tidak tajam; nama topik ditetapkan oleh kami/AI setelah membaca istilah dan dokumen.
 9. RQ3: asosiasi topik–sentimen sebagian besar mengikuti jenis unit (post vs reply) dan bukan sebab-akibat; label prediksi dan topik sama-sama berasal dari teks.
+10. Kesalahan model: positif hanya 25% recall; tujuh dari sembilan positif yang salah adalah pembelaan berbentuk bantahan atas kritik; kritik tersirat lolos sebagai netral; keyakinan model tidak menandai kesalahan (14 dari 15 punya `max_prob` ≥ 0,6). Porsi positif prediksi kemungkinan terlalu rendah. Pembacaan oleh satu pembaca AI pada 15 kesalahan validation ([tk3_error_analysis.md](tk3_error_analysis.md)).
+11. Unit kampanye: 1.068 unggahan bertagar `#jagaindonesia`/`#gizidanpendidikan` dikeluarkan; bergaya siaran, hampir seluruhnya post, 949 pada 30 September; diprediksi 99,8% netral. Bila disertakan, negatif 76,5% → 58,3% dan netral 18,1% → 37,6%. Korpus utama karena itu lebih kritis daripada ruang percakapan penuh ([tk3_campaign_sensitivity.md](tk3_campaign_sensitivity.md)).
+12. Unggahan berformat serupa dari banyak akun tanpa tagar kampanye (topik pagu vs kuliah gratis, 200 unit) tetap ada di korpus; tidak dibuktikan terkoordinasi.
 
 ## 7. Peta rubrik (100 poin) ke bukti
 
@@ -92,7 +95,7 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan s
 | 1 | Persiapan & kualitas data (10) | funnel, flag, audit baca, manifest, protokol | tulis dampak tiap langkah |
 | 2 | Deskriptif (10) | §5 | interpretasi dan kaitan dengan RQ |
 | 3 | Metode substantif (15) | `tk3_plan.md` §4–§6; skrip 03–06; konfigurasi dan seed di manifest | uraikan pilihan metode dengan alasan |
-| 4 | Evaluasi & validasi (10) | audit relevansi, gerbang mutu anotasi, metrik model (validation/test, interval), grid topik, tes | **analisis kesalahan** dan gambar confusion matrix |
+| 4 | Evaluasi & validasi (10) | audit relevansi, gerbang mutu anotasi, metrik model (validation/test, interval), grid topik, tes | pilih tabel dan gambar yang dipakai (confusion matrix, kesalahan per kelas) |
 | 5 | Hasil & visualisasi (10) | funnel, grafik deskriptif, `tk3_06_*.svg` (RQ1, RQ2, RQ3), tabel di §10 | pilih gambar yang dipakai; caption dengan n |
 | 6 | Interpretasi & diskusi (15) | §6, §10 | penjelasan alternatif |
 | 7 | RQ–literatur (10) | | sintesis pustaka (§8) |
@@ -129,9 +132,11 @@ Daftar ini dari pengetahuan umum dan **belum diperiksa terhadap sumbernya**; jan
 | Data latih dan split | `tk3_03_annotation_v1_selection.csv`, `_split_counts.csv` | positif 79 (55/12/12) |
 | Metrik model | `tk3_04_sentiment_v1_baseline_metrics.csv`, `_finetune_metrics.csv`, `_*_confusion.csv`, `_finetune_runs.csv`, `_baseline_grid.csv` | test dibaca sekali; interval lebar |
 | Ringkasan prediksi | `tk3_04_sentiment_v1_predictions_summary.csv` | `max_prob` positif prediksi rendah |
+| Analisis kesalahan | `tk3_07_error_analysis_v1_by_class_type.csv`, `_confidence.csv`, `_pairs.csv`, `_categories.csv`; `figures/tk3_07_confusion_validation.svg`, `tk3_07_confusion_test.svg` | label acuan AI; satu pembaca AI; validation saja |
 | Pemilihan topik | `tk3_05_topics_v1_bertopic_grid.csv`, `_bertopic_summary.csv`, `_nmf.csv` | aturan pemilihan tetap; stabilitas ARI 0,40 |
 | Topik terpilih | `tk3_05_topics_v1_topics.csv` (istilah dan ukuran), `topic_names_v1.json` | nama = penilaian tim/AI |
 | RQ1 | `tk3_06_synthesis_v1_rq1_distribution.csv`, `_rq1_correction.csv`; `figures/tk3_06_rq1_distribution.svg` | tampilkan teranotasi, prediksi, gabungan; bukan prevalensi |
 | RQ2 | `tk3_06_synthesis_v1_rq2_topic_prevalence.csv`, `_rq2_topic_weekly.csv`; `figures/tk3_06_rq2_topics.svg` | outlier 29% |
 | RQ3 | `tk3_06_synthesis_v1_rq3_crosstab.csv`, `_rq3_association.csv`; `figures/tk3_06_rq3_heatmap.svg` | deskriptif; bercampur dengan jenis unit |
 | Sensitivitas | `tk3_06_synthesis_v1_rq3_association.csv`, `_sensitivity_label_shares.csv` | sembilan subset |
+| Unit kampanye | `tk3_08_campaign_sensitivity_v1_distribution.csv`, `_profile.csv` | prediksi saja; bukan anotasi |

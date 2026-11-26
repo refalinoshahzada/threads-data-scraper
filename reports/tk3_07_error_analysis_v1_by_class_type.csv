@@ -1,0 +1,17 @@
+group,true_label,n,errors,error_rate
+all,positif,12,9,0.75
+all,negatif,81,4,0.0494
+all,netral,34,2,0.0588
+all,all,127,15,0.1181
+post,positif,3,3,1.0
+post,negatif,15,3,0.2
+post,netral,28,0,0.0
+post,all,46,6,0.1304
+reply,positif,9,6,0.6667
+reply,negatif,64,0,0.0
+reply,netral,3,2,0.6667
+reply,all,76,8,0.1053
+self_thread,positif,0,0,
+self_thread,negatif,2,1,0.5
+self_thread,netral,3,0,0.0
+self_thread,all,5,1,0.2

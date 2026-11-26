@@ -95,7 +95,7 @@ def hbar_svg(path: Path, title: str, labels: list[str], values: list[float], *, 
 def heatmap_svg(path: Path, title: str, row_labels: list[str], col_labels: list[str], pct: list[list[float]],
                 counts: list[list[int]], *, note: str = "") -> None:
     """Row-percentage heatmap; each cell prints the row percentage and the count. Darker blue = larger share."""
-    left, top, cell_w, cell_h = 330, 60, 96, 26
+    left, top, cell_w, cell_h = max(330, int(6.3 * max(map(len, row_labels))) + 24), 60, 96, 26
     width = left + cell_w * len(col_labels) + 20
     height = top + cell_h * len(row_labels) + 40
     parts = []

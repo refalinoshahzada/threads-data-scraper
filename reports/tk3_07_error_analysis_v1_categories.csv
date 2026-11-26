@@ -1,0 +1,5 @@
+category,n,true_labels,predicted_labels,mean_confidence,description
+bantahan_pro,7,positif,negatif,0.7909,Dukungan ditulis sebagai bantahan atas kritik (membahas pemotongan anggaran pendidikan); kosakata kritik membuat model memberi negatif
+kritik_tersirat,4,negatif,netral,0.8554,"Kritik disampaikan lewat fakta, angka, atau sindiran halus tanpa kata bernada negatif; model memberi netral"
+berita_tersirat_positif,2,positif,netral,0.9896,Teks berformat berita atau angka dengan sikap mendukung yang tersirat; model memberi netral
+netral_berkata_kritik,2,netral,negatif,0.9027,Pertanyaan atau penjelasan netral yang memuat kosakata pemangkasan atau pendidikan; model memberi negatif

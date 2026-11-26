@@ -5,15 +5,15 @@
     "script_sha256": "6d80e35136043be5c620d6ac3e462ace568768741cbea403d73f02c589e1e4e9",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
-      "analysis/tk3_charts.py": "9857be608a9da4550648df046f7ece43291f259602325700123c2ddfb856999e",
-      "analysis/topic_names_v1.json": "dafac51e996b2689ab950aecab9741b821116fc5e355663922508823b00c32cc"
+      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
+      "analysis/topic_names_v1.json": "c88ee5b72ad85a559bacaacf50fe7f221ea0c278daad03300eb1c327aeb6f905"
     },
     "git": {
-      "commit": "2b8eea56381b7f1de3cf31925171a5465780027e",
+      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T01:01:47+00:00",
+  "run_utc": "2026-11-26T14:25:11+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/analysis/04_sentiment_v1/predictions.csv": "55154e75d8affedc5ce7b66fa24e893fb21135c245e100c13d4c03e433de645d",
@@ -39,16 +39,16 @@
     "predicted": 2560
   },
   "outputs": {
-    "data/analysis/06_synthesis_v1/unit_table.csv": "e6c4efddd5e4753d95391d407636d4d6794f859b4d0f14cb72f87bd221fd2213",
+    "data/analysis/06_synthesis_v1/unit_table.csv": "f9b519b7b21226f288150e8c4de454a21045682c085193788b1bfeb1c08b5c7f",
     "reports/tk3_06_synthesis_v1_rq1_distribution.csv": "88015bc18c16986ed527b75476dcedff41b42861222a395c4394582cc20dee05",
     "reports/tk3_06_synthesis_v1_rq1_correction.csv": "b3aae9c3bf1f6968a2f8bb07c8612105d5917ea91865fed4b60a26e380d9fce0",
-    "reports/tk3_06_synthesis_v1_rq2_topic_prevalence.csv": "5d1c7b2bed62b7f2751da7f22cf32f75c6e868883456fe0d31e6853b867a0dab",
-    "reports/tk3_06_synthesis_v1_rq2_topic_weekly.csv": "1a7b4144603d2542e2058efc5d90f8fe0791ec71a421f849405aad5d71ed1b0b",
-    "reports/tk3_06_synthesis_v1_rq3_crosstab.csv": "8efe3a48197129e4ace3f3358435e140695e828c00fbb8c923df4e29857aaba2",
+    "reports/tk3_06_synthesis_v1_rq2_topic_prevalence.csv": "b202840dc354345935dd3b96d585fe0b9aec48b2059e04cf17421fb0e0102431",
+    "reports/tk3_06_synthesis_v1_rq2_topic_weekly.csv": "3f1d7ec37748bea8870eb991cbaec949a1e2adefe958b91b52afc55681a9e755",
+    "reports/tk3_06_synthesis_v1_rq3_crosstab.csv": "819c3dd7f962038ee68cf8f0925a9898a0d8e640c442e7acae5a73b580c255ea",
     "reports/tk3_06_synthesis_v1_rq3_association.csv": "8a50787a410846c31ca094cf73e233716d4c43a7dea5e5169d4853878f46c02b",
     "reports/tk3_06_synthesis_v1_sensitivity_label_shares.csv": "ece59eeb3844d8d8ad10abd47a220321f1057093b8442a42f84de77f080bae73",
     "reports/figures/tk3_06_rq1_distribution.svg": "7c105a9aa3041bcce84f7f78dd1b17fbc39cef38136bb14bcc4c3902c00bd36d",
-    "reports/figures/tk3_06_rq2_topics.svg": "4b70ac410bb66c48bf0bace6fa1fcee1ab8d25372c364e284c8f8d8f9993a60f",
-    "reports/figures/tk3_06_rq3_heatmap.svg": "180d3b52920c8556090a25cfc558174d4d10f6ba892b7955d96ec78dd2212401"
+    "reports/figures/tk3_06_rq2_topics.svg": "1957a9537301bc90131df5e66f64a3f45ec3c054a3e4197e3fdc7133cb4ff6bd",
+    "reports/figures/tk3_06_rq3_heatmap.svg": "771d5809c8791bc380c09f29d91dfefd8e4114954fc41a20d6e6ae91e475110e"
   }
 }

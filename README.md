@@ -46,9 +46,11 @@ Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, C
 .venv\Scripts\python analysis\04_sentiment_v1.py baseline    # lalu: finetune, predict
 .venv\Scripts\python analysis\05_topics_v1.py run
 .venv\Scripts\python analysis\06_synthesis_v1.py run
+.venv\Scripts\python analysis\07_error_analysis_v1.py run       # analisis kesalahan model (validation)
+.venv\Scripts\python analysis\08_campaign_sensitivity_v1.py run  # sensitivitas unit kampanye
 ```
 
-Anotasi 25% korpus (853 unit) oleh tiga persona AI ([protokol](docs/annotation_protocol.md), [status](docs/tk3_annotation_status.md)); IndoBERTweet dilatih pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menghasilkan tabel RQ1–RQ3 di `reports/tk3_06_*` dan gambar di `reports/figures/`. Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
+Anotasi 25% korpus (853 unit) oleh tiga persona AI ([protokol](docs/annotation_protocol.md), [status](docs/tk3_annotation_status.md)); IndoBERTweet dilatih pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menghasilkan tabel RQ1–RQ3 di `reports/tk3_06_*` dan gambar di `reports/figures/`; tahap 07 menganalisis kesalahan model ([docs/tk3_error_analysis.md](docs/tk3_error_analysis.md)) dan tahap 08 menguji unit kampanye yang dikeluarkan ([docs/tk3_campaign_sensitivity.md](docs/tk3_campaign_sensitivity.md)); nama dan tinjauan topik di [docs/tk3_topic_review.md](docs/tk3_topic_review.md). Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
 
 ## Keputusan terbuka
 

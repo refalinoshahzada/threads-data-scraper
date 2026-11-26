@@ -1,0 +1,5 @@
+true_label,predicted_label,n,mean_confidence
+positif,negatif,7,0.7909
+negatif,netral,4,0.8554
+netral,negatif,2,0.9027
+positif,netral,2,0.9896
