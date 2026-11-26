@@ -86,10 +86,12 @@ Setiap skrip memverifikasi hash masukan, menulis manifest (skema sama dengan tah
 
 **Masukan:** `text_model` seluruh 3.413 unit (23 unit di bawah 5 kata tetap ikut dan ditandai).
 
-- **BERTopic (utama):** embedding kalimat multibahasa (ID dan revisi dipin; model diverifikasi saat diunduh) + UMAP + HDBSCAN + `CountVectorizer` dengan `resources/stopwords_id.txt` + c-TF-IDF. Konfigurasi kecil dan terencana: `min_topic_size` {15, 25, 40} × `n_neighbors` {10, 15}, tiga seed.
+- **BERTopic (utama):** embedding kalimat multibahasa (ID dan revisi dipin; model diverifikasi saat diunduh) + UMAP + HDBSCAN + `CountVectorizer` dengan `resources/stopwords_id.txt` + c-TF-IDF. Konfigurasi kecil dan terencana: `min_topic_size` {15, 25, 40, 60, 80} × `n_neighbors` {10, 15}, tiga seed.
 - **NMF (pembanding):** TF-IDF, jumlah topik {6, 8, 10, 12, 15}.
 - **Evaluasi:** koherensi (NPMI dihitung dari ko-kemunculan dokumen), keragaman topik, proporsi outlier (`-1`), stabilitas antar seed, dan **telaah istilah serta dokumen representatif tiap topik**. Nama topik ditetapkan oleh kita/AI dengan alasan tertulis, bukan nama otomatis.
 - **Keluaran:** `topics.csv` (`unit_id, topic, prob`), tabel topik (ukuran, persentase, 15 istilah teratas, ID dokumen representatif), tabel metrik konfigurasi, prevalensi topik per minggu; dokumen representatif (berteks) hanya di data privat.
+
+**Pemilihan (aturan tetap):** konfigurasi layak bila **setiap** seed menghasilkan 5–20 topik dan ≤ 40% outlier (seed yang runtuh menjadi 2 topik menggugurkan konfigurasi); dari yang layak, NPMI rata-rata tertinggi, lalu keragaman. Terpilih `min_topic_size` 80, `n_neighbors` 15: 9 topik dan 29% outlier pada seed utama; stabilitas antar-seed (ARI) hanya 0,40, jadi batas topik tidak tajam. NMF (pembanding, 6–15 topik) memberi NPMI dan keragaman lebih tinggi (0,14–0,19; 0,68–0,87) karena menugaskan setiap unit ke satu topik. Seluruh korpus membahas MBG dan anggaran, sehingga istilah "mbg anggaran" ada di hampir semua topik dan nama topik bertumpu pada istilah pembeda dan dokumen representatif (`analysis/topic_names_v1.json`).
 
 **Selesai bila:** satu konfigurasi terpilih dengan justifikasi tertulis, penugasan untuk 3.413 unit, manifest, dan tes lolos.
 

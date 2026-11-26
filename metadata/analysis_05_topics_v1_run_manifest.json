@@ -1,0 +1,86 @@
+{
+  "pipeline": {
+    "script": "05_topics_v1.py",
+    "path": "analysis/05_topics_v1.py",
+    "script_sha256": "5302d140940041be5b3162aecfaeb5edd61d12612586892dc166a55443d42c0a",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "analysis/ml_models.json": "8e54f76c2ee940c048eda53b5ee70bd35755f0229f03254e28e35c7e6e5f03a0",
+      "resources/stopwords_id.txt": "a42f19f5ca6179e43b78c6e730fc10ad190e4c7a1908b8c2833f59233ec7173f",
+      "analysis/topic_names_v1.json": "dafac51e996b2689ab950aecab9741b821116fc5e355663922508823b00c32cc"
+    },
+    "git": {
+      "commit": "ac9ab2c15a59c02bb9245c4792a27bb48d17effc",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-26T00:58:50+00:00",
+  "inputs": {
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "run",
+    "grid": {
+      "min_topic_size": [
+        15,
+        25,
+        40,
+        60,
+        80
+      ],
+      "n_neighbors": [
+        10,
+        15
+      ],
+      "seeds": [
+        20261201,
+        20261202,
+        20261203
+      ]
+    },
+    "umap": {
+      "n_components": 5,
+      "min_dist": 0.0,
+      "metric": "cosine"
+    },
+    "hdbscan": {
+      "min_samples": 10
+    },
+    "nmf_k": [
+      6,
+      8,
+      10,
+      12,
+      15
+    ],
+    "selection_rule": {
+      "topics_min": 5,
+      "topics_max": 20,
+      "outlier_max": 0.4
+    },
+    "chosen": {
+      "min_topic_size": 80,
+      "n_neighbors": 15,
+      "seed": 20261201
+    }
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "corpus": 3413,
+    "topics": 9,
+    "outliers": 995
+  },
+  "outputs": {
+    "data/analysis/05_topics_v1/topics.csv": "56b17b3c2152b2a8db66fc73251bc8edca0d69f61f77e938b87e4d50b6492b87",
+    "reports/tk3_05_topics_v1_bertopic_grid.csv": "fa246512e46381c0cc1fd6556a1bfc28d6ad0af556ad8fc2e7dff9b7f377b436",
+    "reports/tk3_05_topics_v1_bertopic_summary.csv": "9aeb8aa38d6d31ed226dd22cbeeeba173d677ea86c5e5f717b3cb3a2691c86fc",
+    "reports/tk3_05_topics_v1_nmf.csv": "19b3ab6c4f30b744bac2852cb5f9de1067d83764a5f32c891b65fc243d6cfd2c",
+    "reports/tk3_05_topics_v1_topics.csv": "4ca76b095bcf5568b92903153d2407c0dd86f88693e65abe7dcd8746fe784ccf",
+    "reports/tk3_05_topics_v1_weekly_counts.csv": "6931ddb2b282de86a514bab6a7a71b67b422fbe3a4c7c3fa09402bf7f4250fa4"
+  }
+}

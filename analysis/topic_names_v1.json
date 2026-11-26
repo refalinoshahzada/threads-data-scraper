@@ -1,0 +1,16 @@
+{
+  "chosen": {"min_topic_size": 80, "n_neighbors": 15, "seed": 20261201},
+  "basis": "Names assigned after reading the 15 top terms and 6 random units per topic (private). Topics share the vocabulary 'mbg anggaran', so the names rest on the distinguishing terms and the documents.",
+  "names": {
+    "0": "Anggaran pendidikan dan sekolah dibanding MBG",
+    "1": "Keracunan dan pelaksanaan MBG; usul alih dana",
+    "2": "Pagu BGN 2027 dan pembahasan DPR/somasi",
+    "3": "Komentar pendek bernada sindiran/ejekan",
+    "4": "Pagu BGN dibanding kuliah gratis",
+    "5": "Efisiensi anggaran dan pemangkasan demi MBG dan Kopdes",
+    "6": "Prioritas negara: pendidikan dan pemulihan daerah vs MBG",
+    "7": "Pemangkasan anggaran bencana demi MBG",
+    "8": "Guru dan desakan menghentikan MBG untuk dana pendidikan",
+    "-1": "Outlier (tanpa topik)"
+  }
+}
