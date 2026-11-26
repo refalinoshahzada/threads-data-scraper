@@ -1,27 +1,24 @@
-# Rencana TK3: alur, keputusan final, dan struktur
+# Rencana TK3: dari anotasi sampai RQ3
 
-Dokumen ini menetapkan **alur kerja, keputusan yang sudah final, dan tata letak repo** untuk TK3. Ia bukan hasil dan bukan draf laporan. Tahap preprocessing sudah selesai ([preprocessing_protocol.md](preprocessing_protocol.md)); bahan penulisan laporan ada di [tk3_report_notes.md](tk3_report_notes.md).
+Dokumen ini menetapkan **alur kerja, keputusan final, dan rincian tahap yang belum dikerjakan**. Ia bukan hasil dan bukan draf laporan. Tahap yang sudah selesai: [preprocessing_protocol.md](preprocessing_protocol.md), [tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md), [tk3_annotation_status.md](tk3_annotation_status.md). Bahan penulisan laporan: [tk3_report_notes.md](tk3_report_notes.md).
 
 ## 1. Alur
 
 ```text
- data/raw (9.368, beku)
+ korpus pp3 (3.413 unit)                                                          ✔ selesai
      │
- [preprocessing]  preprocess_v3.py (pp3)  ──►  korpus final 3.413 unit        ✔ selesai
+ [01 audit] [02 deskriptif]                                                       ✔ selesai
      │
- [01 data audit]  TK3 §3.1: struktur, nilai hilang, duplikat, kelengkapan, dampak penyaringan, bias   ✔ selesai
+ [03 anotasi]  853 unit berlabel (25%): train 597 / validation 127 / test 129     ✔ selesai
      │
- [02 descriptive] TK3 §3.2: karakteristik, temporal, konten, engagement, struktur thread + gambar     ✔ selesai
+ [04 sentimen] latih model pada train → pilih lewat validation → evaluasi test sekali
+     │          → model memberi label pada 2.560 unit sisanya (75%)
+     │          → 3.413 unit punya label sentimen (853 anotasi + 2.560 prediksi)
+ [05 topik]    topik pada SELURUH 3.413 unit
      │
- [03 annotation]  label sentimen (positif/negatif/netral) dari tiga persona AI; split train/val/test
-     │            (sebagian data latih = label yang sudah ada; lihat §3)
- [04 sentiment]   baseline TF-IDF+LR → fine-tune IndoBERTweet → evaluasi sekali di test → prediksi unit tak berlabel
+ [06 sintesis] gabung per unit_id → RQ1, RQ2, RQ3 (+ sensitivitas)
      │
- [05 topics]      topik pada seluruh 3.413 unit (BERTopic; NMF/LDA pembanding)
-     │
- [06 synthesis]   gabung per unit_id → RQ1, RQ2, RQ3 + sensitivitas
-     │
- [report]         laporan PDF pada template
+ [laporan]
 ```
 
 ## 2. Keputusan final
@@ -29,86 +26,113 @@ Dokumen ini menetapkan **alur kerja, keputusan yang sudah final, dan tata letak 
 | # | Keputusan | Konsekuensi yang wajib ditulis di laporan |
 |---|---|---|
 | 1 | Threads saja; 3–30 September 2026 WIB; satuan = satu post/reply/self-thread | tidak ada klaim lintas-platform atau populasi |
-| 2 | **Korpus = `pp3` final, 3.413 unit** (teks sendiri menyebut MBG/BGN; tanpa bot, kampanye, repetitif, duplikat); 9.368 baris tetap di interim | aturan diuji dengan audit baca; hanya ±53% unit final membahas alokasi |
-| 3 | Reply yang relevan hanya lewat thread **tidak** dianalisis (opsi A); bisa menjadi analisis tambahan terpisah bila waktu ada | opini bersifat reaksi kurang terwakili |
-| 4 | Anotator = tiga persona AI (`literal`, `contextual`, `skeptical`), bukan manusia; pedoman `tk3_v2` | label AI, bukan ground truth; pernyataan penggunaan AI wajib |
-| 5 | Tiga kelas sentimen: positif, negatif, netral. Tanpa skor keyakinan dan tanpa kelas "di luar sasaran"; unit yang tak dapat dilabeli **disisihkan** | tingkat penyisihan dan kesepakatan antar persona dilaporkan |
-| 6 | Label hanya untuk melatih model; unit tak berlabel diprediksi model tiga kelas; relevansi diserahkan ke model (tanpa kelas "tidak relevan") | "netral" prediksi dapat memuat unit yang tidak membahas alokasi; proporsi positif prediksi dapat bias |
-| 7 | Topik dimodelkan pada seluruh 3.413 unit; BERTopic utama, NMF/LDA pembanding | nama topik ditetapkan kita/AI; proporsi outlier dilaporkan |
-| 8 | RQ3 = gabungan per `unit_id` (label anotasi untuk berlabel, prediksi untuk sisanya) | tiap tabel menyebut denominator dan membedakan anotasi vs prediksi |
-| 9 | Test set dikunci: satu evaluasi per model final; model dipilih lewat validation | tanpa tuning pada test |
-| 10 | Tanpa oversampling atau data sintetis untuk positif | F1 positif dilaporkan dengan dukungan dan interval |
-| 11 | Split per komponen thread/penulis/duplikat (tidak ada kebocoran) | dibuktikan dengan tes |
-| 12 | Sentimen: IndoBERTweet bila lingkungan memungkinkan; baseline TF-IDF+LR selalu dijalankan dan menjadi cadangan yang sah | |
+| 2 | Korpus = `pp3` final, 3.413 unit (teks sendiri menyebut MBG/BGN; tanpa bot, kampanye, repetitif, duplikat); 9.368 baris tetap di interim | hanya ±53% unit final membahas alokasi |
+| 3 | Reply yang relevan hanya lewat thread tidak dianalisis | opini bersifat reaksi kurang terwakili |
+| 4 | Anotator = tiga persona subagen AI (`literal`, `contextual`, `skeptical`), bukan manusia; pedoman `tk3_v2`; tiga kelas: positif, negatif, netral; unit yang tak dapat dilabeli disisihkan | label AI, bukan ground truth; pernyataan penggunaan AI wajib |
+| 5 | Sampel anotasi = 25% korpus (853 unit): pemilihan acak dengan pencarian terarah untuk positif, seluruh 79 positif dipertahankan | proporsi kelas data latih tidak mewakili korpus |
+| 6 | Split 70/15/15 per komponen thread/penulis/duplikat, bertingkat per kelas; test dikunci | positif di validation dan test masing-masing 12 |
+| 7 | Model sentimen tiga kelas dilatih pada train; unit tak berlabel (75%) diprediksi model; relevansi diserahkan ke model (tanpa kelas "tidak relevan") | "netral" prediksi dapat memuat unit yang tidak membahas alokasi; proporsi positif prediksi dapat bias |
+| 8 | Test set hanya dievaluasi sekali per model final; model dipilih lewat validation; ketidakseimbangan ditangani dengan bobot kelas; tanpa oversampling atau data sintetis | interval kepercayaan lebar pada kelas positif |
+| 9 | Baseline TF-IDF + regresi logistik selalu dijalankan; IndoBERTweet bila lingkungan memungkinkan; baseline menjadi cadangan yang sah | |
+| 10 | Topik dimodelkan pada seluruh 3.413 unit; BERTopic utama, NMF pembanding | nama topik ditetapkan kita/AI; proporsi outlier dilaporkan |
+| 11 | RQ3 = gabungan per `unit_id` (label anotasi untuk 853, prediksi untuk 2.560) | tiap tabel menyebut denominator dan membedakan anotasi vs prediksi |
 
-## 3. Label yang sudah ada dan cara memakainya
+## 3. Tata letak dan penamaan
 
-Percobaan anotasi sebelumnya (di repo lain, pedoman `tk3_v2`) menghasilkan 895 unit berlabel jelas dengan ID yang sama (ekspor mentah identik, hash `95c2af37…`); **847** di antaranya berada di korpus `pp3` (negatif 535, netral 248, positif 64). Pilihan yang diusulkan, karena pedoman, persona, dan prosedurnya sama dengan yang akan dipakai di sini:
-
-- **Default:** tahap 01 mengimpor suara asli ketiga persona untuk 847 unit itu (berkas dibawa beserta hash-nya), mengulang konsensus 2-dari-3 dan pemeriksaan skema pada korpus `pp3`, lalu membuat split baru. Tidak perlu memanggil anotator lagi.
-- Bila tim memilih memulai anotasi dari nol, tahap 01 memakai prosedur yang sama (sampel kandidat → tiga persona → konsensus) pada `pp3`.
-
-Yang **tidak** dibawa: kode, konfigurasi, dan struktur repo lama; hanya artefak suara (ID, keputusan persona, alasan) dan templat instruksi anotator yang dibutuhkan agar prosedurnya tercatat.
-
-## 4. Tata letak dan penamaan (mengikuti gaya repo ini)
-
-Aturan repo: skrip bernomor versi, konstanta di bagian atas, beberapa fungsi sederhana per skrip; iterasi baru = skrip baru; keluaran memakai tag; manifest di `metadata/`; agregat di `reports/`; data per unit di `data/` (privat).
+Mengikuti gaya repo: skrip bernomor versi, konstanta di bagian atas, fungsi sederhana, keluaran bertag, manifest di `metadata/`, agregat di `reports/`, data per unit privat di `data/`, bobot model di `runs/` (diabaikan Git).
 
 ```text
-preprocessing/preprocess_v1..v3.py          # sudah ada
 analysis/
-    tk3_common.py, tk3_charts.py            # pembantu bersama (hash, manifest, grafik SVG)   ✔
-    01_data_audit_v1.py                     # TK3 §3.1 persiapan dan validasi data           ✔
-    02_descriptive_v1.py                    # TK3 §3.2 analitika deskriptif                  ✔
-    03_annotation_v1.py                     # impor/konsensus/split label
-    04_sentiment_v1.py                      # baseline, fine-tune, prediksi
-    05_topics_v1.py                         # pemodelan topik
-    06_synthesis_v1.py                      # RQ1-RQ3 + sensitivitas
-scripts/
-    audit_collection.py, audit_relevance_pp3.py, verify_manifest.py
-data/analysis/<NN>_<tahap>_v1/              # PRIVAT: per-unit (label, split, prediksi, topik)
-reports/<NN>_<tahap>_v1_*.csv               # agregat (boleh dikutip)
-reports/figures/                            # gambar untuk laporan
-metadata/analysis_<NN>_<tahap>_v1_manifest.json
-docs/                                       # protokol, rencana, catatan laporan, pedoman anotasi
-tests/                                      # satu berkas uji per skrip
-requirements-analysis.txt                   # pustaka ML yang dipin (torch, transformers, bertopic, ...)
+    tk3_common.py, tk3_charts.py             # pembantu bersama                      ✔
+    01_data_audit_v1.py  02_descriptive_v1.py  03_annotation_v1.py                  ✔
+    04_sentiment_v1.py                       # baseline | finetune | predict
+    05_topics_v1.py                          # run
+    06_synthesis_v1.py                       # run
+data/analysis/04_sentiment_v1/predictions.csv     data/analysis/05_topics_v1/topics.csv
+data/analysis/06_synthesis_v1/unit_table.csv      # satu baris per unit_id
+runs/analysis/04_sentiment_v1/                    # bobot model (diabaikan Git)
+reports/tk3_04_sentiment_v1_*.csv  tk3_05_topics_v1_*.csv  tk3_06_synthesis_v1_*.csv
+reports/figures/tk3_04_*.svg  tk3_05_*.svg  tk3_06_*.svg
+metadata/analysis_04_sentiment_v1_*_manifest.json  (dst. per tahap)
+requirements-analysis.txt                         # pustaka ML yang dipin
+tests/test_sentiment_tk3.py  test_topics_tk3.py  test_synthesis_tk3.py
 ```
 
-Setiap skrip analisis: memverifikasi hash masukan (korpus `pp3` dan keluaran tahap sebelumnya), menulis manifest dengan skema yang sama seperti `preprocessing_manifest_pp3.json` (`pipeline`, `input`, `parameters`, `software`, `counts`, `outputs`), tidak menimpa keluaran yang sudah ada (cocokkan hash lalu berhenti, atau gagal), dan dapat diverifikasi oleh `scripts/verify_manifest.py` (diperluas untuk beberapa input). Model dan embedding dipin dengan ID dan revisi; seed dicatat; satu baris per run nyata ditambahkan ke `experiments/experiment_log.csv`.
+Setiap skrip memverifikasi hash masukan, menulis manifest (skema sama dengan tahap 01–03), dan dapat diperiksa `python scripts/verify_manifest.py`. Perintah: `python analysis/<NN>_<tahap>_v1.py <aksi>`.
 
-## 5. Urutan pekerjaan dan kriteria selesai
+## 4. Tahap 04: analisis sentimen
 
-Setiap langkah selesai bila `python scripts/verify_manifest.py` dan seluruh tes lolos.
+**Masukan:** `text_model` dari `data/processed/threads_2026-09_pp3_final.csv`; partisi dan label dari `data/analysis/03_annotation_v1/split.csv`.
 
-| Langkah | Pekerjaan | Selesai bila |
+**Lingkungan:** `requirements-analysis.txt` (versi dipin; torch 2.14.1+cu126 memerlukan `--extra-index-url` yang sudah tercantum di berkas itu). Model dipin di `analysis/ml_models.json` (ID, revisi, hash bobot): IndoBERTweet `indolem/indobertweet-base-uncased` dan embedding `paraphrase-multilingual-MiniLM-L12-v2`. Cache model di luar repo (`HF_HOME`, saat ini `D:\# Download\tk3_ml\hf_home`, mode `HF_HUB_OFFLINE=1`). GPU RTX 2050 4 GB: batch 16 dengan `max_length` 128 memakai ±2,2 GiB; `max_length` 128 mencakup 99,4% teks (median 54 token, persentil 95 = 105).
+
+| Aksi | Isi | Keluaran |
 |---|---|---|
-| 0. Persiapan dan deskriptif | §3.1 dan §3.2 selesai ([tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md)): 21 pemeriksaan validitas, funnel, dampak penyaringan, bias sampling; 12 tabel deskriptif dan 8 gambar | **selesai**; keluaran identik saat diulang, manifest lolos |
-| 1. Anotasi | impor label (§3), konsensus, split train/val/test per komponen kebocoran dan penyeimbangan kelas; ringkasan keandalan | split tanpa kebocoran terbukti oleh tes; jumlah per kelas dan kappa antar persona tercatat |
-| 2. Lingkungan ML | `requirements-analysis.txt` (torch CUDA, transformers, bertopic, sentence-transformers, dll.) dipin; ID dan revisi IndoBERTweet serta model embedding dipin; ukur panjang token | uji impor dan deteksi GPU lolos |
-| 3. Sentimen: baseline | TF-IDF + regresi logistik berbobot kelas; hyperparameter di validation; evaluasi test sekali | confusion matrix, P/R/F1, macro-F1, dukungan, interval bootstrap + manifest + baris log |
-| 4. Sentimen: IndoBERTweet | fine-tune (batch kecil, fp16 untuk GPU 4 GB, bobot kelas, beberapa seed); evaluasi test sekali; analisis kesalahan | metrik sebanding dengan baseline; model dipilih lewat validation |
-| 5. Prediksi | probabilitas dan label untuk unit tak berlabel; unit berlabel bertanda `annotated` | baris = 3.413, ID unik, penanda sumber benar |
-| 6. Topik | BERTopic + NMF/LDA; beberapa konfigurasi kecil; koherensi, keragaman, outlier, stabilitas antar seed; telaah istilah dan dokumen representatif | satu konfigurasi terpilih dengan justifikasi tertulis |
-| 7. Sintesis | RQ1, RQ2, RQ3 (tabel silang topik × sentimen), sensitivitas (anotasi vs prediksi; `in_clean` sebagai pembanding; tanpa 30 September; konteks ada vs hilang) | setiap ID tepat sekali pada join; audit jumlah sebelum/sesudah join |
-| 8. Pengemasan | README TK3 (struktur, dependensi, langkah, konfigurasi); `experiment_log`; tinjau `git status` | tidak ada berkas privat terlacak; dokumen terkini |
-| 9. Laporan | tulis pada template mengikuti `tk3_report_notes.md`; verifikasi pustaka; ekspor PDF | daftar periksa akhir terpenuhi |
+| `baseline` | TF-IDF (kata 1–2-gram + karakter 3–5-gram) + regresi logistik berbobot kelas; hyperparameter dipilih pada validation (macro-F1) | metrik validation dan test, confusion matrix |
+| `finetune` | fine-tune IndoBERTweet: batch kecil + akumulasi gradien dan fp16 (GPU 4 GB), kerugian berbobot kelas, laju belajar dan jumlah epoch (maks. 5, penghentian dini) dipilih pada validation, tiga seed | metrik per seed (rata-rata dan simpangan), bobot di `runs/`, hash di manifest |
+| `predict` | model terpilih (macro-F1 validation tertinggi; probabilitas dirata-ratakan antar-seed) memberi label pada 2.560 unit tak berlabel | `predictions.csv`: `unit_id, source (annotated/predicted), label, p_positif, p_negatif, p_netral, max_prob` untuk seluruh 3.413 unit |
 
-## 6. Aturan tetap
+**Evaluasi:** confusion matrix, precision/recall/F1 per kelas, macro-F1, dukungan per kelas, interval kepercayaan 95% bootstrap (seed tetap), pemisahan menurut jenis unit; analisis kesalahan memakai **validation**, bukan test. Test dikunci: satu evaluasi per model final (baseline dan IndoBERTweet masing-masing sekali), dan model untuk prediksi dipilih lewat validation, bukan test. Ringkasan prediksi: jumlah per kelas, sebaran `max_prob`, dan porsi `max_prob` rendah (dilaporkan, tidak dibuang).
 
-- Teks asli tidak diubah; data per unit tidak pernah dikomit (`data/` diabaikan Git).
-- Mengubah skrip atau konfigurasi setelah sebuah tahap berjalan berarti **menjalankan ulang** tahap itu dan memeriksa hash keluaran; perubahan metode = skrip versi baru.
-- Berkas suara asli anotator tidak boleh dihapus atau disunting.
-- Test set tidak disentuh selain satu evaluasi per model final.
+**Baseline (`04 baseline`, sudah dijalankan):** kata 1–2-gram, C = 0,3 (dipilih pada validation). Macro-F1 validation 0,743 dan test 0,644 (CI 95% bootstrap 0,53–0,75). Positif adalah kelas terlemah (F1 test 0,25 dengan 12 contoh), sehingga hasil RQ1 untuk kelas positif harus dibaca bersama dukungan dan intervalnya. Keluaran: `reports/tk3_04_sentiment_v1_baseline_{grid,metrics,confusion}.csv`, prediksi privat `data/analysis/04_sentiment_v1/baseline_predictions.csv`.
+
+**IndoBERTweet (`04 finetune`, sudah dijalankan):** 3 laju belajar × 3 seed, bobot terbaik per run di `runs/` (tidak dikomit). Laju belajar terpilih menurut rata-rata macro-F1 validation: 5e-5. Ansambel tiga seed: macro-F1 validation 0,737 dan test 0,704 (CI 95% 0,57–0,81); per seed test 0,67–0,77. Selisih dengan baseline (validation 0,743) ada di dalam derau (127 unit validation).
+
+**Pemilihan model (`04 predict`):** keputusan tim: ansambel IndoBERTweet memberi label pada 2.560 unit tak berlabel (macro-F1 validation 0,737 vs baseline 0,743, selisih di dalam derau; pilihan tidak didasarkan pada skor test). Alasan: model bahasa khusus teks media sosial Indonesia. Baseline tetap dilaporkan sebagai pembanding.
+
+**Selesai bila:** metrik dan manifest tersimpan, satu baris `experiments/experiment_log.csv` per run nyata, `predictions.csv` berisi 3.413 ID unik dengan penanda sumber yang benar (853 `annotated`, 2.560 `predicted`), dan tes lolos (termasuk tes bahwa pemilihan model tidak membaca test).
+
+## 5. Tahap 05: pemodelan topik
+
+**Masukan:** `text_model` seluruh 3.413 unit (23 unit di bawah 5 kata tetap ikut dan ditandai).
+
+- **BERTopic (utama):** embedding kalimat multibahasa (ID dan revisi dipin; model diverifikasi saat diunduh) + UMAP + HDBSCAN + `CountVectorizer` dengan `resources/stopwords_id.txt` + c-TF-IDF. Konfigurasi kecil dan terencana: `min_topic_size` {15, 25, 40} × `n_neighbors` {10, 15}, tiga seed.
+- **NMF (pembanding):** TF-IDF, jumlah topik {6, 8, 10, 12, 15}.
+- **Evaluasi:** koherensi (NPMI dihitung dari ko-kemunculan dokumen), keragaman topik, proporsi outlier (`-1`), stabilitas antar seed, dan **telaah istilah serta dokumen representatif tiap topik**. Nama topik ditetapkan oleh kita/AI dengan alasan tertulis, bukan nama otomatis.
+- **Keluaran:** `topics.csv` (`unit_id, topic, prob`), tabel topik (ukuran, persentase, 15 istilah teratas, ID dokumen representatif), tabel metrik konfigurasi, prevalensi topik per minggu; dokumen representatif (berteks) hanya di data privat.
+
+**Selesai bila:** satu konfigurasi terpilih dengan justifikasi tertulis, penugasan untuk 3.413 unit, manifest, dan tes lolos.
+
+## 6. Tahap 06: sintesis RQ1–RQ3
+
+`unit_table.csv`: satu baris per `unit_id` (sentimen + sumbernya + topik + atribut deskriptif); audit jumlah sebelum dan sesudah join (3.413 ID tepat sekali).
+
+| RQ | Analisis | Catatan |
+|---|---|---|
+| RQ1 | distribusi positif/negatif/netral: 853 teranotasi, 2.560 prediksi, dan gabungan 3.413 (tabel utama); koreksi matriks konfusi dari validation sebagai sensitivitas | jumlah per kelas dan interval; label anotasi dan prediksi dibedakan |
+| RQ2 | prevalensi topik pada 3.413 dan per minggu; proporsi outlier | nama topik dengan alasan |
+| RQ3 | tabel silang topik × sentimen (jumlah dan persen baris), peta panas, uji asosiasi (khi-kuadrat dan Cramér's V) dengan kehati-hatian; tampilan terpisah untuk teranotasi vs prediksi | tanpa klaim sebab-akibat; baris outlier dilaporkan |
+
+**Sensitivitas:** hanya teranotasi; hanya prediksi; tanpa unit di bawah 5 kata; tanpa 30 September; post vs reply; tanpa positif yang diperdebatkan pada audit.
+
+**Selesai bila:** tabel dan gambar tersimpan, manifest dan tes lolos, dan semua angka laporan dapat ditelusuri ke satu berkas agregat.
+
+## 7. Urutan pekerjaan
+
+1. Lingkungan ML dan baseline sentimen (`04 baseline`).
+2. IndoBERTweet (`04 finetune`), lalu prediksi (`04 predict`).
+3. Topik (`05`), dapat berjalan paralel dengan langkah 2.
+4. Sintesis (`06`), README TK3, tinjau `git status`, commit.
+5. Laporan pada template mengikuti `tk3_report_notes.md`; ekspor PDF.
+
+Prioritas bila waktu terbatas: baseline sentimen → topik → sintesis → laporan; IndoBERTweet bila ada waktu.
+
+## 8. Aturan tetap
+
+- Teks asli tidak diubah; data per unit tidak pernah dikomit.
+- Mengubah skrip atau konfigurasi setelah sebuah tahap berjalan berarti menjalankan ulang tahap itu dan memeriksa hash keluaran; perubahan metode = skrip versi baru.
+- Suara asli anotator tidak boleh dihapus atau disunting.
 - Tidak ada teks post, permalink, username, atau `author_hash` mentah di laporan, lampiran, atau commit.
-- Berkas usang atau tidak sesuai alur dihapus saat ditemukan, dan referensinya diperbaiki.
+- Lacak hanya yang dibutuhkan untuk reproduksibilitas; keadaan yang sudah digantikan ditimpa.
+- Hasil ML (bobot GPU) dapat sedikit berbeda antar-eksekusi; yang direproduksi persis adalah prediksi dari bobot yang tersimpan dan hash-nya.
 
-## 7. Risiko dan cadangan
+## 9. Risiko dan cadangan
 
 | Risiko | Cadangan |
 |---|---|
 | GPU 4 GB atau unduhan model gagal | baseline TF-IDF + regresi logistik tetap metode sentimen yang sah, dinyatakan di laporan |
-| Positif sedikit (64 di label yang ada; sekitar belasan di test) | dukungan dan interval dilaporkan; validasi silang berkelompok sebagai pelengkap; tanpa oversampling |
-| Topik sulit diinterpretasi atau banyak outlier | bandingkan NMF/LDA; laporkan outlier apa adanya |
+| Positif sedikit (79 berlabel; 12 di validation dan 12 di test) | dukungan dan interval dilaporkan; bobot kelas; tanpa oversampling atau data sintetis |
+| Label netral rapuh menurut audit | tampilkan per kelas; analisis kesalahan pada validation |
+| Topik sulit diinterpretasi atau banyak outlier | bandingkan NMF; laporkan outlier apa adanya |
 | Hanya ±53% unit final membahas alokasi | dinyatakan sebagai batasan; sensitivitas anotasi vs prediksi |
-| Waktu terbatas | prioritas: deskriptif → baseline sentimen → topik → sintesis → laporan; IndoBERTweet bila ada waktu |
+

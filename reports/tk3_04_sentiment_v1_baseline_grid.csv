@@ -1,0 +1,11 @@
+features,C,validation_macro_f1
+word,0.1,0.7331
+word,0.3,0.7431
+word,1.0,0.7034
+word,3.0,0.6349
+word,10.0,0.6349
+word_char,0.1,0.7034
+word_char,0.3,0.7107
+word_char,1.0,0.7107
+word_char,3.0,0.7225
+word_char,10.0,0.7225

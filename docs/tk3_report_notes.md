@@ -16,6 +16,10 @@ RQ (dari TK1/TK2): **RQ1** distribusi sentimen positif/negatif/netral terhadap a
 - sebab-akibat (mis. lonjakan 30 September "disebabkan" peristiwa tertentu);
 - kelengkapan koleksi (log/checkpoint akhir tidak ada).
 
+## 1b. Cara menuliskan sampel anotasi
+
+Keputusan tim: sampel anotasi diambil **25% dari korpus siap pakai (853 dari 3.413 unit)**, dipilih secara acak dengan pencarian terarah untuk kelas positif (seluruh 79 positif dipertahankan); 75% (2.560 unit) diprediksi model. Split 70/15/15 (train 597 / validation 127 / test 129; positif 55 / 12 / 12). Rincian tahap pembacaan dan angka mutu: [tk3_annotation_status.md](tk3_annotation_status.md).
+
 ## 2. Pernyataan wajib (integritas akademik dan etika)
 
 - **Penggunaan AI.** Kode dan dokumentasi ditulis dengan bantuan asisten AI; audit relevansi dinilai dua penilai AI; anotasi sentimen oleh tiga persona AI. Rencana TK2 menyebut penilai manusia; perubahan ini diputuskan tim dan dinyatakan terbuka. Contoh kalimat: *"Penilaian relevansi dan label sentimen dalam studi ini dihasilkan oleh penilai AI dan tidak divalidasi oleh penilai manusia."*

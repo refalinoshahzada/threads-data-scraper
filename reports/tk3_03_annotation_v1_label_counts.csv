@@ -1,0 +1,4 @@
+batch,frame,positif,negatif,netral
+batch1,batch1_purposive,64,535,248
+batch2,support_cue,10,166,65
+batch2,uniform_random,5,80,20

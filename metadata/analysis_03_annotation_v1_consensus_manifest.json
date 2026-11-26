@@ -1,0 +1,61 @@
+{
+  "pipeline": {
+    "script": "03_annotation_v1.py",
+    "path": "analysis/03_annotation_v1.py",
+    "script_sha256": "fde6663b6728475e28cca294d4d25ee26618375418995b98ebf19c3e93673364",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "docs/annotation_guide.md": "9d110951661f5d33d622a4c45b52506b9003618079ab54444f0f95c794179d80",
+      "docs/annotation_protocol.md": "b99aa66ea099c31d028b6492547d4e97300f610eeb3dc31643690677b20ca866"
+    },
+    "git": {
+      "commit": "c4994724a65a55efc92b1a3349997e176ff9986c",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-25T16:27:41+00:00",
+  "inputs": {
+    "data/analysis/03_annotation_v1/batch1_in_corpus_literal.csv": "abca6c1da9e242032205c059c66323b0812ca65aeac2838dc496cf9b4aa03231",
+    "data/analysis/03_annotation_v1/batch1_in_corpus_contextual.csv": "ca24b6a9183a3fb20a99072050afc0aefe08ebc3bfb45a3cceaef34d3c5d7888",
+    "data/analysis/03_annotation_v1/batch1_in_corpus_skeptical.csv": "a4a1e7747f53345ac84bedd72ab515f820572262e628108e5db0473f9c330410",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/literal_b2_A.csv": "b6abde6d588079d9c9e81f16e7de7dd867b1904e161234780cd0c763b06452fc",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/literal_b2_B.csv": "6bd215dd0be88cab4d4eba11f6de9503767d6194d850749adee80c1235af6f6f",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/contextual_b2_A.csv": "bb9e15eb3fb9ee01ce54016a8f9e87237ddeb86e7aca76663fc59911d0b67a52",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/contextual_b2_B.csv": "083a6b87b0623e6806e7e3c3b9e8a8c6feaafb3e5c80216acbe0280805e117f9",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/skeptical_b2_A.csv": "c9f9aaaf5117ab7a7ca586196da828e56bf25eb4d2f6bd6caa6861f1800cae73",
+    "data/analysis/03_annotation_v1/batch2/annotations/parts/skeptical_b2_B.csv": "522d6acdfc2de8a9024556a15015b11b845cc850aa597ac16730eded372f9a54",
+    "data/analysis/03_annotation_v1/batch2/sample.csv": "c0d2d67dac5334e514e888545caa6e81a3a0b6b5218947aa23db59f633701668",
+    "docs/annotation_guide.md": "9d110951661f5d33d622a4c45b52506b9003618079ab54444f0f95c794179d80"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "consensus",
+    "guide_version": "tk3_v2",
+    "gates": {
+      "fleiss_min": 0.7,
+      "pairwise_min": 0.6,
+      "aside_min": 0.05,
+      "aside_max": 0.2,
+      "persona_aside_ratio_max": 2.0
+    }
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "units": 1411,
+    "labeled": 1193,
+    "labels": {
+      "negatif": 781,
+      "netral": 333,
+      "positif": 79
+    }
+  },
+  "outputs": {
+    "data/analysis/03_annotation_v1/consensus.csv": "49b960887d97c36c87d3b08ea0bed70f53c4174d95f94abac7f2f80b8a10ad33",
+    "reports/tk3_03_annotation_v1_quality_gates.csv": "240bf5f7ad747e43288bacc89915f43c08b123d42bb1f3313d6f119c13bb5fc3",
+    "reports/tk3_03_annotation_v1_label_counts.csv": "ee3ad630d880a8b72138fd044055139461cbce26825252c5f8ec4cc70f8ec159",
+    "reports/tk3_03_annotation_v1_set_aside_counts.csv": "fe4556049a5c3b89e0e897bae5546ed95ac8d82f161576b270cecbb83a960e7a"
+  }
+}

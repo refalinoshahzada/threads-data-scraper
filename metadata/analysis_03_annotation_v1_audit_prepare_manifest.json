@@ -1,0 +1,40 @@
+{
+  "pipeline": {
+    "script": "03_annotation_v1.py",
+    "path": "analysis/03_annotation_v1.py",
+    "script_sha256": "fde6663b6728475e28cca294d4d25ee26618375418995b98ebf19c3e93673364",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "docs/annotation_guide.md": "9d110951661f5d33d622a4c45b52506b9003618079ab54444f0f95c794179d80",
+      "docs/annotation_protocol.md": "b99aa66ea099c31d028b6492547d4e97300f610eeb3dc31643690677b20ca866"
+    },
+    "git": {
+      "commit": "c4994724a65a55efc92b1a3349997e176ff9986c",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-25T16:27:42+00:00",
+  "inputs": {
+    "data/analysis/03_annotation_v1/consensus.csv": "49b960887d97c36c87d3b08ea0bed70f53c4174d95f94abac7f2f80b8a10ad33",
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "audit-prepare",
+    "guide_version": "tk3_v2",
+    "seed": 20261202
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "positives": 79,
+    "random_2of3": 30
+  },
+  "outputs": {
+    "data/analysis/03_annotation_v1/audit/blind.csv": "94aeb521d6105c09d786180e96d46f0cefe30e39f5028369b54b9d176d47c564",
+    "data/analysis/03_annotation_v1/audit/key.csv": "137375c3ee3d21b4de5cd4bdabb3ffc6331150edf2bd833ebf0d55b5b4f92424"
+  }
+}

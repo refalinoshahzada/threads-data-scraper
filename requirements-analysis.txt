@@ -1,0 +1,16 @@
+# TK3 analysis (stages 04-06). Tested with Python 3.11.9 on Windows, NVIDIA RTX 2050 4 GB, driver 610.88.
+# Install with:  pip install -r requirements-analysis.txt
+# The extra index provides the CUDA build of torch (without it pip installs the CPU build).
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1+cu126
+transformers==5.24.1
+accelerate==1.16.0
+sentence-transformers==6.3.0
+huggingface-hub==2.4.0
+bertopic==0.17.4
+umap-learn==0.6.0
+hdbscan==0.8.44
+scikit-learn==1.6.1
+scipy==1.17.1
+numpy==2.4.6
+pandas==2.2.3

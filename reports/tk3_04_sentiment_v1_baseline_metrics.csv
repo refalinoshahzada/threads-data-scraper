@@ -1,0 +1,13 @@
+model,partition,class,precision,recall,f1,support,f1_ci_low,f1_ci_high
+tfidf_logreg,train,positif,0.9298,0.9636,0.9464,55,,
+tfidf_logreg,train,negatif,0.9842,0.9816,0.9829,380,,
+tfidf_logreg,train,netral,0.9752,0.9691,0.9721,162,,
+tfidf_logreg,train,macro,0.963,0.9715,0.9671,597,0.9475,0.9858
+tfidf_logreg,validation,positif,0.6667,0.3333,0.4444,12,,
+tfidf_logreg,validation,negatif,0.9059,0.9506,0.9277,81,,
+tfidf_logreg,validation,netral,0.8333,0.8824,0.8571,34,,
+tfidf_logreg,validation,macro,0.802,0.7221,0.7431,127,0.62,0.845
+tfidf_logreg,test,positif,0.5,0.1667,0.25,12,,
+tfidf_logreg,test,negatif,0.8211,0.9512,0.8814,82,,
+tfidf_logreg,test,netral,0.8667,0.7429,0.8,35,,
+tfidf_logreg,test,macro,0.7292,0.6202,0.6438,129,0.5299,0.7537

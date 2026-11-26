@@ -1,0 +1,10 @@
+learning_rate,seed,best_epoch,validation_macro_f1,epochs_run,seconds,stage,model,selected_lr
+2e-05,20261201,3,0.7363,5,66,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+2e-05,20261202,4,0.7233,5,76,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+2e-05,20261203,1,0.673,3,37,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+3e-05,20261201,5,0.73,5,64,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+3e-05,20261202,4,0.7433,5,64,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+3e-05,20261203,5,0.73,5,83,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+5e-05,20261201,1,0.7258,3,38,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+5e-05,20261202,4,0.737,5,66,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05
+5e-05,20261203,3,0.7651,5,63,04_sentiment_v1_finetune,indolem/indobertweet-base-uncased,5e-05

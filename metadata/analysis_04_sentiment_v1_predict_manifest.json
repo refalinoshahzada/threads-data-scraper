@@ -1,0 +1,46 @@
+{
+  "pipeline": {
+    "script": "04_sentiment_v1.py",
+    "path": "analysis/04_sentiment_v1.py",
+    "script_sha256": "a13f086745c231baa9798f2d0543805c1ebb40a9d9478ae673a53aef0de09f3c",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
+    },
+    "git": {
+      "commit": "c4994724a65a55efc92b1a3349997e176ff9986c",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-26T00:32:00+00:00",
+  "inputs": {
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/analysis/03_annotation_v1/split.csv": "3e62dd90e31ebc0ecbba36017f7712f63609255d3af3eff0d18e781f5bfb143d",
+    "data/analysis/04_sentiment_v1/finetune_probs.csv": "2486c4d543a4f4271e101054d46686a1159f78dec5f8643bc12bab94e2c4500e",
+    "reports/tk3_04_sentiment_v1_baseline_metrics.csv": "8b1887dc7465b739f95cedf520bb9b6619023c6e919f224150468d53382a9910",
+    "reports/tk3_04_sentiment_v1_finetune_metrics.csv": "b9fccd354f5cc46727c24482c9882b13d9b4e277333f0543490599ea78cc47a6"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "predict",
+    "validation_macro_f1": {
+      "tfidf_logreg": 0.7431,
+      "indobertweet_ensemble": 0.737
+    },
+    "chosen_model": "indobertweet_ensemble",
+    "low_confidence_threshold": 0.6
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "corpus": 3413,
+    "annotated": 853,
+    "predicted": 2560
+  },
+  "outputs": {
+    "data/analysis/04_sentiment_v1/predictions.csv": "55154e75d8affedc5ce7b66fa24e893fb21135c245e100c13d4c03e433de645d",
+    "reports/tk3_04_sentiment_v1_predictions_summary.csv": "93d1becd92dce6bbf7bfbecf60393b66e3cd1e34cc70914cadec368dfa538b20"
+  }
+}

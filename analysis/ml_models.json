@@ -1,0 +1,20 @@
+{
+  "sentiment": {
+    "id": "indolem/indobertweet-base-uncased",
+    "revision": "32e28c05b47e33b6675d2670a1745c50a65e987a",
+    "license": "apache-2.0",
+    "files": ["config.json", "pytorch_model.bin", "vocab.txt", "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json"],
+    "weights_sha256": "0458da00a6c97795f5ada15c8c430871e33b400d81a72059a5ee2f28ce272202",
+    "max_length": 128,
+    "note": "uncased model: pp3 text_model is lowercase. Token length of the 3,413 texts: median 54, p95 105, p99 123, max 175; 0.6% exceed 128."
+  },
+  "embedding": {
+    "id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "license": "apache-2.0",
+    "files": ["model.safetensors", "config.json", "config_sentence_transformers.json", "modules.json", "1_Pooling/config.json", "sentence_bert_config.json", "sentencepiece.bpe.model", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json"],
+    "weights_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+    "dimension": 384
+  },
+  "cache": "Set HF_HOME to the model cache (this project uses D:/# Download/tk3_ml/hf_home) and HF_HUB_OFFLINE=1 after download; always load with the revision above."
+}

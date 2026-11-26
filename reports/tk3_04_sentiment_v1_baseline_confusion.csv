@@ -1,0 +1,10 @@
+model,partition,true,pred_positif,pred_negatif,pred_netral
+tfidf_logreg,train,positif,53,1,1
+tfidf_logreg,train,negatif,4,373,3
+tfidf_logreg,train,netral,0,5,157
+tfidf_logreg,validation,positif,4,5,3
+tfidf_logreg,validation,negatif,1,77,3
+tfidf_logreg,validation,netral,1,3,30
+tfidf_logreg,test,positif,2,9,1
+tfidf_logreg,test,negatif,1,78,3
+tfidf_logreg,test,netral,1,8,26

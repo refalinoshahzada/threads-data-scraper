@@ -1,0 +1,47 @@
+{
+  "pipeline": {
+    "script": "03_annotation_v1.py",
+    "path": "analysis/03_annotation_v1.py",
+    "script_sha256": "fde6663b6728475e28cca294d4d25ee26618375418995b98ebf19c3e93673364",
+    "helpers": {
+      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "docs/annotation_guide.md": "9d110951661f5d33d622a4c45b52506b9003618079ab54444f0f95c794179d80",
+      "docs/annotation_protocol.md": "b99aa66ea099c31d028b6492547d4e97300f610eeb3dc31643690677b20ca866"
+    },
+    "git": {
+      "commit": "c4994724a65a55efc92b1a3349997e176ff9986c",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-25T16:27:39+00:00",
+  "inputs": {
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
+    "data/analysis/03_annotation_v1/batch1_in_corpus_literal.csv": "abca6c1da9e242032205c059c66323b0812ca65aeac2838dc496cf9b4aa03231",
+    "data/analysis/03_annotation_v1/batch1_in_corpus_contextual.csv": "ca24b6a9183a3fb20a99072050afc0aefe08ebc3bfb45a3cceaef34d3c5d7888",
+    "data/analysis/03_annotation_v1/batch1_in_corpus_skeptical.csv": "a4a1e7747f53345ac84bedd72ab515f820572262e628108e5db0473f9c330410"
+  },
+  "parameters": {
+    "version": "1.0",
+    "stage": "sample",
+    "guide_version": "tk3_v2",
+    "seed": 20261201,
+    "uniform_n": 150,
+    "stance_cue_regex": "\\b(?:setuju|dukung|mendukung|bagus|baik|tepat|penting|investasi|lanjut|lanjutkan|teruskan|perlu|wajar|layak|manfaat|apresiasi|mantap|alhamdulillah)\\b"
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "unread_pool": 2487,
+    "uniform": 150,
+    "cue": 335,
+    "total": 485
+  },
+  "outputs": {
+    "data/analysis/03_annotation_v1/batch2/sample.csv": "c0d2d67dac5334e514e888545caa6e81a3a0b6b5218947aa23db59f633701668",
+    "data/analysis/03_annotation_v1/batch2/blind.csv": "77b3078b8f5cd416cf8cef34fbe84d89a1c0bc8a9bdafa60052b673ba3e6cd49",
+    "reports/tk3_03_annotation_v1_sampling_frames.csv": "da227bb46d3b2212d86ee1422f537ffeead7ad1e950174a78011ab7c3fa76849"
+  }
+}

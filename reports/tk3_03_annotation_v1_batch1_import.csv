@@ -1,0 +1,4 @@
+metric,value
+units_in_batch1_files,1000
+units_present_in_current_corpus,926
+units_not_in_current_corpus_dropped,74
