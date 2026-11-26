@@ -4,7 +4,7 @@ Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang
 
 ## Alur singkat
 
-1. **Koleksi**: `scraper.py` (Selenium + Chrome login) mencari 12 kueri di `keywords.txt`, meng-crawl reply, lalu menulis `output/threads_raw.csv` (17 kolom) dan `output/threads_dataset.csv` (6 kolom). Panduan langkah demi langkah ada di **[docs/collection_pipeline.md](docs/collection_pipeline.md)**.
+1. **Koleksi**: `scraper.py` (Selenium + Chrome login) mencari 12 kueri di `keywords.txt`, meng-crawl reply, lalu menulis `output/threads_raw.csv` (17 kolom) dan `output/threads_dataset.csv` (6 kolom). Pengaturan dan perintah koleksi ada di bagian Scraper di bawah dan di `collection/config.py`.
 2. **Pembekuan**: ekspor disalin ke `data/raw/` dan hash-nya dicatat di `metadata/`.
 3. **Preprocessing**: `preprocessing/preprocess_v3.py` (iterasi 3) menambah flag, relevansi, dan teks model, lalu menulis **satu** dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` dan `preprocess_v2.py` adalah iterasi sebelumnya (keluarannya `pp1`/`pp2` tidak diubah). Protokol lengkap dan bukti: **[docs/preprocessing_protocol.md](docs/preprocessing_protocol.md)**. Bagian awal TK3 (§3.1 persiapan/validasi dan §3.2 deskriptif): `analysis/01_data_audit_v1.py` dan `analysis/02_descriptive_v1.py`; hasil dan interpretasi di **[docs/tk3_data_audit_and_descriptive.md](docs/tk3_data_audit_and_descriptive.md)**.
 
@@ -26,7 +26,7 @@ python -m venv .venv
 .venv\Scripts\python -m unittest discover -s tests
 ```
 
-Preprocessing dan tahap 01–02 tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi v1 → v2, dan jejak reproduksi: [protokol preprocessing](docs/preprocessing_protocol.md) dan [reproduksibilitas](docs/reproducibility.md).
+Preprocessing dan tahap 01–02 tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi, dan bukti: [protokol preprocessing](docs/preprocessing_protocol.md). Jejak reproduksi: manifest di `metadata/` dan `python scripts/verify_manifest.py`.
 
 | Keluaran privat | Isi |
 |---|---|
@@ -62,6 +62,6 @@ Akun `80ac16d6…` diberi flag sebagai bot Meta AI karena 818 balasannya; identi
 .venv\Scripts\python scraper.py --profile account_a --keywords keywords.txt --resume
 ```
 
-Login manual di Chrome. Jika exit code 2, baca log dan tunggu beberapa jam sebelum resume; jangan bypass challenge atau mengurangi jeda. Checkpoint/log final tidak ada di checkout ini, sehingga kelengkapan semua pencarian belum dapat dibuktikan. Lihat [pipeline koleksi](docs/collection_pipeline.md), [kualitas](docs/data_quality.md), [reproduksibilitas](docs/reproducibility.md), dan [bukti TK2](docs/tk2_evidence.md).
+Login manual di Chrome. Jika exit code 2, baca log dan tunggu beberapa jam sebelum resume; jangan bypass challenge atau mengurangi jeda. Checkpoint/log final tidak ada di checkout ini, sehingga kelengkapan semua pencarian belum dapat dibuktikan. Kualitas data dan batasnya: [protokol preprocessing](docs/preprocessing_protocol.md) dan [audit data TK3](docs/tk3_data_audit_and_descriptive.md).
 
-Data, laporan berisi teks, anotasi, profil, salt, log, dan output scraping tidak boleh di-commit. Riwayat Git lama mungkin masih memuat teks; lihat [etika](docs/ethics_and_limitations.md).
+Data, laporan berisi teks, anotasi, profil, salt, log, dan output scraping tidak boleh di-commit. Riwayat Git lama mungkin masih memuat teks; lihat [bahan laporan TK3](docs/tk3_report_notes.md) §2 untuk catatan etika dan privasi.

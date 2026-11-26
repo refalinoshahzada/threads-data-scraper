@@ -1,12 +1,12 @@
 # Catatan penulisan laporan TK3
 
-Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: preprocessing (`pp3`) selesai dan terverifikasi; anotasi, model sentimen, topik, dan sintesis RQ **belum**. Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
+Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: seluruh analisis (preprocessing `pp3`, anotasi, sentimen, topik, sintesis RQ1–RQ3) selesai dan terverifikasi; yang tersisa adalah analisis kesalahan model dan penulisan laporan ([tk3_plan.md](tk3_plan.md) §7). Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
 
 ## 1. Pesan inti dan batas klaim
 
 RQ (dari TK1/TK2): **RQ1** distribusi sentimen positif/negatif/netral terhadap alokasi anggaran MBG/BGN 2027; **RQ2** tema diskusi dominan; **RQ3** hubungan tema dan sentimen.
 
-**Boleh diklaim** (dengan bukti di repo): karakter dan bias sampel Threads yang menyebut MBG secara eksplisit; pola temporal dan engagement; bahwa korpus dipilih dengan aturan yang diuji lewat audit baca; hasil model terhadap label AI pada test terkunci (setelah dijalankan).
+**Boleh diklaim** (dengan bukti di repo): karakter dan bias sampel Threads yang menyebut MBG secara eksplisit; pola temporal dan engagement; bahwa korpus dipilih dengan aturan yang diuji lewat audit baca; hasil model terhadap label AI pada test terkunci (129 unit, hanya 12 positif).
 
 **Tidak boleh diklaim:**
 - opini publik Indonesia atau seluruh pengguna Threads;
@@ -16,7 +16,7 @@ RQ (dari TK1/TK2): **RQ1** distribusi sentimen positif/negatif/netral terhadap a
 - sebab-akibat (mis. lonjakan 30 September "disebabkan" peristiwa tertentu);
 - kelengkapan koleksi (log/checkpoint akhir tidak ada).
 
-## 1b. Cara menuliskan sampel anotasi
+### Cara menuliskan sampel anotasi
 
 Keputusan tim: sampel anotasi diambil **25% dari korpus siap pakai (853 dari 3.413 unit)**, dipilih secara acak dengan pencarian terarah untuk kelas positif (seluruh 79 positif dipertahankan); 75% (2.560 unit) diprediksi model. Split 70/15/15 (train 597 / validation 127 / test 129; positif 55 / 12 / 12). Rincian tahap pembacaan dan angka mutu: [tk3_annotation_status.md](tk3_annotation_status.md).
 
@@ -34,8 +34,8 @@ Keputusan tim: sampel anotasi diambil **25% dari korpus siap pakai (853 dari 3.4
 | Pendahuluan (500–700) | latar, RQ, justifikasi Threads, pendekatan, kontribusi | gunakan TK2 | ambil dari TK2 |
 | Tinjauan pustaka (500–700) | sintesis, bukan daftar ringkasan | §8 | tulis |
 | Dataset & metodologi (800–1.000) | sumber, periode, jumlah baris, atribut, pra-pemrosesan, isu kualitas; prosedur deskriptif, metode, parameter, evaluasi, tools | `docs/preprocessing_protocol.md`, `reports/funnel_pp3.csv`, `reports/flag_summary_pp3.csv`, `reports/relevance_audit_pp3.csv`, `metadata/*.json` | **bahan siap** |
-| Hasil (800–1.000) | deskriptif, hasil metode, visualisasi, evaluasi, per RQ | §4–§5; model/topik menyusul | sebagian |
-| Diskusi (700–900) | tafsir, jawaban RQ, bandingkan pustaka, hasil mengejutkan, implikasi, batasan, penjelasan alternatif | §6 | setelah hasil |
+| Hasil (800–1.000) | deskriptif, hasil metode, visualisasi, evaluasi, per RQ | §5 dan §10 | **bahan siap** (kecuali analisis kesalahan) |
+| Diskusi (700–900) | tafsir, jawaban RQ, bandingkan pustaka, hasil mengejutkan, implikasi, batasan, penjelasan alternatif | §6, §10 | tulis |
 | Penutup (200–300) | ringkasan; **tanpa hasil baru** | | terakhir |
 | Lampiran | konfigurasi model, rincian evaluasi, dokumentasi pra-pemrosesan | `docs/`, `metadata/` | |
 
@@ -77,7 +77,7 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan s
 
 1. Hanya ±53% unit final membahas alokasi; sisanya menyebut MBG tetapi membahas pelaksanaan. Sentimen "netral" hasil prediksi dapat memuat unit seperti itu.
 2. Reply sebagai reaksi (opini tanpa kata MBG) tidak masuk korpus; ini pilihan konstruk, bukan kelalaian: sikap terhadap alokasi tidak terbaca dari teks mereka (0% pada audit, bahkan dengan konteks).
-3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar persona bukan validasi. Percobaan sebelumnya menunjukkan dua keluarga model dapat berbeda jauh pada ambang "membahas anggaran" (kappa target 0,24), sedangkan arah sentimen stabil (kappa 0,82).
+3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar persona bukan validasi. Audit baca relevansi juga hanya memakai penilai AI (kappa antar penilai 0,57–0,68).
 4. Positif langka; evaluasi harus melaporkan dukungan per kelas, interval, dan analisis kesalahan.
 5. Penjelasan alternatif untuk lonjakan 30 September: cakupan pencarian dan kampanye berhashtag seragam, bukan hanya peristiwa.
 6. Model sentimen: IndoBERTweet dipilih sebagai keputusan tim; macro-F1 validation 0,737 (baseline TF-IDF 0,743), test 0,704 (CI 95% 0,57–0,81) dengan 129 unit dan hanya 12 positif; hasil per seed bervariasi (test 0,67–0,77).
@@ -91,13 +91,13 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**, jangan melaporkan s
 |---|---|---|---|
 | 1 | Persiapan & kualitas data (10) | funnel, flag, audit baca, manifest, protokol | tulis dampak tiap langkah |
 | 2 | Deskriptif (10) | §5 | interpretasi dan kaitan dengan RQ |
-| 3 | Metode substantif (15) | rencana di `tk3_plan.md` | implementasi sentimen dan/atau topik |
-| 4 | Evaluasi & validasi (10) | audit relevansi, tes | metrik model, analisis kesalahan, interval |
-| 5 | Hasil & visualisasi (10) | funnel/grafik deskriptif | confusion matrix, prevalensi topik, tabel RQ3 |
-| 6 | Interpretasi & diskusi (15) | §6 | penjelasan alternatif |
+| 3 | Metode substantif (15) | `tk3_plan.md` §4–§6; skrip 03–06; konfigurasi dan seed di manifest | uraikan pilihan metode dengan alasan |
+| 4 | Evaluasi & validasi (10) | audit relevansi, gerbang mutu anotasi, metrik model (validation/test, interval), grid topik, tes | **analisis kesalahan** dan gambar confusion matrix |
+| 5 | Hasil & visualisasi (10) | funnel, grafik deskriptif, `tk3_06_*.svg` (RQ1, RQ2, RQ3), tabel di §10 | pilih gambar yang dipakai; caption dengan n |
+| 6 | Interpretasi & diskusi (15) | §6, §10 | penjelasan alternatif |
 | 7 | RQ–literatur (10) | | sintesis pustaka (§8) |
 | 8 | Batasan, implikasi, etika (5) | §1–§2, §6 | bedakan bukti vs spekulasi |
-| 9 | Reproduksibilitas (5) | manifest, `verify_manifest.py`, tes, protokol | README TK3 final, versi model dan seed |
+| 9 | Reproduksibilitas (5) | manifest, `verify_manifest.py`, tes, protokol, README TK3, `ml_models.json`, `requirements-analysis.txt`, seed | tautkan repositori publik |
 | 10 | Penulisan, pustaka, format (10) | | template, caption, ACM, PDF |
 
 ## 8. Kandidat pustaka (harus dibaca dan diverifikasi sebelum disitasi)
@@ -114,9 +114,24 @@ Daftar ini dari pengetahuan umum dan **belum diperiksa terhadap sumbernya**; jan
 
 - [ ] `python scripts/verify_manifest.py` dan `python -m unittest discover -s tests` lolos; jalankan ulang bila ada skrip/konfigurasi diubah.
 - [ ] Setiap angka di laporan dapat dilacak ke berkas agregat di `reports/` atau `metadata/`; tidak ada angka dari ingatan.
-- [ ] Pernyataan penggunaan AI, etika, dan batas klaim (§1–§2) tertulis.
+- [ ] Pernyataan penggunaan AI, etika, dan batas klaim (§1–§2) tertulis; semua tabel hasil menyebut apakah label dari anotasi atau prediksi.
 - [ ] Denominator dan n tercantum pada setiap tabel/gambar; caption informatif; funnel lengkap ditampilkan.
 - [ ] Tidak ada teks post, permalink, username, atau `author_hash` mentah di laporan atau lampiran.
 - [ ] Penutup tidak memuat hasil baru; pustaka yang disitasi ada di daftar dan sebaliknya (ACM).
 - [ ] Repositori publik hanya berisi kode, dokumen, dan agregat; `git status` bersih dari `data/`, `runs/`, `profiles/`, `output/`; tinjau riwayat Git sebelum dipublikasikan (riwayat lama mungkin memuat teks).
 - [ ] PDF (bukan format lain), mengikuti template tanpa modifikasi, diunggah ke SCeLE sebelum tenggat.
+
+## 10. Peta tabel dan gambar hasil (sumber angka)
+
+| Isi untuk laporan | Berkas agregat | Catatan baca |
+|---|---|---|
+| Gerbang mutu dan audit anotasi | `tk3_03_annotation_v1_quality_gates.csv`, `_audit.csv`, `_label_counts.csv` | label AI; κ tinggi bukan validasi |
+| Data latih dan split | `tk3_03_annotation_v1_selection.csv`, `_split_counts.csv` | positif 79 (55/12/12) |
+| Metrik model | `tk3_04_sentiment_v1_baseline_metrics.csv`, `_finetune_metrics.csv`, `_*_confusion.csv`, `_finetune_runs.csv`, `_baseline_grid.csv` | test dibaca sekali; interval lebar |
+| Ringkasan prediksi | `tk3_04_sentiment_v1_predictions_summary.csv` | `max_prob` positif prediksi rendah |
+| Pemilihan topik | `tk3_05_topics_v1_bertopic_grid.csv`, `_bertopic_summary.csv`, `_nmf.csv` | aturan pemilihan tetap; stabilitas ARI 0,40 |
+| Topik terpilih | `tk3_05_topics_v1_topics.csv` (istilah dan ukuran), `topic_names_v1.json` | nama = penilaian tim/AI |
+| RQ1 | `tk3_06_synthesis_v1_rq1_distribution.csv`, `_rq1_correction.csv`; `figures/tk3_06_rq1_distribution.svg` | tampilkan teranotasi, prediksi, gabungan; bukan prevalensi |
+| RQ2 | `tk3_06_synthesis_v1_rq2_topic_prevalence.csv`, `_rq2_topic_weekly.csv`; `figures/tk3_06_rq2_topics.svg` | outlier 29% |
+| RQ3 | `tk3_06_synthesis_v1_rq3_crosstab.csv`, `_rq3_association.csv`; `figures/tk3_06_rq3_heatmap.svg` | deskriptif; bercampur dengan jenis unit |
+| Sensitivitas | `tk3_06_synthesis_v1_rq3_association.csv`, `_sensitivity_label_shares.csv` | sembilan subset |

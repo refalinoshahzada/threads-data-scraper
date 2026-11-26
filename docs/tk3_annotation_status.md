@@ -55,7 +55,7 @@ Setiap unit positif (79) dan 30 unit acak yang hanya disepakati 2-dari-3 dibaca 
 | Positif disepakati 2 dari 3 | 24 | 14 (58,3%) | kelompok paling rapuh |
 | Acak 2-dari-3 | 30 | 19 (63,3%) | negatif 14 dari 16; **netral 5 dari 14** |
 
-Temuan: (1) label positif yang disepakati ketiga persona dapat diandalkan, yang hanya 2-dari-3 tidak; (2) **label netral dengan dukungan 2-dari-3 adalah yang paling lemah**: pembaca terpisah sering menilainya `sisihkan` (5 dari 14), sejalan dengan peringatan pedoman bahwa netral rawan dipakai sebagai tempat membuang kasus sulit. Menurut protokol, 14 positif yang diperdebatkan **dipertahankan tetapi ditandai** (`positive_contested`); analisis sensitivitas tanpa unit itu (65 positif) wajib dilaporkan. Pemeriksaan ini dilakukan oleh satu pembaca AI, jadi ia ukuran kerapuhan, bukan kebenaran.
+Temuan: (1) label positif yang disepakati ketiga persona dapat diandalkan, yang hanya 2-dari-3 tidak; (2) **label netral dengan dukungan 2-dari-3 adalah yang paling lemah**: pembaca terpisah sering menilainya `sisihkan` (5 dari 14), sejalan dengan peringatan pedoman bahwa netral rawan dipakai sebagai tempat membuang kasus sulit. Menurut protokol, 14 positif yang diperdebatkan **dipertahankan tetapi ditandai** (`positive_contested`); analisis sensitivitas tanpa unit itu dilaporkan di tahap 06 (`tk3_06_synthesis_v1_rq3_association.csv`). Pemeriksaan ini dilakukan oleh satu pembaca AI, jadi ia ukuran kerapuhan, bukan kebenaran.
 
 ## 5. Pemilihan data berlabel dan split (`python analysis/03_annotation_v1.py split`)
 
