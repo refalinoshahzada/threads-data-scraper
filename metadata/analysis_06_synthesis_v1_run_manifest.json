@@ -2,31 +2,29 @@
   "pipeline": {
     "script": "06_synthesis_v1.py",
     "path": "analysis/06_synthesis_v1.py",
-    "script_sha256": "6d80e35136043be5c620d6ac3e462ace568768741cbea403d73f02c589e1e4e9",
+    "script_sha256": "ff579748662d74721471c0b774fc8894e6b36da67fa6311e73d5ab68ecdf1333",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
       "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
       "analysis/topic_names_v1.json": "c88ee5b72ad85a559bacaacf50fe7f221ea0c278daad03300eb1c327aeb6f905"
     },
     "git": {
-      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T14:25:11+00:00",
+  "run_utc": "2026-11-26T15:43:29+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/analysis/04_sentiment_v1/predictions.csv": "55154e75d8affedc5ce7b66fa24e893fb21135c245e100c13d4c03e433de645d",
     "data/analysis/05_topics_v1/topics.csv": "56b17b3c2152b2a8db66fc73251bc8edca0d69f61f77e938b87e4d50b6492b87",
-    "data/analysis/03_annotation_v1/split.csv": "3e62dd90e31ebc0ecbba36017f7712f63609255d3af3eff0d18e781f5bfb143d",
-    "reports/tk3_04_sentiment_v1_finetune_confusion.csv": "e07b56e6613b6d99a034b7931f2b7fc0cfbfb76dd5617736d5e14dca2b187eca"
+    "data/analysis/03_annotation_v1/split.csv": "3e62dd90e31ebc0ecbba36017f7712f63609255d3af3eff0d18e781f5bfb143d"
   },
   "parameters": {
     "version": "1.0",
     "stage": "run",
     "seed": 20261201,
     "bootstrap": 1000,
-    "final_model": "indobertweet_ensemble",
     "association": "chi-square without continuity correction; Cramer's V; cluster bootstrap by thread_root_id"
   },
   "software": {
@@ -39,16 +37,10 @@
     "predicted": 2560
   },
   "outputs": {
-    "data/analysis/06_synthesis_v1/unit_table.csv": "f9b519b7b21226f288150e8c4de454a21045682c085193788b1bfeb1c08b5c7f",
-    "reports/tk3_06_synthesis_v1_rq1_distribution.csv": "88015bc18c16986ed527b75476dcedff41b42861222a395c4394582cc20dee05",
-    "reports/tk3_06_synthesis_v1_rq1_correction.csv": "b3aae9c3bf1f6968a2f8bb07c8612105d5917ea91865fed4b60a26e380d9fce0",
-    "reports/tk3_06_synthesis_v1_rq2_topic_prevalence.csv": "b202840dc354345935dd3b96d585fe0b9aec48b2059e04cf17421fb0e0102431",
-    "reports/tk3_06_synthesis_v1_rq2_topic_weekly.csv": "3f1d7ec37748bea8870eb991cbaec949a1e2adefe958b91b52afc55681a9e755",
-    "reports/tk3_06_synthesis_v1_rq3_crosstab.csv": "819c3dd7f962038ee68cf8f0925a9898a0d8e640c442e7acae5a73b580c255ea",
-    "reports/tk3_06_synthesis_v1_rq3_association.csv": "8a50787a410846c31ca094cf73e233716d4c43a7dea5e5169d4853878f46c02b",
-    "reports/tk3_06_synthesis_v1_sensitivity_label_shares.csv": "ece59eeb3844d8d8ad10abd47a220321f1057093b8442a42f84de77f080bae73",
-    "reports/figures/tk3_06_rq1_distribution.svg": "7c105a9aa3041bcce84f7f78dd1b17fbc39cef38136bb14bcc4c3902c00bd36d",
-    "reports/figures/tk3_06_rq2_topics.svg": "1957a9537301bc90131df5e66f64a3f45ec3c054a3e4197e3fdc7133cb4ff6bd",
-    "reports/figures/tk3_06_rq3_heatmap.svg": "771d5809c8791bc380c09f29d91dfefd8e4114954fc41a20d6e6ae91e475110e"
+    "data/analysis/06_synthesis_v1/unit_table.csv": "5ba7bc56bb21f473e3cfdafa86fd56e2599e1640e18317baf26fc111d9cf4032",
+    "reports/tk3_06_synthesis_v1_topic_sentiment.csv": "a03163bfbddd03a52250e998a2d2afdcf30d1ad54eabe3721765584e4af4ddc7",
+    "reports/tk3_06_synthesis_v1_association.csv": "2c4ecc08a4331976c3ff77c27943c866c710448875e76543a5e5450039f711a0",
+    "reports/figures/tk3_06_topic_sentiment_heatmap.svg": "fa1c46504c490e442d9dd7fe2a0cea8963a7f8615517f031cfda031d02e7405b",
+    "reports/figures/tk3_06_sentiment_by_source.svg": "5f40590574e773681e6a73cc8911cec1b2aa0aff03615b44a89f4acf19845ccf"
   }
 }

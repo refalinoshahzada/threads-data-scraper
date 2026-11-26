@@ -2,19 +2,20 @@
   "pipeline": {
     "script": "05_topics_v1.py",
     "path": "analysis/05_topics_v1.py",
-    "script_sha256": "5302d140940041be5b3162aecfaeb5edd61d12612586892dc166a55443d42c0a",
+    "script_sha256": "f3325cf4776b47a5ff16401731ad5f4ca18c2edf520dae46a005e98b0a199026",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "analysis/tk3_charts.py": "32a2a1c8f3d2dd07fa64c91e6daba8f63854b77fed9716e9bdd7dc5b362feae5",
       "analysis/ml_models.json": "8e54f76c2ee940c048eda53b5ee70bd35755f0229f03254e28e35c7e6e5f03a0",
       "resources/stopwords_id.txt": "a42f19f5ca6179e43b78c6e730fc10ad190e4c7a1908b8c2833f59233ec7173f",
       "analysis/topic_names_v1.json": "c88ee5b72ad85a559bacaacf50fe7f221ea0c278daad03300eb1c327aeb6f905"
     },
     "git": {
-      "commit": "9252563a49aaa59ca643c9c2fe54f2744e49c7a6",
+      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T14:24:39+00:00",
+  "run_utc": "2026-11-26T15:49:41+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"
@@ -48,13 +49,6 @@
     "hdbscan": {
       "min_samples": 10
     },
-    "nmf_k": [
-      6,
-      8,
-      10,
-      12,
-      15
-    ],
     "selection_rule": {
       "topics_min": 5,
       "topics_max": 20,
@@ -79,8 +73,8 @@
     "data/analysis/05_topics_v1/topics.csv": "56b17b3c2152b2a8db66fc73251bc8edca0d69f61f77e938b87e4d50b6492b87",
     "reports/tk3_05_topics_v1_bertopic_grid.csv": "fa246512e46381c0cc1fd6556a1bfc28d6ad0af556ad8fc2e7dff9b7f377b436",
     "reports/tk3_05_topics_v1_bertopic_summary.csv": "9aeb8aa38d6d31ed226dd22cbeeeba173d677ea86c5e5f717b3cb3a2691c86fc",
-    "reports/tk3_05_topics_v1_nmf.csv": "19b3ab6c4f30b744bac2852cb5f9de1067d83764a5f32c891b65fc243d6cfd2c",
     "reports/tk3_05_topics_v1_topics.csv": "02e874c141294ea5fdf36dd3a8b33e94fd5490745297044ab1643b02fe26058b",
-    "reports/tk3_05_topics_v1_weekly_counts.csv": "6931ddb2b282de86a514bab6a7a71b67b422fbe3a4c7c3fa09402bf7f4250fa4"
+    "reports/tk3_05_topics_v1_weekly_share.csv": "3f1d7ec37748bea8870eb991cbaec949a1e2adefe958b91b52afc55681a9e755",
+    "reports/figures/tk3_05_topic_prevalence.svg": "a7a10f12fdb06e8afdd6e37dfef6f769ba9d1cee1d1f8b27d8d05f65a430b409"
   }
 }

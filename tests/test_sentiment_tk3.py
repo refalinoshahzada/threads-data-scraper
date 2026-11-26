@@ -1,8 +1,7 @@
-"""Checks for TK3 stage 04: model selection never sees test, probability order, metrics, output integrity."""
+"""Checks for TK3 stage 04: label order, metrics, fine-tune configuration, output integrity."""
 from __future__ import annotations
 
 import importlib.util
-import inspect
 import sys
 import unittest
 from pathlib import Path
@@ -18,40 +17,16 @@ sys.modules["sent04"] = sent
 spec.loader.exec_module(sent)
 
 
-def toy(n_each=12):
-    rows = []
-    words = {"positif": "dukung bagus lanjut", "negatif": "tolak korupsi gagal", "netral": "info jadwal anggaran"}
-    for label, text in words.items():
-        for i in range(n_each):
-            rows.append({"label": label, "text_model": f"{text} kata{i % 3} mbg"})
-    return pd.DataFrame(rows)
-
-
-class SelectionTests(unittest.TestCase):
-    def test_selection_takes_only_train_and_validation(self):
-        self.assertEqual(list(inspect.signature(sent.select_config).parameters), ["train", "validation"])
-
-    def test_selection_is_deterministic(self):
-        train, val = toy(), toy(4)
-        a, grid_a = sent.select_config(train, val)
-        b, grid_b = sent.select_config(train, val)
-        self.assertEqual(a, b)
-        pd.testing.assert_frame_equal(grid_a, grid_b)
-
-    def test_probabilities_follow_label_order_and_sum_to_one(self):
-        train = toy()
-        model = sent.fit_model(train, "word", 1.0)
-        proba = sent.predict_proba(model, pd.Series(["dukung bagus lanjut mbg", "tolak korupsi gagal mbg"]))
-        self.assertTrue(np.allclose(proba.sum(axis=1), 1))
-        self.assertEqual(list(sent.to_labels(proba)), ["positif", "negatif"])
-
-
 class MetricTests(unittest.TestCase):
     def test_macro_f1_perfect_and_confusion(self):
         y = np.array(["positif", "negatif", "netral", "negatif"])
         self.assertEqual(sent.macro_f1(y, y), 1.0)
         rows = sent.confusion_rows("m", "test", y, y)
         self.assertEqual([r["pred_negatif"] for r in rows], [0, 2, 0])
+
+    def test_labels_follow_probability_columns(self):
+        proba = np.array([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1], [0.2, 0.2, 0.6]])
+        self.assertEqual(list(sent.to_labels(proba)), ["positif", "negatif", "netral"])
 
     def test_bootstrap_is_seeded(self):
         y = np.array(["positif", "negatif", "netral"] * 10)
@@ -87,20 +62,6 @@ class PredictOutputTests(unittest.TestCase):
         self.assertTrue(set(out.label) <= set(sent.LABELS))
         probs = out[[f"p_{c}" for c in sent.LABELS]].astype(float)
         self.assertTrue(np.allclose(probs.sum(axis=1), 1, atol=1e-3))
-
-
-class OutputTests(unittest.TestCase):
-    path = ROOT / "data/analysis/04_sentiment_v1/baseline_predictions.csv"
-
-    @unittest.skipUnless(path.exists(), "baseline not run")
-    def test_predictions_cover_corpus_once(self):
-        out = pd.read_csv(self.path, dtype=str, keep_default_na=False)
-        final = pd.read_csv(ROOT / "data/processed/threads_2026-09_pp3_final.csv", dtype=str, keep_default_na=False)
-        self.assertEqual(out.unit_id.tolist(), final.unit_id.tolist())
-        self.assertEqual(out.unit_id.is_unique, True)
-        self.assertEqual(out.source.value_counts().to_dict(), {"predicted": len(out) - 853, "annotated": 853})
-        self.assertTrue((out.loc[out.source == "annotated", "label_annotated"] != "").all())
-        self.assertTrue((out.loc[out.source == "predicted", "label_annotated"] == "").all())
 
 
 if __name__ == "__main__":

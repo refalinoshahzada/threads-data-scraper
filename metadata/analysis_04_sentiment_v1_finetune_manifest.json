@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "04_sentiment_v1.py",
     "path": "analysis/04_sentiment_v1.py",
-    "script_sha256": "a13f086745c231baa9798f2d0543805c1ebb40a9d9478ae673a53aef0de09f3c",
+    "script_sha256": "b7f637cc600f3b04250c82bdb8dea147818dae662975cc2fa46132e26972b187",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
       "analysis/ml_models.json": "8e54f76c2ee940c048eda53b5ee70bd35755f0229f03254e28e35c7e6e5f03a0"
     },
     "git": {
-      "commit": "c4994724a65a55efc92b1a3349997e176ff9986c",
+      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T00:25:30+00:00",
+  "run_utc": "2026-11-26T15:00:43+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -75,10 +75,9 @@
   },
   "outputs": {
     "data/analysis/04_sentiment_v1/finetune_probs.csv": "2486c4d543a4f4271e101054d46686a1159f78dec5f8643bc12bab94e2c4500e",
-    "reports/tk3_04_sentiment_v1_finetune_runs.csv": "e2feff9933c430638422616426d207652c83b79ce0dbdef770be7618c68a54e0",
+    "reports/tk3_04_sentiment_v1_finetune_runs.csv": "2a34d2e9d13753377cf56f93667d9211c15c8b940ff8f792a5bd3534688e1be4",
     "reports/tk3_04_sentiment_v1_finetune_metrics.csv": "b9fccd354f5cc46727c24482c9882b13d9b4e277333f0543490599ea78cc47a6",
     "reports/tk3_04_sentiment_v1_finetune_confusion.csv": "e07b56e6613b6d99a034b7931f2b7fc0cfbfb76dd5617736d5e14dca2b187eca",
-    "experiments/experiment_log.csv": "372f91279df8d1a587f5c12289a509598b887d0966a63b7627c012458fc7da8e",
     "runs/tk3_04_sentiment_v1/indobertweet_lr5e-05_seed20261201.pt": "944181c83f57a5f614294ae2e3d2402f0e5daf9f5129403704004d16a87967d1",
     "runs/tk3_04_sentiment_v1/indobertweet_lr5e-05_seed20261202.pt": "578ef5e658c4bfce556e4b50f51f757a06eaf9bf6a71645e5f593769c4f245a7",
     "runs/tk3_04_sentiment_v1/indobertweet_lr5e-05_seed20261203.pt": "e24dcb4b7e44b5cd96eeb10105fc6cba8f171734c5368c70b5abf288653d87cd"

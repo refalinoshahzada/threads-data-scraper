@@ -1,6 +1,6 @@
 # Pedoman anotasi TK3 (versi `tk3_v2`): standar label positif, negatif, netral
 
-Pedoman ini adalah **satu-satunya definisi label**. Ia dipakai sama persis oleh ketiga persona anotator; persona hanya mengubah sudut pemeriksaan, bukan definisi ([annotation_protocol.md](annotation_protocol.md)). Penilai adalah subagen AI, bukan manusia; hasilnya label AI dan tidak boleh disebut ground truth. Mengubah isi pedoman setelah anotasi berjalan berarti versi baru (`tk3_v3`); berkas ini di-hash di manifest.
+Pedoman ini adalah **satu-satunya definisi label**. Ketiga agen anotator memakainya sama persis; agen hanya mengubah sudut pemeriksaan ([tk3_annotation.md](tk3_annotation.md)). Penilai adalah subagen AI, bukan manusia; hasilnya label AI, bukan ground truth. Berkas ini di-hash di manifest; mengubah isinya berarti versi baru (`tk3_v3`).
 
 ## 1. Apa yang dinilai
 
@@ -92,4 +92,4 @@ CSV (QUOTE_ALL, UTF-8), delapan kolom: `unit_id,agent_id,guide_version,sample_ve
 
 ## 7. Agregasi
 
-Label akhir = keputusan yang dipilih **minimal dua dari tiga** persona dan bukan `sisihkan`. Unit tanpa mayoritas, atau yang mayoritasnya `sisihkan`, disisihkan dengan alasan tercatat dan tidak masuk data berlabel. Jumlah suara setuju (2 atau 3), tingkat penyisihan, dan kappa antar persona dilaporkan sebagai ukuran keandalan.
+Label akhir = keputusan yang dipilih **minimal dua dari tiga** agen dan bukan `sisihkan`. Unit tanpa mayoritas, atau yang mayoritasnya `sisihkan`, disisihkan dengan alasan tercatat dan tidak masuk data berlabel. Jumlah suara setuju (2 atau 3), tingkat penyisihan, dan kappa antar agen dilaporkan sebagai ukuran keandalan.

@@ -1,6 +1,6 @@
 # Tinjauan topik dan nama topik (tahap 05–06)
 
-Bahan untuk bagian RQ2 dan RQ3 di laporan. Konfigurasi dan pemilihan: [tk3_plan.md](tk3_plan.md) §5. Nama topik: `analysis/topic_names_v1.json` (satu-satunya sumber nama; skrip 05 dan 06 membacanya). Angka: `reports/tk3_05_topics_v1_topics.csv`, `tk3_06_synthesis_v1_rq2_*.csv`, `tk3_06_synthesis_v1_rq3_crosstab.csv`.
+Bahan untuk bagian topik dan sentimen per topik di laporan. Konfigurasi dan pemilihan: [tk3_plan.md](tk3_plan.md) §5; sintesis: §6. Nama topik: `analysis/topic_names_v1.json` (satu-satunya sumber nama; skrip 05 dan 06 membacanya). Angka: `reports/tk3_05_topics_v1_topics.csv`, `tk3_05_topics_v1_weekly_share.csv`, `tk3_06_synthesis_v1_topic_sentiment.csv`.
 
 ## 1. Cara nama ditetapkan
 
@@ -21,9 +21,9 @@ Peringatan umum: seluruh korpus membahas MBG dan anggaran, sehingga "mbg" dan "a
 | 6 | Kritik umum: pemborosan APBN dan prioritas negara | 161 (4,7) | 73% reply | 1 / 94 / 5 |
 | 7 | Pemangkasan anggaran bencana demi MBG | 154 (4,5) | 77% reply | 4 / 92 / 5 |
 | 8 | Seruan menghentikan MBG dan kritik langsung ke pemerintah | 128 (3,8) | 85% reply | 8 / 91 / 2 |
-| −1 | Outlier (tanpa topik) | 995 (29,2) | – | tidak dimasukkan ke tabel RQ3 utama |
+| −1 | Outlier (tanpa topik) | 995 (29,2) | – | 5 / 80 / 15 (tidak dimasukkan ke asosiasi dan peta panas) |
 
-Persen sentimen dihitung per topik tanpa outlier (`rq3_crosstab`); jumlah unit tiap sel ada di berkas itu.
+Persen sentimen per topik dari `topic_sentiment.csv` (subset `all`); berkas itu juga memuat jumlah unit tiap sel dan sebaran untuk post saja, reply saja, teranotasi saja, dan prediksi saja.
 
 ## 3. Catatan per topik
 
@@ -38,7 +38,7 @@ Persen sentimen dihitung per topik tanpa outlier (`rq3_crosstab`); jumlah unit t
 - **8 Seruan menghentikan.** "Stop MBG", serangan pada pendukung/buzzer dan pemerintah, tuntutan pengalihan dana; sering menyebut guru. Tumpang tindih dengan topik 6.
 - **Outlier.** Unit pendek, bercampur topik, atau menyentuh isu lain (stunting, ekonomi umum). Dilaporkan apa adanya.
 
-## 4. Pola mingguan (persen unit per minggu ISO; W36 = 3–6 Sep, W40 = 28–30 Sep, keduanya parsial)
+## 4. Pola mingguan (`weekly_share`: persen unit per minggu ISO; W36 = 3–6 Sep, W40 = 28–30 Sep, keduanya parsial)
 
 | Minggu | Pagu/DPR | Keracunan | Dana pendidikan | Bencana | Efisiensi | Pagu vs kuliah gratis |
 |---|---:|---:|---:|---:|---:|---:|
@@ -53,6 +53,6 @@ Keracunan, bencana, dan efisiensi memudar sepanjang bulan; perdebatan dana pendi
 ## 5. Batasan
 
 - Topik tidak stabil (ARI antar-seed 0,40) dan 29% unit tidak bertopik; batas antar topik tidak tajam, terutama 6 dan 8.
-- Pembagian ke sembilan topik adalah satu dari beberapa partisi yang masuk akal; NMF memberi partisi lain dengan koherensi lebih tinggi tetapi tanpa outlier.
-- Persen sentimen per topik memakai label gabungan; label prediksi dan topik sama-sama diturunkan dari teks (lihat bagian RQ3 di [tk3_plan.md](tk3_plan.md) §6).
+- Pembagian ke sembilan topik adalah satu dari beberapa partisi yang masuk akal.
+- Persen sentimen per topik memakai label gabungan; label prediksi dan topik sama-sama diturunkan dari teks ([tk3_plan.md](tk3_plan.md) §6).
 - Nama dibuat satu pembaca AI; perlu persetujuan tim.

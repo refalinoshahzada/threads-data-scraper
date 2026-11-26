@@ -1,0 +1,67 @@
+subset,topic_name,n,n_positif,n_negatif,n_netral,pct_positif,pct_negatif,pct_netral
+all,Outlier (tanpa topik),995,53,792,150,5.3,79.6,15.1
+all,Perdebatan dana pendidikan dipakai untuk MBG,602,56,511,35,9.3,84.9,5.8
+all,Keracunan MBG dan kritik pelaksanaan,392,8,374,10,2.0,95.4,2.6
+all,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,334,16,101,217,4.8,30.2,65.0
+all,"Komentar pendek bernada sindiran, banyak emoji",279,19,257,3,6.8,92.1,1.1
+all,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),200,4,25,171,2.0,12.5,85.5
+all,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,168,10,143,15,6.0,85.1,8.9
+all,Kritik umum: pemborosan APBN dan prioritas negara,161,1,152,8,0.6,94.4,5.0
+all,Pemangkasan anggaran bencana demi MBG,154,6,141,7,3.9,91.6,4.5
+all,Seruan menghentikan MBG dan kritik langsung ke pemerintah,128,10,116,2,7.8,90.6,1.6
+all,Semua unit,3413,183,2612,618,5.4,76.5,18.1
+annotated only,Outlier (tanpa topik),252,27,184,41,10.7,73.0,16.3
+annotated only,Perdebatan dana pendidikan dipakai untuk MBG,113,16,87,10,14.2,77.0,8.8
+annotated only,Keracunan MBG dan kritik pelaksanaan,89,6,82,1,6.7,92.1,1.1
+annotated only,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,119,6,23,90,5.0,19.3,75.6
+annotated only,"Komentar pendek bernada sindiran, banyak emoji",53,7,45,1,13.2,84.9,1.9
+annotated only,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),96,2,12,82,2.1,12.5,85.4
+annotated only,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,26,5,18,3,19.2,69.2,11.5
+annotated only,Kritik umum: pemborosan APBN dan prioritas negara,36,0,34,2,0.0,94.4,5.6
+annotated only,Pemangkasan anggaran bencana demi MBG,35,4,30,1,11.4,85.7,2.9
+annotated only,Seruan menghentikan MBG dan kritik langsung ke pemerintah,34,6,28,0,17.6,82.4,0.0
+annotated only,Semua unit,853,79,543,231,9.3,63.7,27.1
+predicted only,Outlier (tanpa topik),743,26,608,109,3.5,81.8,14.7
+predicted only,Perdebatan dana pendidikan dipakai untuk MBG,489,40,424,25,8.2,86.7,5.1
+predicted only,Keracunan MBG dan kritik pelaksanaan,303,2,292,9,0.7,96.4,3.0
+predicted only,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,215,10,78,127,4.7,36.3,59.1
+predicted only,"Komentar pendek bernada sindiran, banyak emoji",226,12,212,2,5.3,93.8,0.9
+predicted only,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),104,2,13,89,1.9,12.5,85.6
+predicted only,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,142,5,125,12,3.5,88.0,8.5
+predicted only,Kritik umum: pemborosan APBN dan prioritas negara,125,1,118,6,0.8,94.4,4.8
+predicted only,Pemangkasan anggaran bencana demi MBG,119,2,111,6,1.7,93.3,5.0
+predicted only,Seruan menghentikan MBG dan kritik langsung ke pemerintah,94,4,88,2,4.3,93.6,2.1
+predicted only,Semua unit,2560,104,2069,387,4.1,80.8,15.1
+posts only,Outlier (tanpa topik),208,5,99,104,2.4,47.6,50.0
+posts only,Perdebatan dana pendidikan dipakai untuk MBG,83,3,63,17,3.6,75.9,20.5
+posts only,Keracunan MBG dan kritik pelaksanaan,54,0,46,8,0.0,85.2,14.8
+posts only,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,167,2,24,141,1.2,14.4,84.4
+posts only,"Komentar pendek bernada sindiran, banyak emoji",22,0,21,1,0.0,95.5,4.5
+posts only,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),163,2,10,151,1.2,6.1,92.6
+posts only,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,16,2,11,3,12.5,68.8,18.8
+posts only,Kritik umum: pemborosan APBN dan prioritas negara,31,0,24,7,0.0,77.4,22.6
+posts only,Pemangkasan anggaran bencana demi MBG,30,0,25,5,0.0,83.3,16.7
+posts only,Seruan menghentikan MBG dan kritik langsung ke pemerintah,17,0,15,2,0.0,88.2,11.8
+posts only,Semua unit,791,14,338,439,1.8,42.7,55.5
+replies only,Outlier (tanpa topik),727,45,672,10,6.2,92.4,1.4
+replies only,Perdebatan dana pendidikan dipakai untuk MBG,502,50,440,12,10.0,87.6,2.4
+replies only,Keracunan MBG dan kritik pelaksanaan,327,8,319,0,2.4,97.6,0.0
+replies only,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,117,13,75,29,11.1,64.1,24.8
+replies only,"Komentar pendek bernada sindiran, banyak emoji",255,19,234,2,7.5,91.8,0.8
+replies only,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),17,2,13,2,11.8,76.5,11.8
+replies only,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,144,8,130,6,5.6,90.3,4.2
+replies only,Kritik umum: pemborosan APBN dan prioritas negara,117,1,115,1,0.9,98.3,0.9
+replies only,Pemangkasan anggaran bencana demi MBG,119,6,113,0,5.0,95.0,0.0
+replies only,Seruan menghentikan MBG dan kritik langsung ke pemerintah,109,10,99,0,9.2,90.8,0.0
+replies only,Semua unit,2434,162,2210,62,6.7,90.8,2.5
+without contested positives,Outlier (tanpa topik),988,46,792,150,4.7,80.2,15.2
+without contested positives,Perdebatan dana pendidikan dipakai untuk MBG,601,55,511,35,9.2,85.0,5.8
+without contested positives,Keracunan MBG dan kritik pelaksanaan,392,8,374,10,2.0,95.4,2.6
+without contested positives,Besaran pagu MBG/BGN 2027 dan pengesahan DPR,331,13,101,217,3.9,30.5,65.6
+without contested positives,"Komentar pendek bernada sindiran, banyak emoji",278,18,257,3,6.5,92.4,1.1
+without contested positives,Pagu BGN dibanding kuliah gratis (unggahan berformat serupa),200,4,25,171,2.0,12.5,85.5
+without contested positives,Efisiensi anggaran sebagai pengalihan dana ke MBG dan Kopdes,168,10,143,15,6.0,85.1,8.9
+without contested positives,Kritik umum: pemborosan APBN dan prioritas negara,161,1,152,8,0.6,94.4,5.0
+without contested positives,Pemangkasan anggaran bencana demi MBG,152,4,141,7,2.6,92.8,4.6
+without contested positives,Seruan menghentikan MBG dan kritik langsung ke pemerintah,128,10,116,2,7.8,90.6,1.6
+without contested positives,Semua unit,3399,169,2612,618,5.0,76.8,18.2

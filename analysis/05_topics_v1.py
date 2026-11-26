@@ -1,16 +1,17 @@
-"""TK3 stage 05: topic modelling of all 3,413 units (annotated and predicted together).
+"""TK3 stage 05: topic model of all 3,413 units (annotated and predicted together).
 
 Run: python analysis/05_topics_v1.py run
-  BERTopic (multilingual sentence embeddings + UMAP + HDBSCAN + c-TF-IDF) over min_topic_size x n_neighbors x 3 seeds,
-  NMF (TF-IDF) as a comparison, NPMI coherence / diversity / outlier share / seed stability for every configuration,
-  one configuration chosen by a fixed rule, final assignment written for every unit.
+  BERTopic (multilingual sentence embeddings + UMAP + HDBSCAN + c-TF-IDF) over min_topic_size x n_neighbors x 3 seeds;
+  NPMI coherence, diversity, outlier share and seed stability for every configuration; one configuration chosen by a
+  fixed rule; final topic of every unit, topic sizes and weekly shares.
 
-Topic names are assigned after reading terms and representative documents (see topic_names in the manifest).
+Topic names are assigned by the team after reading terms and representative units (analysis/topic_names_v1.json).
 Per-unit files stay under data/analysis/; reports hold aggregates and topic terms only.
 """
 from __future__ import annotations
 
 import itertools
+import json
 import os
 import sys
 from pathlib import Path
@@ -22,22 +23,22 @@ except (ImportError, OSError):
 
 import numpy as np
 import pandas as pd
-from sklearn.decomposition import NMF
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics import adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tk3_charts as charts  # noqa: E402
 import tk3_common as common  # noqa: E402
 
 VERSION = "1.0"
 ROOT = common.ROOT
 DATA = ROOT / "data/analysis/05_topics_v1"
 REPORTS = ROOT / "reports"
+FIGURE = REPORTS / "figures/tk3_05_topic_prevalence.svg"
 PREFIX = "tk3_05_topics_v1"
 MODELS = ROOT / "analysis/ml_models.json"
 SEED = 20261201
 GRID = {"min_topic_size": (15, 25, 40, 60, 80), "n_neighbors": (10, 15), "seeds": (SEED, SEED + 1, SEED + 2)}
-NMF_K = (6, 8, 10, 12, 15)
 UMAP = {"n_components": 5, "min_dist": 0.0, "metric": "cosine"}
 HDBSCAN = {"min_samples": 10}
 TOP_N = 15
@@ -45,7 +46,7 @@ NPMI_TOP = 10
 RULE = {"topics_min": 5, "topics_max": 20, "outlier_max": 0.40}
 DEFAULT_HF_HOME = Path("D:/# Download/tk3_ml/hf_home")
 NAMES = ROOT / "analysis/topic_names_v1.json"
-HELPERS = [Path(common.__file__), MODELS, common.STOPWORDS, NAMES]
+HELPERS = [Path(common.__file__), Path(charts.__file__), MODELS, common.STOPWORDS, NAMES]
 
 
 def manifest_path() -> Path:
@@ -61,7 +62,6 @@ def count_vectorizer(min_df: int = 3) -> CountVectorizer:
 
 
 def embed(texts: list[str]) -> np.ndarray:
-    import json
     os.environ.setdefault("HF_HOME", str(DEFAULT_HF_HOME))
     os.environ["HF_HUB_OFFLINE"] = "1"
     from sentence_transformers import SentenceTransformer
@@ -103,16 +103,6 @@ def fit_bertopic(docs: list[str], embeddings: np.ndarray, min_topic_size: int, n
     return np.array(topics), np.asarray(probs), terms
 
 
-def fit_nmf(docs: list[str], k: int):
-    vec = TfidfVectorizer(stop_words=stopwords(), min_df=3, token_pattern=r"(?u)\b[^\W\d_]{3,}\b", sublinear_tf=True)
-    x = vec.fit_transform(docs)
-    nmf = NMF(n_components=k, init="nndsvda", random_state=SEED, max_iter=600)
-    w = nmf.fit_transform(x)
-    names = np.array(vec.get_feature_names_out())
-    terms = {i: names[row.argsort()[::-1][:TOP_N]].tolist() for i, row in enumerate(nmf.components_)}
-    return w.argmax(axis=1), w.max(axis=1) / np.maximum(w.sum(axis=1), 1e-12), terms
-
-
 def choose(table: pd.DataFrame) -> tuple[int, int]:
     """Fixed rule: a configuration is eligible only if every seed gives 5-20 topics and at most 40% outliers
     (a seed that collapses to a couple of topics disqualifies it); then highest mean NPMI, then diversity."""
@@ -151,40 +141,37 @@ def stage_run() -> None:
     summary = table.groupby(["min_topic_size", "n_neighbors"]).mean(numeric_only=True).drop(columns="seed").round(4).reset_index()
     summary["seed_stability_ari"] = np.round(stability, 4)
     mts, nn = choose(table)
-    nmf_rows = []
-    for k in NMF_K:
-        assign, _, terms = fit_nmf(docs, k)
-        nmf_rows.append({"k": k, "npmi": round(npmi_coherence(list(terms.values()), doc_term, vocab), 4),
-                         "diversity": round(diversity(list(terms.values())), 4), "smallest_topic_share": round(float(pd.Series(assign).value_counts(normalize=True).min()), 4)})
     topics, probs, terms = fit_bertopic(docs, embeddings, mts, nn, SEED)
     unit = pd.DataFrame({"unit_id": final.unit_id, "topic": topics, "prob": np.round(probs, 4)})
     DATA.mkdir(parents=True, exist_ok=True)
     topics_path = DATA / "topics.csv"
     unit.to_csv(topics_path, index=False)
-    size = pd.Series(topics).value_counts()
-    import json
     names = json.loads(NAMES.read_text(encoding="utf-8"))
     if names["chosen"] != {"min_topic_size": mts, "n_neighbors": nn, "seed": SEED}:
         raise ValueError("topic_names_v1.json was written for a different configuration; re-read the topics and rename")
-    topic_table = pd.DataFrame([{"topic": t, "name": names["names"][str(t)], "n": int(size[t]), "share": round(size[t] / len(topics), 4), "top_terms": " ".join(terms[t])}
-                                for t in sorted(terms, key=lambda x: -size[x])])
-    topic_table.loc[len(topic_table)] = [-1, names["names"]["-1"], int(size.get(-1, 0)), round(size.get(-1, 0) / len(topics), 4), "(outlier)"]
-    weekly = unit.assign(week=pd.to_datetime(final.created_at_wib, utc=True).dt.tz_convert("Asia/Jakarta").dt.strftime("%G-W%V")).groupby(["week", "topic"]).size().unstack(fill_value=0)
+    name_of = {int(k): v for k, v in names["names"].items()}
+    size = pd.Series(topics).value_counts()
+    topic_table = pd.DataFrame([{"topic": t, "name": name_of[t], "n": int(size[t]), "share": round(size[t] / len(topics), 4),
+                                 "top_terms": " ".join(terms[t]) if t != -1 else "(outlier)"}
+                                for t in sorted(size.index, key=lambda t: (t == -1, -size[t]))])
+    week = pd.to_datetime(final.created_at_wib, utc=True).dt.tz_convert("Asia/Jakarta").dt.strftime("%G-W%V").rename("week")
+    counts = pd.crosstab(week, unit.topic.map(name_of))
+    weekly = counts.div(counts.sum(axis=1), axis=0).round(4).assign(n=counts.sum(axis=1)).reset_index()
     paths = {"grid": REPORTS / f"{PREFIX}_bertopic_grid.csv", "summary": REPORTS / f"{PREFIX}_bertopic_summary.csv",
-             "nmf": REPORTS / f"{PREFIX}_nmf.csv", "topics": REPORTS / f"{PREFIX}_topics.csv", "weekly": REPORTS / f"{PREFIX}_weekly_counts.csv"}
+             "topics": REPORTS / f"{PREFIX}_topics.csv", "weekly": REPORTS / f"{PREFIX}_weekly_share.csv"}
     table.to_csv(paths["grid"], index=False)
     summary.to_csv(paths["summary"], index=False)
-    pd.DataFrame(nmf_rows).to_csv(paths["nmf"], index=False)
     topic_table.to_csv(paths["topics"], index=False)
-    weekly.reset_index().to_csv(paths["weekly"], index=False)
+    weekly.to_csv(paths["weekly"], index=False)
+    charts.hbar_svg(FIGURE, "Prevalensi topik (% dari 3.413 unit)", topic_table.name.tolist(), (100 * topic_table.share).round(1).tolist(),
+                    note=f"BERTopic, min_topic_size {mts}; outlier dilaporkan apa adanya")
     common.write_manifest(manifest_path(), Path(__file__), HELPERS, [common.FINAL, common.INTERIM],
-                          {"version": VERSION, "stage": "run", "grid": GRID, "umap": UMAP, "hdbscan": HDBSCAN, "nmf_k": NMF_K,
+                          {"version": VERSION, "stage": "run", "grid": GRID, "umap": UMAP, "hdbscan": HDBSCAN,
                            "selection_rule": RULE, "chosen": {"min_topic_size": mts, "n_neighbors": nn, "seed": SEED}},
-                          [topics_path, *paths.values()], {"corpus": len(final), "topics": len(terms), "outliers": int(size.get(-1, 0))})
+                          [topics_path, *paths.values(), FIGURE], {"corpus": len(final), "topics": len(terms), "outliers": int(size.get(-1, 0))})
     print(summary.to_string(index=False))
-    print(pd.DataFrame(nmf_rows).to_string(index=False))
     print(f"chosen: min_topic_size={mts} n_neighbors={nn}")
-    print(topic_table.to_string(index=False))
+    print(topic_table.drop(columns="top_terms").to_string(index=False))
 
 
 STAGES = {"run": stage_run}

@@ -1,4 +1,5 @@
-batch,frame,positif,negatif,netral
-batch1,batch1_purposive,64,535,248
-batch2,support_cue,10,166,65
-batch2,uniform_random,5,80,20
+label,consensus,used,train,validation,test
+positif,79,79,55,12,12
+negatif,781,543,380,81,82
+netral,333,231,162,34,35
+total,1193,853,597,127,129

@@ -1,4 +1,4 @@
-"""Checks for TK3 stage 03: consensus rule, vote validation, quality maths, leakage-safe stratified split."""
+"""Checks for TK3 stage 03: consensus rule, vote validation, quality maths, audit, 25% selection, leakage-safe split."""
 from __future__ import annotations
 
 import csv
@@ -154,46 +154,50 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+class AuditTests(unittest.TestCase):
+    cons = pd.DataFrame([("p1", "labeled", "positif", 3), ("p2", "labeled", "positif", 2), ("n1", "labeled", "negatif", 2),
+                         ("n2", "labeled", "netral", 3)], columns=["unit_id", "status", "label", "agreeing_votes"])
+
+    def vote(self, unit, decision):
+        return {"unit_id": unit, "agent_id": "verifier", "guide_version": "tk3_v2", "sample_version": "audit",
+                "decision": decision, "set_aside_reason": "konteks_kurang" if decision == "sisihkan" else "",
+                "evidence_cue": "" if decision == "sisihkan" else "eksplisit", "reason": "alasan singkat"}
+
+    def test_every_positive_is_checked_and_disagreement_is_flagged(self):
+        audit = anno.audit_table(self.cons, [self.vote("p1", "positif"), self.vote("p2", "sisihkan"), self.vote("n1", "negatif")])
+        self.assertEqual(audit.set_index("unit_id").kind.to_dict(), {"p1": "positive_check", "p2": "positive_check", "n1": "random_2of3_check"})
+        self.assertEqual(audit[~audit.confirmed].unit_id.tolist(), ["p2"])
+
+    def test_missing_positive_or_unanimous_random_unit_is_rejected(self):
+        with self.assertRaises(ValueError):
+            anno.audit_table(self.cons, [self.vote("p1", "positif")])
+        with self.assertRaises(ValueError):
+            anno.audit_table(self.cons, [self.vote("p1", "positif"), self.vote("p2", "positif"), self.vote("n2", "netral")])
+
+
 class PrivateOutputTests(unittest.TestCase):
     def setUp(self):
         self.data = ROOT / "data/analysis/03_annotation_v1"
-        if not (self.data / "batch2/sample.csv").exists():
+        if not (self.data / "split.csv").exists():
             self.skipTest("private annotation data unavailable")
 
-    def test_batch2_sample_is_disjoint_from_batch1_and_inside_corpus(self):
+    def test_split_has_no_leakage_and_keeps_every_positive(self):
         import tk3_common as common
-        sample = pd.read_csv(self.data / "batch2/sample.csv", dtype=str, keep_default_na=False)
-        batch1 = pd.read_csv(self.data / "batch1_in_corpus_literal.csv", dtype=str)
-        final = set(pd.read_csv(common.FINAL, dtype=str).unit_id)
-        self.assertTrue(sample.unit_id.is_unique)
-        self.assertFalse(set(sample.unit_id) & set(batch1.unit_id))
-        self.assertTrue(set(sample.unit_id) <= final and set(batch1.unit_id) <= final)
-        self.assertEqual(set(sample.frame), {"uniform_random", "support_cue"})
-
-    def test_blind_file_hides_frame_and_part(self):
-        blind = pd.read_csv(self.data / "batch2/blind.csv", dtype=str)
-        self.assertEqual(list(blind.columns), list(anno.BLIND_FIELDS))
-
-    def test_split_has_no_leakage_and_covers_every_labeled_unit(self):
-        path = self.data / "split.csv"
-        if not path.exists():
-            self.skipTest("split not built yet")
-        import tk3_common as common
-        split = pd.read_csv(path, dtype=str)
+        split = pd.read_csv(self.data / "split.csv", dtype=str)
         cons = pd.read_csv(self.data / "consensus.csv", dtype=str, keep_default_na=False)
         self.assertTrue(set(split.unit_id) <= set(cons[cons.status == "labeled"].unit_id))
-        full, _ = common.load_corpus()
+        full, final = common.load_corpus()
+        self.assertTrue(set(cons.unit_id) <= set(final.unit_id))
         frame = full[full.unit_id.isin(split.unit_id)][["unit_id", "thread_root_id", "author_hash", "dup_key"]]
         comp = anno.components(frame)
-        group = split.assign(g=split.partition)
         seen = {}
-        for unit, g in zip(group.unit_id, group.g):
-            seen.setdefault(comp[unit], set()).add(g)
+        for unit, part in zip(split.unit_id, split.partition):
+            seen.setdefault(comp[unit], set()).add(part)
         self.assertTrue(all(len(v) == 1 for v in seen.values()))
         self.assertEqual(set(split.partition), {"train", "validation", "test"})
-        self.assertEqual(len(split), round(anno.LABELED_SHARE * len(pd.read_csv(common.FINAL))))
+        self.assertEqual(len(split), round(anno.LABELED_SHARE * len(final)))
         positives = cons[(cons.status == "labeled") & (cons.label == "positif")].unit_id
-        self.assertTrue(set(positives) <= set(split.unit_id))                    # every positive is kept
+        self.assertTrue(set(positives) <= set(split.unit_id))
 
 
 if __name__ == "__main__":

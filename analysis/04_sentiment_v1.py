@@ -1,16 +1,14 @@
-"""TK3 stage 04: sentiment model trained on the annotated 25% and applied to the other 75%.
+"""TK3 stage 04: IndoBERTweet sentiment model fine-tuned on the annotated 25%, applied to the other 75%.
 
 Run: python analysis/04_sentiment_v1.py <stage>
-  baseline   TF-IDF + class-weighted logistic regression; configuration chosen on validation only,
-             test evaluated once for the chosen configuration
-  finetune   IndoBERTweet fine-tune: learning rate x 3 seeds, best epoch by validation macro-F1, weights in runs/;
-             the three seeds of the chosen learning rate form the ensemble (probabilities averaged)
-  predict    label all 3,413 units with the IndoBERTweet ensemble (CHOSEN_MODEL, a team decision; validation
-             scores of both models are written to the manifest): annotated units keep their annotation, the rest get the model label
+  finetune   fine-tune IndoBERTweet: learning rate x 3 seeds, best epoch by validation macro-F1, weights in runs/;
+             the three seeds of the best learning rate form the ensemble (probabilities averaged); metrics on
+             train/validation/test (test is only evaluated, never used for any choice)
+  predict    label all 3,413 units: annotated units keep their annotation, the others get the ensemble label
 
-Run finetune/predict with the cache of the pinned models (HF_HOME, see analysis/ml_models.json); the CUDA
-packages are in requirements-analysis.txt. GPU training is not bit-reproducible; what is reproduced exactly is
-predict from the saved per-seed probabilities, and the weights are hashed in the manifest.
+Run finetune with the cache of the pinned model (HF_HOME, see analysis/ml_models.json); the CUDA packages are in
+requirements-analysis.txt. GPU training is not bit-reproducible; what is reproduced exactly is predict from the
+saved per-seed probabilities, and the weights are hashed in the manifest.
 
 Labels are AI annotations (stage 03), never human ground truth. Per-unit outputs stay under data/analysis/;
 reports contain aggregates only.
@@ -22,14 +20,11 @@ from pathlib import Path
 
 try:  # on Windows torch must load before pandas/scikit-learn, otherwise its DLLs fail to initialise
     import torch  # noqa: F401
-except (ImportError, OSError):  # baseline, predict and the tests need no torch; finetune imports it again and fails loudly
+except (ImportError, OSError):  # predict and the tests need no torch; finetune imports it again and fails loudly
     pass
 
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -44,16 +39,14 @@ PREFIX = "tk3_04_sentiment_v1"
 LABELS = ("positif", "negatif", "netral")
 SEED = 20261201
 BOOTSTRAP = 1000
-GRID = {"features": ("word", "word_char"), "C": (0.1, 0.3, 1.0, 3.0, 10.0)}
 HELPERS = [Path(common.__file__)]
 MODELS = ROOT / "analysis/ml_models.json"
 RUNS = ROOT / "runs/tk3_04_sentiment_v1"
-EXPERIMENT_LOG = ROOT / "experiments/experiment_log.csv"
 FINETUNE = {"learning_rates": (2e-5, 3e-5, 5e-5), "seeds": (SEED, SEED + 1, SEED + 2), "batch_size": 16,
             "max_epochs": 5, "patience": 2, "warmup_ratio": 0.1, "weight_decay": 0.01, "max_length": 128}
 DEFAULT_HF_HOME = Path("D:/# Download/tk3_ml/hf_home")
 LOW_CONFIDENCE = 0.6
-CHOSEN_MODEL = "indobertweet_ensemble"  # team decision; validation scores of both models are reported next to it
+MODEL_NAME = "indobertweet_ensemble"
 
 
 def manifest_path(stage: str) -> Path:
@@ -68,49 +61,12 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     return final, labeled
 
 
-def vectorizers(features: str) -> list[TfidfVectorizer]:
-    word = TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=2, sublinear_tf=True)
-    if features == "word":
-        return [word]
-    return [word, TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True)]
-
-
-def fit_model(train: pd.DataFrame, features: str, c: float):
-    """Fit vectorizers and classifier on the train rows only."""
-    vecs = vectorizers(features)
-    x = sp.hstack([v.fit_transform(train.text_model) for v in vecs]).tocsr()
-    clf = LogisticRegression(C=c, class_weight="balanced", max_iter=2000, solver="lbfgs", random_state=SEED)
-    clf.fit(x, train.label)
-    return vecs, clf
-
-
-def predict_proba(model, texts: pd.Series) -> np.ndarray:
-    """Class probabilities in LABELS order."""
-    vecs, clf = model
-    x = sp.hstack([v.transform(texts) for v in vecs]).tocsr()
-    proba = clf.predict_proba(x)
-    return proba[:, [list(clf.classes_).index(c) for c in LABELS]]
-
-
 def to_labels(proba: np.ndarray) -> np.ndarray:
     return np.array(LABELS)[proba.argmax(axis=1)]
 
 
 def macro_f1(y_true, y_pred) -> float:
     return float(f1_score(y_true, y_pred, labels=list(LABELS), average="macro", zero_division=0))
-
-
-def select_config(train: pd.DataFrame, validation: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
-    """Grid search scored on validation macro-F1. The test partition is never passed in."""
-    rows = []
-    for features in GRID["features"]:
-        for c in GRID["C"]:
-            model = fit_model(train, features, c)
-            pred = to_labels(predict_proba(model, validation.text_model))
-            rows.append({"features": features, "C": c, "validation_macro_f1": round(macro_f1(validation.label, pred), 4)})
-    grid = pd.DataFrame(rows)
-    best = grid.sort_values(["validation_macro_f1", "C"], ascending=[False, True]).iloc[0]
-    return {"features": best.features, "C": float(best.C)}, grid
 
 
 def bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> tuple[float, float]:
@@ -136,43 +92,6 @@ def confusion_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray)
     matrix = confusion_matrix(y_true, y_pred, labels=list(LABELS))
     return [{"model": name, "partition": part, "true": t, **{f"pred_{c}": int(matrix[i, j]) for j, c in enumerate(LABELS)}}
             for i, t in enumerate(LABELS)]
-
-
-def stage_baseline() -> None:
-    final, labeled = load_data()
-    parts = {p: labeled[labeled.partition == p].reset_index(drop=True) for p in ("train", "validation", "test")}
-    config, grid = select_config(parts["train"], parts["validation"])
-    model = fit_model(parts["train"], config["features"], config["C"])
-    name = "tfidf_logreg"
-    metrics, confusion = [], []
-    for part in ("train", "validation", "test"):
-        pred = to_labels(predict_proba(model, parts[part].text_model))
-        truth = parts[part].label.to_numpy()
-        metrics += metric_rows(name, part, truth, pred, SEED + 4)
-        confusion += confusion_rows(name, part, truth, pred)
-    proba = predict_proba(model, final.text_model)
-    labeled_label = labeled.set_index("unit_id").label
-    out = pd.DataFrame({"unit_id": final.unit_id, "source": np.where(final.unit_id.isin(labeled_label.index), "annotated", "predicted"),
-                        "label_annotated": final.unit_id.map(labeled_label).fillna(""),
-                        "label_model": to_labels(proba), **{f"p_{c}": proba[:, i].round(6) for i, c in enumerate(LABELS)}})
-    DATA.mkdir(parents=True, exist_ok=True)
-    out_path = DATA / "baseline_predictions.csv"
-    out.to_csv(out_path, index=False)
-    paths = {"grid": REPORTS / f"{PREFIX}_baseline_grid.csv", "metrics": REPORTS / f"{PREFIX}_baseline_metrics.csv",
-             "confusion": REPORTS / f"{PREFIX}_baseline_confusion.csv"}
-    grid.to_csv(paths["grid"], index=False)
-    pd.DataFrame(metrics).to_csv(paths["metrics"], index=False)
-    pd.DataFrame(confusion).to_csv(paths["confusion"], index=False)
-    common.write_manifest(
-        manifest_path("baseline"), Path(__file__), HELPERS, [common.FINAL, common.INTERIM, SPLIT],
-        {"version": VERSION, "stage": "baseline", "seed": SEED, "grid": GRID, "chosen": config, "bootstrap": BOOTSTRAP,
-         "class_weight": "balanced", "selection": "validation macro-F1; test evaluated once"},
-        [out_path, *paths.values()], {"corpus": len(final), **{p: len(d) for p, d in parts.items()},
-                                       "predicted": int((out.source == "predicted").sum())})
-    print(config)
-    print(grid.to_string(index=False))
-    print(pd.DataFrame(metrics).query("`class` == 'macro'").to_string(index=False))
-    print(out.groupby("source").label_model.value_counts().unstack(fill_value=0))
 
 
 def model_spec() -> dict:
@@ -307,7 +226,7 @@ def stage_finetune() -> None:
         torch.cuda.empty_cache()
     index = {u: i for i, u in enumerate(final.unit_id)}
     ensemble = np.mean([seed_proba[s] for s in FINETUNE["seeds"]], axis=0)
-    members = {f"indobertweet_seed{s}": seed_proba[s] for s in FINETUNE["seeds"]} | {"indobertweet_ensemble": ensemble}
+    members = {f"indobertweet_seed{s}": seed_proba[s] for s in FINETUNE["seeds"]} | {MODEL_NAME: ensemble}
     for name, proba in members.items():
         for part, frame in parts.items():
             rows = [index[u] for u in frame.unit_id]
@@ -325,15 +244,13 @@ def stage_finetune() -> None:
     table.to_csv(paths["runs"], index=False)
     pd.DataFrame(metrics).to_csv(paths["metrics"], index=False)
     pd.DataFrame(confusion).to_csv(paths["confusion"], index=False)
-    EXPERIMENT_LOG.parent.mkdir(parents=True, exist_ok=True)
-    table.assign(stage="04_sentiment_v1_finetune", model=spec["id"], selected_lr=chosen_lr).to_csv(EXPERIMENT_LOG, index=False)
     weights = [weights_file(chosen_lr, s) for s in FINETUNE["seeds"]]
     common.write_manifest(
         manifest_path("finetune"), Path(__file__), HELPERS + [MODELS], [common.FINAL, common.INTERIM, SPLIT],
         {"version": VERSION, "stage": "finetune", "seed": SEED, "finetune": FINETUNE, "model": spec, "chosen_learning_rate": chosen_lr,
          "loss": "class-weighted cross-entropy", "precision": "fp16 autocast", "torch": torch.__version__,
          "selection": "validation macro-F1 per epoch and per learning rate; test evaluated once after selection"},
-        [prob_path, *paths.values(), EXPERIMENT_LOG, *weights],
+        [prob_path, *paths.values(), *weights],
         {"corpus": len(final), **{p: len(d) for p, d in parts.items()}, "runs": len(runs)})
     print(table.to_string(index=False))
     print(pd.DataFrame(metrics).query("`class` == 'macro'").to_string(index=False))
@@ -341,28 +258,16 @@ def stage_finetune() -> None:
 
 def stage_predict() -> None:
     final, labeled = load_data()
-    base_metrics = pd.read_csv(REPORTS / f"{PREFIX}_baseline_metrics.csv")
-    fine_metrics = pd.read_csv(REPORTS / f"{PREFIX}_finetune_metrics.csv")
-    def val(frame, model):
-        return float(frame[(frame.model == model) & (frame.partition == "validation") & (frame["class"] == "macro")].f1.iloc[0])
-    scores = {"tfidf_logreg": val(base_metrics, "tfidf_logreg"), "indobertweet_ensemble": val(fine_metrics, "indobertweet_ensemble")}
-    chosen = CHOSEN_MODEL
-    if chosen == "tfidf_logreg":
-        base = pd.read_csv(DATA / "baseline_predictions.csv", dtype={"unit_id": str})
-        proba = base[[f"p_{c}" for c in LABELS]].to_numpy()
-        inputs = [DATA / "baseline_predictions.csv"]
-    else:
-        probs = pd.read_csv(DATA / "finetune_probs.csv", dtype={"unit_id": str})
-        mean = probs.groupby("unit_id", sort=False)[[f"p_{c}" for c in LABELS]].mean().reindex(final.unit_id)
-        proba = mean.to_numpy()
-        inputs = [DATA / "finetune_probs.csv"]
+    probs_path = DATA / "finetune_probs.csv"
+    probs = pd.read_csv(probs_path, dtype={"unit_id": str})
+    proba = probs.groupby("unit_id", sort=False)[[f"p_{c}" for c in LABELS]].mean().reindex(final.unit_id).to_numpy()
     annotated = labeled.set_index("unit_id").label
     is_annotated = final.unit_id.isin(annotated.index)
     out = pd.DataFrame({"unit_id": final.unit_id, "source": np.where(is_annotated, "annotated", "predicted"),
                         "label_annotated": final.unit_id.map(annotated).fillna(""), "label_model": to_labels(proba),
                         **{f"p_{c}": proba[:, i].round(6) for i, c in enumerate(LABELS)}, "max_prob": proba.max(axis=1).round(6)})
     out["label"] = np.where(is_annotated, out.label_annotated, out.label_model)
-    out["model"] = chosen
+    out["model"] = MODEL_NAME
     out_path = DATA / "predictions.csv"
     out.to_csv(out_path, index=False)
     summary = []
@@ -372,18 +277,16 @@ def stage_predict() -> None:
                             "share_low_confidence": round(float((g.max_prob < LOW_CONFIDENCE).mean()), 4)})
     summary_path = REPORTS / f"{PREFIX}_predictions_summary.csv"
     pd.DataFrame(summary).to_csv(summary_path, index=False)
-    common.write_manifest(manifest_path("predict"), Path(__file__), HELPERS,
-                          [common.FINAL, common.INTERIM, SPLIT, *inputs, REPORTS / f"{PREFIX}_baseline_metrics.csv",
-                           REPORTS / f"{PREFIX}_finetune_metrics.csv"],
-                          {"version": VERSION, "stage": "predict", "validation_macro_f1": scores, "chosen_model": chosen,
-                           "low_confidence_threshold": LOW_CONFIDENCE},
+    common.write_manifest(manifest_path("predict"), Path(__file__), HELPERS, [common.FINAL, common.INTERIM, SPLIT, probs_path],
+                          {"version": VERSION, "stage": "predict", "model": MODEL_NAME, "low_confidence_threshold": LOW_CONFIDENCE},
                           [out_path, summary_path],
                           {"corpus": len(out), "annotated": int(is_annotated.sum()), "predicted": int((~is_annotated).sum())})
-    print(scores, chosen)
     print(pd.DataFrame(summary).to_string(index=False))
 
 
-STAGES = {"baseline": stage_baseline, "finetune": stage_finetune, "predict": stage_predict}
+STAGES = {"finetune": stage_finetune, "predict": stage_predict}
 
 if __name__ == "__main__":
+    if sys.argv[1:2] not in (["finetune"], ["predict"]):
+        sys.exit(__doc__)
     STAGES[sys.argv[1]]()

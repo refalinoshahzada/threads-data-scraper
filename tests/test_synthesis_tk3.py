@@ -1,4 +1,4 @@
-"""Checks for TK3 stage 06: interval, prevalence correction, association statistics, unit-table integrity."""
+"""Checks for TK3 stage 06: topic x sentiment table, association statistics, unit-table integrity."""
 from __future__ import annotations
 
 import importlib.util
@@ -17,20 +17,25 @@ sys.modules["syn06"] = syn
 spec.loader.exec_module(syn)
 
 
+class TopicSentimentTests(unittest.TestCase):
+    def table(self):
+        rows = [("a", "positif", "post", "annotated", False), ("a", "negatif", "reply", "predicted", False), ("a", "negatif", "reply", "predicted", False),
+                ("b", "netral", "post", "predicted", False), ("b", "positif", "reply", "annotated", True), ("-1", "negatif", "reply", "predicted", False)]
+        frame = pd.DataFrame(rows, columns=["topic", "label", "unit_type", "source", "positive_contested"])
+        frame["topic_name"] = frame.topic.map({"a": "Topik A", "b": "Topik B", "-1": "Outlier"})
+        return frame.assign(thread_root_id=[str(i) for i in range(len(frame))])
+
+    def test_counts_and_shares_per_topic_with_total_row(self):
+        out = syn.topic_sentiment(self.table(), ["Topik A", "Topik B", "Outlier"])
+        main = out[out.subset == "all"].set_index("topic_name")
+        self.assertEqual(main.loc["Topik A", ["n_positif", "n_negatif", "n_netral"]].tolist(), [1, 2, 0])
+        self.assertEqual(main.loc["Topik A", "pct_negatif"], 66.7)
+        self.assertEqual(int(main.loc["Semua unit", "n"]), 6)
+        self.assertEqual(int(out[(out.subset == "annotated only") & (out.topic_name == "Semua unit")].n.iloc[0]), 2)
+        self.assertEqual(int(out[(out.subset == "without contested positives") & (out.topic_name == "Semua unit")].n.iloc[0]), 5)
+
+
 class StatTests(unittest.TestCase):
-    def test_wilson_interval_contains_estimate_and_is_in_unit_range(self):
-        low, high = syn.wilson(79, 853)
-        self.assertLess(low, 79 / 853)
-        self.assertGreater(high, 79 / 853)
-        self.assertGreaterEqual(low, 0)
-        self.assertLessEqual(high, 1)
-
-    def test_correction_recovers_known_prevalence(self):
-        matrix = np.array([[0.5, 0.3, 0.2], [0.05, 0.9, 0.05], [0.1, 0.2, 0.7]])
-        truth = np.array([0.15, 0.6, 0.25])
-        recovered = syn.correct_prevalence(matrix.T @ truth, matrix)
-        self.assertTrue(np.allclose(recovered, truth, atol=1e-6))
-
     def test_cramers_v_bounds(self):
         _, _, independent, _, _ = syn.cramers_v(np.array([[10, 20, 30], [20, 40, 60]]))
         _, _, perfect, _, _ = syn.cramers_v(np.array([[50, 0, 0], [0, 50, 0], [0, 0, 50]]))
@@ -55,7 +60,7 @@ class BootstrapTests(unittest.TestCase):
         frame = self.frame()
         a, b = syn.bootstrap_v(frame, 5), syn.bootstrap_v(frame, 5)
         self.assertEqual(a, b)
-        v = syn.cramers_v(syn.crosstab(frame))[2]
+        v = syn.cramers_v(syn.sentiment_counts(frame, sorted(frame.topic_name.unique())))[2]
         self.assertLess(a[0], v + 0.1)
         self.assertGreater(a[1], v - 0.1)
 
@@ -74,9 +79,12 @@ class OutputTests(unittest.TestCase):
 
     @unittest.skipUnless(path.exists(), "synthesis not run")
     def test_report_counts_add_up(self):
-        dist = pd.read_csv(ROOT / "reports/tk3_06_synthesis_v1_rq1_distribution.csv")
-        for group, total in (("annotated", 853), ("predicted", 2560), ("combined", 3413)):
-            self.assertEqual(int(dist[dist.group == group].n.sum()), total)
+        out = pd.read_csv(ROOT / "reports/tk3_06_synthesis_v1_topic_sentiment.csv")
+        totals = out[out.topic_name == "Semua unit"].set_index("subset").n
+        self.assertEqual((totals["all"], totals["annotated only"], totals["predicted only"]), (3413, 853, 2560))
+        for subset, frame in out.groupby("subset"):
+            topics = frame[frame.topic_name != "Semua unit"]
+            self.assertEqual(int(topics.n.sum()), int(frame[frame.topic_name == "Semua unit"].n.iloc[0]))
 
 
 if __name__ == "__main__":

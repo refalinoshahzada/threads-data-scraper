@@ -1,6 +1,6 @@
 # Threads MBG 2027: collection and preprocessing
 
-Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; anotasi AI, model sentimen (IndoBERTweet), pemodelan topik, dan sintesis RQ1–RQ3 sudah dijalankan; laporan belum ditulis (rencana dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
+Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; anotasi AI, model sentimen (IndoBERTweet), pemodelan topik, dan sintesis topik × sentimen sudah dijalankan; laporan belum ditulis (rencana dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
 
 ## Alur singkat
 
@@ -42,15 +42,15 @@ Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clea
 Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, CUDA) dan dua model di cache lokal (`analysis/ml_models.json`; set `HF_HOME`). Di Windows torch harus dimuat sebelum pandas (sudah ditangani di skrip).
 
 ```powershell
-.venv\Scripts\python analysis\03_annotation_v1.py split      # tahap anotasi lain: lihat docs/annotation_protocol.md
-.venv\Scripts\python analysis\04_sentiment_v1.py baseline    # lalu: finetune, predict
+.venv\Scripts\python analysis\03_annotation_v1.py run        # konsensus 3 agen AI, 25% data berlabel, split (dari suara asli)
+.venv\Scripts\python analysis\04_sentiment_v1.py finetune    # IndoBERTweet; lalu: predict
 .venv\Scripts\python analysis\05_topics_v1.py run
 .venv\Scripts\python analysis\06_synthesis_v1.py run
 .venv\Scripts\python analysis\07_error_analysis_v1.py run       # analisis kesalahan model (validation)
 .venv\Scripts\python analysis\08_campaign_sensitivity_v1.py run  # sensitivitas unit kampanye
 ```
 
-Anotasi 25% korpus (853 unit) oleh tiga persona AI ([protokol](docs/annotation_protocol.md), [status](docs/tk3_annotation_status.md)); IndoBERTweet dilatih pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menghasilkan tabel RQ1–RQ3 di `reports/tk3_06_*` dan gambar di `reports/figures/`; tahap 07 menganalisis kesalahan model ([docs/tk3_error_analysis.md](docs/tk3_error_analysis.md)) dan tahap 08 menguji unit kampanye yang dikeluarkan ([docs/tk3_campaign_sensitivity.md](docs/tk3_campaign_sensitivity.md)); nama dan tinjauan topik di [docs/tk3_topic_review.md](docs/tk3_topic_review.md). Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
+Anotasi 25% korpus (853 unit) oleh tiga agen AI ([ketentuan dan hasil](docs/tk3_annotation.md), [pedoman label](docs/annotation_guide.md)); IndoBERTweet di-fine-tune pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menggabungkan topik dan sentimen (sentimen di tiap topik) di `reports/tk3_06_*` dan gambar di `reports/figures/`; tahap 07 menganalisis kesalahan model ([docs/tk3_error_analysis.md](docs/tk3_error_analysis.md)) dan tahap 08 menguji unit kampanye yang dikeluarkan ([docs/tk3_campaign_sensitivity.md](docs/tk3_campaign_sensitivity.md)); nama dan tinjauan topik di [docs/tk3_topic_review.md](docs/tk3_topic_review.md). Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
 
 ## Keputusan terbuka
 
