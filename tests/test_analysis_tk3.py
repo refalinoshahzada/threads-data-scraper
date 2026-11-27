@@ -70,9 +70,9 @@ class AuditLogicTests(unittest.TestCase):
         window = (pd.Timestamp("2026-09-03T00:00:00+07:00"), pd.Timestamp("2026-09-30T23:59:59+07:00"))
         table = audit.schema_table(self.raw(), window).set_index("column")
         self.assertEqual(table.loc["platform", "violations"], 1)
-        self.assertEqual(table.loc["unit_id", "violations"], 1)  # the repeated id (second occurrence)
+        self.assertEqual(table.loc["unit_id", "violations"], 1)
         self.assertEqual(table.loc["unit_type", "violations"], 1)
-        self.assertEqual(table.loc["like_count", "violations"], 1)  # negative count
+        self.assertEqual(table.loc["like_count", "violations"], 1)
         self.assertEqual(table.loc["text", "violations"], 1)
         self.assertEqual(table.loc["search_mode", "violations"], 1)
         self.assertEqual(table.loc["parent_id", "missing_n"], 2)

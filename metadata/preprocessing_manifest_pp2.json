@@ -2,14 +2,14 @@
   "pipeline": {
     "script": "preprocess_v2.py",
     "version": "2.0",
-    "script_sha256": "a6312591dffd64faaf1c3482dcfe5e84afc5af03f5e758246c594454784b3b53",
+    "script_sha256": "bb0d2cac79b8ffcadabf710a03cf278c8a52e3a413a0197b4b5ab0d0473fb451",
     "git": {
-      "commit": "23e58c99717435461b8f55f7627f6533fda1c7a1",
-      "dirty": false
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
+      "dirty": true
     }
   },
   "dataset_version": "2026-09_v1",
-  "run_utc": "2026-10-28T15:32:08+00:00",
+  "run_utc": "2026-11-27T02:28:31+00:00",
   "input": {
     "file": "threads_units_2026-09_v1.csv",
     "sha256": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df"

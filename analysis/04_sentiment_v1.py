@@ -18,9 +18,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-try:  # on Windows torch must load before pandas/scikit-learn, otherwise its DLLs fail to initialise
+try:
     import torch  # noqa: F401
-except (ImportError, OSError):  # predict and the tests need no torch; finetune imports it again and fails loudly
+except (ImportError, OSError):
     pass
 
 import numpy as np
@@ -50,6 +50,7 @@ MODEL_NAME = "indobertweet_ensemble"
 
 
 def manifest_path(stage: str) -> Path:
+    """Manifest path of a stage."""
     return ROOT / f"metadata/analysis_04_sentiment_v1_{stage}_manifest.json"
 
 
@@ -62,14 +63,17 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def to_labels(proba: np.ndarray) -> np.ndarray:
+    """Most probable label per row."""
     return np.array(LABELS)[proba.argmax(axis=1)]
 
 
 def macro_f1(y_true, y_pred) -> float:
+    """Macro-averaged F1 over the three classes."""
     return float(f1_score(y_true, y_pred, labels=list(LABELS), average="macro", zero_division=0))
 
 
 def bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> tuple[float, float]:
+    """95% bootstrap interval of macro-F1."""
     rng = np.random.default_rng(seed)
     n = len(y_true)
     scores = [macro_f1(y_true[i], y_pred[i]) for i in (rng.integers(0, n, n) for _ in range(BOOTSTRAP))]
@@ -78,6 +82,7 @@ def bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> tuple[flo
 
 
 def metric_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> list[dict]:
+    """Per-class and macro precision, recall and F1."""
     p, r, f, s = precision_recall_fscore_support(y_true, y_pred, labels=list(LABELS), zero_division=0)
     rows = [{"model": name, "partition": part, "class": c, "precision": round(p[i], 4), "recall": round(r[i], 4),
              "f1": round(f[i], 4), "support": int(s[i])} for i, c in enumerate(LABELS)]
@@ -89,12 +94,14 @@ def metric_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray, se
 
 
 def confusion_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray) -> list[dict]:
+    """Confusion matrix as table rows."""
     matrix = confusion_matrix(y_true, y_pred, labels=list(LABELS))
     return [{"model": name, "partition": part, "true": t, **{f"pred_{c}": int(matrix[i, j]) for j, c in enumerate(LABELS)}}
             for i, t in enumerate(LABELS)]
 
 
 def model_spec() -> dict:
+    """Pinned model id and revision from ml_models.json."""
     import json
     return json.loads(MODELS.read_text(encoding="utf-8"))["sentiment"]
 
@@ -110,15 +117,18 @@ def load_transformers():
 
 
 def class_weights(labels: pd.Series) -> list[float]:
+    """Inverse-frequency class weights for the loss."""
     counts = labels.value_counts()
     return [len(labels) / (len(LABELS) * int(counts[c])) for c in LABELS]
 
 
 def encode(tokenizer, texts: list[str], max_length: int):
+    """Tokenize texts with truncation."""
     return tokenizer(texts, truncation=True, max_length=max_length)
 
 
 def batches(enc, labels, order, size, torch, tokenizer, device):
+    """Yield padded batches in the given order."""
     for start in range(0, len(order), size):
         idx = order[start:start + size]
         batch = tokenizer.pad({"input_ids": [enc["input_ids"][i] for i in idx],
@@ -196,10 +206,12 @@ def train_run(spec: dict, train: pd.DataFrame, validation: pd.DataFrame, lr: flo
 
 
 def weights_file(lr: float, seed: int) -> Path:
+    """Weights path of one fine-tune run."""
     return RUNS / f"indobertweet_lr{lr:g}_seed{seed}.pt"
 
 
 def stage_finetune() -> None:
+    """Fine-tune every learning rate and seed, then evaluate and save the chosen ensemble."""
     final, labeled = load_data()
     spec = model_spec()
     parts = {p: labeled[labeled.partition == p].reset_index(drop=True) for p in ("train", "validation", "test")}
@@ -257,6 +269,7 @@ def stage_finetune() -> None:
 
 
 def stage_predict() -> None:
+    """Label all units: annotation where available, ensemble prediction otherwise."""
     final, labeled = load_data()
     probs_path = DATA / "finetune_probs.csv"
     probs = pd.read_csv(probs_path, dtype={"unit_id": str})

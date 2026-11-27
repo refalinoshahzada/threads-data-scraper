@@ -4,15 +4,15 @@ import json
 from datetime import datetime, timedelta, timezone
 
 WIB = timezone(timedelta(hours=7))
-PERMALINK = "https://www.threads.com/t/{code}"  # redirects to /@user/post/code; keeps usernames out of the data
+PERMALINK = "https://www.threads.com/t/{code}"
 COLUMNS = ["platform", "unit_id", "unit_type", "parent_id", "root_id", "text", "created_at_utc",
            "created_at_wib", "like_count", "reply_count", "repost_count", "quote_count", "permalink",
            "author_hash", "matched_keywords", "search_mode", "scraped_at_utc"]
-# team's cross-platform dataset schema (shared with the Reddit collector)
 FINAL_COLUMNS = ["content_id", "platform", "text", "created_at", "content_type", "permalink"]
 
 
 def final_row(row):
+    """Map a raw row to the team's final schema."""
     return {"content_id": f"threads:{row['unit_id']}", "platform": row["platform"], "text": row["text"],
             "created_at": row["created_at_utc"], "content_type": "post" if row["unit_type"] == "post" else "reply",
             "permalink": row["permalink"]}
@@ -29,7 +29,7 @@ def parse_body(raw):
             try:
                 docs.append(json.loads(line))
             except ValueError:
-                return raw  # keep unparseable bodies verbatim
+                return raw
         return docs
 
 
@@ -46,25 +46,28 @@ def find_key(obj, key):
 
 
 def author_hash(username, salt):
+    """Salted SHA-256 pseudonym of a username."""
     return hashlib.sha256((salt + (username or "")).encode("utf-8")).hexdigest()
 
 
 def _username(post):
+    """Username of a post."""
     return (post.get("user") or {}).get("username")
 
 
 def unit_type(post):
+    """Classify a post as post, reply or self-thread."""
     tpa = post.get("text_post_app_info") or {}
     if not tpa.get("is_reply"):
         return "post"
     me = _username(post)
-    # author continuing their own post: replying to themself on their own root
     if me and me == (tpa.get("reply_to_author") or {}).get("username") == (tpa.get("root_post_author") or {}).get("username"):
         return "self_thread"
     return "reply"
 
 
 def to_row(post, utype, parent_id, root_id, salt, keyword, mode, scraped_at):
+    """Convert a post to a raw row."""
     tpa = post.get("text_post_app_info") or {}
     t = post["taken_at"]
     return {
@@ -89,11 +92,7 @@ def to_row(post, utype, parent_id, root_id, salt, keyword, mode, scraped_at):
 
 
 def search_pages(obj):
-    """Each searchResults block in a response -> (matched hits, has_next_page).
-
-    A hit is (post, parent_post_or_None). The matched post is always the LAST thread_item;
-    earlier items are context parents and are not hits (dated recon notes).
-    """
+    """Hits and next-page flag of each searchResults block; the matched post is the last thread item."""
     pages = []
     for sr in find_key(obj, "searchResults"):
         if not isinstance(sr, dict):
@@ -108,12 +107,12 @@ def search_pages(obj):
 
 
 def search_row(post, parent, salt, keyword, mode, scraped_at):
+    """Row for a search hit, with its parent when known."""
     utype = unit_type(post)
     if parent is None:
         parent_id = root_id = ""
     else:
         parent_id = str(parent["pk"])
-        # root is only known when the parent is itself the root
         root_id = "" if (parent.get("text_post_app_info") or {}).get("is_reply") else parent_id
     if utype == "post":
         root_id = str(post["pk"])
@@ -121,20 +120,13 @@ def search_row(post, parent, salt, keyword, mode, scraped_at):
 
 
 def matching_queries(text, queries):
-    """Queries whose every word occurs in text (case-insensitive). Threads search ORs 3+ word queries, so we AND here.
-
-    shortcut: substring match ("240" also hits "2400", "MBG" hits "#MBG"); fine for recall, the analysis filters relevance.
-    """
+    """Queries whose every word occurs in the text (case-insensitive substring match)."""
     t = (text or "").lower()
     return [q for q in queries if all(w in t for w in q.lower().split())]
 
 
 def reply_chains(obj):
-    """Reply chains on a post page: lists of posts, each replying to the previous.
-
-    Also yields the root's self-thread container as one chain. Returns (chains, has_next_page)
-    where has_next_page refers to the top-level direct_replies list (None if not present).
-    """
+    """Reply chains on a post page, including the root self-thread, and the next-page flag."""
     chains, has_next = [], None
     for dr in find_key(obj, "direct_replies"):
         if not isinstance(dr, dict):
@@ -153,6 +145,7 @@ def reply_chains(obj):
 
 
 def reply_rows(chains, root_pk, salt, scraped_at):
+    """Rows for the replies of a thread crawl."""
     rows = []
     for chain in chains:
         parent = str(root_pk)
@@ -179,6 +172,6 @@ def merge_rows(rows):
         for c in ("like_count", "reply_count", "repost_count", "quote_count"):
             if r[c] is not None:
                 cur[c] = r[c]
-        for c in ("parent_id", "root_id"):  # a reply crawl can fill links search could not
+        for c in ("parent_id", "root_id"):
             cur[c] = cur[c] or r[c]
     return list(out.values())

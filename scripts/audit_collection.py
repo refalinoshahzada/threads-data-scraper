@@ -26,6 +26,7 @@ COUNT_COLUMNS = ("like_count", "reply_count", "repost_count", "quote_count")
 
 
 def sha256(path):
+    """SHA-256 of a file."""
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -42,6 +43,7 @@ def report_path(path):
 
 
 def read_csv(path, expected_columns):
+    """Read a CSV and check its columns."""
     with path.open("r", encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         if reader.fieldnames != expected_columns:
@@ -50,6 +52,7 @@ def read_csv(path, expected_columns):
 
 
 def audit(raw_path, team_path, checkpoint_path=None):
+    """Validate the raw and team exports."""
     raw = read_csv(raw_path, threads_parser.COLUMNS)
     team = read_csv(team_path, threads_parser.FINAL_COLUMNS)
     ids = Counter(row["unit_id"] for row in raw)
@@ -132,6 +135,7 @@ def audit(raw_path, team_path, checkpoint_path=None):
 
 
 def main():
+    """Command-line entry point."""
     command = argparse.ArgumentParser(description=__doc__)
     command.add_argument("--raw", type=Path, required=True, help="17-column threads_raw.csv")
     command.add_argument("--team", type=Path, required=True, help="6-column threads_dataset.csv")

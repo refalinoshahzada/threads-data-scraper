@@ -2,20 +2,20 @@
   "pipeline": {
     "script": "05_topics_v1.py",
     "path": "analysis/05_topics_v1.py",
-    "script_sha256": "20d8e334752efe48ea572e2c138dfbeb2daa973eabc530edb6a0d5ec86c7cdf8",
+    "script_sha256": "a1a2d154a3dafffd4f0396dbb06ef7c04820bddffdfab08d5a210733793a4efa",
     "helpers": {
-      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
-      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e",
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
+      "analysis/tk3_charts.py": "ff22eb52dfd90c8176812e3b8630f035e8f66343f303f584cbaed499519845c6",
       "analysis/ml_models.json": "8e54f76c2ee940c048eda53b5ee70bd35755f0229f03254e28e35c7e6e5f03a0",
       "resources/stopwords_id.txt": "a42f19f5ca6179e43b78c6e730fc10ad190e4c7a1908b8c2833f59233ec7173f",
       "analysis/topic_names_v1.json": "4aa1a6cbc9d543cff4a616551fd927c5e2b752cc5876aa6fcd97fe86a6357b56"
     },
     "git": {
-      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T16:28:06+00:00",
+  "run_utc": "2026-11-27T02:45:16+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"

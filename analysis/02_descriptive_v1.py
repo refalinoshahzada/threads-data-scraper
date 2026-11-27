@@ -28,7 +28,6 @@ FIGURES = REPORTS / "figures"
 MANIFEST = common.ROOT / "metadata/analysis_02_descriptive_v1_manifest.json"
 TOP_N = 20
 MIN_TOKEN_LEN = 3
-# Lexical indicators (NOT topics: a unit may match several; topic modelling comes later).
 INDICATORS = {
     "angka_anggaran (triliun/miliar/Rp)": r"triliun|miliar|\brp\s?\d|\b\d+\s?t\b",
     "pendidikan (sekolah/guru/siswa)": r"pendidikan|sekolah|guru|siswa|murid|beasiswa",
@@ -44,10 +43,12 @@ EMOJI_TOKEN = re.compile(r":[a-z0-9_&.'’()-]+:")
 
 
 def stopwords() -> set[str]:
+    """Load the Indonesian stopword list."""
     return {w.strip().lower() for w in common.STOPWORDS.read_text(encoding="utf-8").splitlines() if w.strip()}
 
 
 def query_tokens() -> set[str]:
+    """Words of the search queries, excluded from term counts."""
     tokens = set()
     for line in common.KEYWORDS.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
@@ -56,12 +57,14 @@ def query_tokens() -> set[str]:
 
 
 def tokens_of(text: str, stop: set[str]) -> list[str]:
+    """Lowercase word tokens of a text without stopwords, query words and numbers."""
     text = EMOJI_TOKEN.sub(" ", text.lower())
     words = re.findall(r"[a-z0-9_]+", text)
     return [w for w in words if w not in ("httpurl", "user") and w not in stop and len(w) >= MIN_TOKEN_LEN and not w.isdigit()]
 
 
 def characteristics(full: pd.DataFrame) -> pd.DataFrame:
+    """Size, author and thread concentration of the raw and final corpus."""
     rows = []
     for name, group in (("raw_all", full), ("in_final", full[full.in_final])):
         per_author = group.author_hash.value_counts()
@@ -81,6 +84,7 @@ def characteristics(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def temporal(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Unit counts per day, hour and weekday."""
     final = full[full.in_final]
     days = pd.date_range("2026-09-03", "2026-09-30").strftime("%Y-%m-%d")
     daily = pd.DataFrame({"date_wib": days})
@@ -102,6 +106,7 @@ def temporal(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def content(final: pd.DataFrame, full: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Length, top terms, hashtags and lexical indicators."""
     stop, queries = stopwords(), query_tokens()
     docs = [tokens_of(t, stop) for t in final.text_model]
     n = len(docs)
@@ -140,6 +145,7 @@ def content(final: pd.DataFrame, full: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def engagement(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Engagement distribution and concentration by unit type."""
     final = full[full.in_final]
     rows, conc = [], []
     for kind, group in [("all", final)] + [(k, final[final.unit_type == k]) for k in ("post", "reply", "self_thread")]:
@@ -161,6 +167,7 @@ def engagement(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def thread_structure(full: pd.DataFrame) -> pd.DataFrame:
+    """Thread sizes and whether thread roots are in the dataset."""
     final = full[full.in_final]
     ids = set(full.unit_id)
     sizes = final.thread_root_id.value_counts()
@@ -174,6 +181,7 @@ def thread_structure(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Write all descriptive tables, the figures and the manifest."""
     full, final = common.load_corpus()
     final = final.merge(full[["unit_id", "text_clean"]], on="unit_id", how="left")
     tables: dict[str, pd.DataFrame] = {"characteristics": characteristics(full), "thread_structure": thread_structure(full)}

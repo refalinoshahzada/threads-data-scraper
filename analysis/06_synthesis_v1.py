@@ -50,6 +50,7 @@ SUBSETS = {"all": lambda t: t,
 
 
 def build_unit_table(final: pd.DataFrame) -> pd.DataFrame:
+    """Join sentiment and topic per unit."""
     pred = pd.read_csv(PREDICTIONS, dtype={"unit_id": str}, keep_default_na=False)
     top = pd.read_csv(TOPICS, dtype={"unit_id": str}).rename(columns={"prob": "topic_prob"})
     split = pd.read_csv(SPLIT, dtype=str, keep_default_na=False)
@@ -72,6 +73,7 @@ def sentiment_counts(frame: pd.DataFrame, order: list[str], column: str = "topic
 
 
 def topic_sentiment(table: pd.DataFrame, topic_order: list[str], aspect_order: list[str]) -> pd.DataFrame:
+    """Sentiment counts and shares per topic and aspect, for every subset."""
     aspect_of = dict(zip(table.topic_name, table.aspect))
     rows = []
     for subset, pick in SUBSETS.items():
@@ -113,6 +115,7 @@ def bootstrap_v(frame: pd.DataFrame, seed: int) -> tuple[float, float]:
 
 
 def association(table: pd.DataFrame, order: list[str]) -> pd.DataFrame:
+    """Topic x sentiment association per subset."""
     rows = []
     for subset, pick in SUBSETS.items():
         frame = pick(table[table.topic != OUTLIER])
@@ -125,9 +128,10 @@ def association(table: pd.DataFrame, order: list[str]) -> pd.DataFrame:
 
 
 def stage_run() -> None:
+    """Build the unit table, reports and figures."""
     _, final = common.load_corpus()
     table = build_unit_table(final)
-    order = table.topic_name.value_counts().index.tolist()  # largest first
+    order = table.topic_name.value_counts().index.tolist()
     aspects = table.aspect.value_counts().index.tolist()
     DATA.mkdir(parents=True, exist_ok=True)
     unit_path = DATA / "unit_table.csv"

@@ -17,7 +17,7 @@ import os
 import sys
 from pathlib import Path
 
-try:  # on Windows torch must load before pandas/scikit-learn, otherwise its DLLs fail to initialise
+try:
     import torch  # noqa: F401
 except (ImportError, OSError):
     pass
@@ -51,18 +51,22 @@ HELPERS = [Path(common.__file__), Path(charts.__file__), MODELS, common.STOPWORD
 
 
 def manifest_path() -> Path:
+    """Manifest path of this stage."""
     return ROOT / "metadata/analysis_05_topics_v1_run_manifest.json"
 
 
 def stopwords() -> list[str]:
+    """Load the Indonesian stopword list."""
     return [w.strip() for w in common.STOPWORDS.read_text(encoding="utf-8").splitlines() if w.strip() and not w.startswith("#")]
 
 
 def count_vectorizer(min_df: int = 3) -> CountVectorizer:
+    """Word counter with stopwords and a minimum document frequency."""
     return CountVectorizer(stop_words=stopwords(), min_df=min_df, token_pattern=r"(?u)\b[^\W\d_]{3,}\b")
 
 
 def embed(texts: list[str]) -> np.ndarray:
+    """Sentence embeddings of the texts."""
     os.environ.setdefault("HF_HOME", str(DEFAULT_HF_HOME))
     os.environ["HF_HUB_OFFLINE"] = "1"
     from sentence_transformers import SentenceTransformer
@@ -88,11 +92,13 @@ def npmi_coherence(topic_terms: list[list[str]], doc_term: "np.ndarray", vocab: 
 
 
 def diversity(topic_terms: list[list[str]]) -> float:
+    """Share of distinct words among the top terms of all topics."""
     words = [t for terms in topic_terms for t in terms[:NPMI_TOP]]
     return len(set(words)) / len(words) if words else float("nan")
 
 
 def fit_bertopic(docs: list[str], embeddings: np.ndarray, min_topic_size: int, n_neighbors: int, seed: int):
+    """Fit one BERTopic model; returns topics, probabilities and top terms."""
     from bertopic import BERTopic
     from hdbscan import HDBSCAN as Hdb
     from umap import UMAP as Umap
@@ -105,8 +111,7 @@ def fit_bertopic(docs: list[str], embeddings: np.ndarray, min_topic_size: int, n
 
 
 def choose(table: pd.DataFrame) -> tuple[int, int]:
-    """Fixed rule: a configuration is eligible only if every seed gives 5-20 topics and at most 40% outliers
-    (a seed that collapses to a couple of topics disqualifies it); then highest mean NPMI, then diversity."""
+    """Pick the configuration by the fixed rule: all seeds eligible, then highest NPMI, then diversity."""
     run_ok = (table.n_topics >= RULE["topics_min"]) & (table.n_topics <= RULE["topics_max"]) & (table.outlier_share <= RULE["outlier_max"])
     eligible = table.assign(ok=run_ok).groupby(["min_topic_size", "n_neighbors"]).ok.all()
     avg = table.groupby(["min_topic_size", "n_neighbors"]).mean(numeric_only=True)
@@ -118,6 +123,7 @@ def choose(table: pd.DataFrame) -> tuple[int, int]:
 
 
 def stage_run() -> None:
+    """Run the configuration grid, choose by the fixed rule, write topics and reports."""
     _, final = common.load_corpus()
     docs = final.text_model.tolist()
     vec = count_vectorizer()

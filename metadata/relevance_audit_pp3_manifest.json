@@ -1,6 +1,6 @@
 {
   "script": "audit_relevance_pp3.py",
-  "script_sha256": "6663d886a59ed3c73db6767bd5eef7b56b178602af6ac622bddd85c901b4918b",
+  "script_sha256": "d3613194e387cead5c40e02ab9c0be842cb9e57a0282a46efd7141b6702e7993",
   "inputs": {
     "threads_2026-09_pp3_relevance_audit_sample.csv": "7cb6b0581adbf931c5eac27ec8de2434b73868b4e2e4e31da18655d8f1456d53",
     "blind.csv": "7049274015f93540ac4c9fea5f42d0c790d68daa6221709d989da624643f26f9",

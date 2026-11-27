@@ -39,10 +39,10 @@ class Blocked(Exception):
 
 
 def now_iso():
+    """Current UTC time as ISO text."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-# ---------------------------------------------------------------- browser + capture
 class Browser:
     def __init__(self, profile):
         opts = webdriver.ChromeOptions()
@@ -54,9 +54,10 @@ class Browser:
         self.d.execute_cdp_cmd("Network.enable", {"maxTotalBufferSize": 200_000_000,
                                                    "maxResourceBufferSize": 50_000_000})
         self.pending = {}
-        self.captured = []  # (friendly_name, variables, response)
+        self.captured = []
 
     def drain(self):
+        """Move new network log entries into the capture buffer."""
         for entry in self.d.get_log("performance"):
             msg = json.loads(entry["message"])["message"]
             m, p = msg.get("method"), msg.get("params", {})
@@ -86,7 +87,6 @@ class Browser:
                 self.pending[p["requestId"]] = (name, variables)
             elif m == "Network.responseReceived":
                 status = p["response"]["status"]
-                # image/CDN hosts (fbcdn.net) 429 on their own; only Threads itself rate-limiting the account counts
                 if status == 429 and (urlparse(p["response"]["url"]).hostname or "").endswith("threads.com"):
                     raise Blocked(f"HTTP 429 (rate limited) on {p['response']['url'][:80]}")
                 if p["requestId"] in self.pending and status != 200:
@@ -118,7 +118,7 @@ class Browser:
         return [c[2] for c in out]
 
     def check_url(self, url):
-        # /login/oidc is the normal Instagram SSO handshake after login (dated recon notes).
+        """Stop on login walls, challenges and other stop pages."""
         if any(s in url for s in STOP_URL_PARTS) or ("/login" in url and "/login/oidc" not in url):
             raise Blocked(f"redirected to {url[:100]}")
 
@@ -131,12 +131,14 @@ class Browser:
             raise Blocked(f"page says '{hit}'")
 
     def pause(self, lo=config.DELAY_MIN, hi=config.DELAY_MAX):
+        """Wait a random delay."""
         end = time.time() + random.uniform(lo, hi)
         while time.time() < end:
             time.sleep(0.5)
             self.drain()
 
     def open(self, url):
+        """Open a URL and check the resulting page."""
         self.drain()
         self.captured.clear()
         self.d.get(url)
@@ -144,10 +146,12 @@ class Browser:
         self.check_url(self.d.current_url)
 
     def scroll(self):
+        """Scroll to the bottom of the page."""
         self.d.execute_script("window.scrollTo(0, document.body.scrollHeight)")
         self.pause()
 
     def embedded(self, marker):
+        """Embedded JSON blobs of the page with the given marker."""
         blobs = self.d.execute_script(
             "return [...document.querySelectorAll('script[type=\"application/json\"]')]"
             ".map(s => s.textContent).filter(t => t.includes(arguments[0]))", marker)
@@ -160,6 +164,7 @@ class Browser:
         return out
 
     def ensure_login(self):
+        """Check the session cookie; wait for a manual login if it is missing."""
         self.d.get(config.BASE_URL + "/")
         time.sleep(4)
         if self.d.get_cookie("sessionid"):
@@ -174,7 +179,6 @@ class Browser:
             raise Blocked("still no sessionid cookie after manual login")
 
 
-# ---------------------------------------------------------------- storage
 class Store:
     def __init__(self, data_dir, resume):
         self.state_path = data_dir / "state" / "checkpoint.json"
@@ -191,21 +195,25 @@ class Store:
         self.raw = self.raw_path.open("a", encoding="utf-8")
 
     def append(self, rows):
+        """Add new rows to the raw store."""
         for r in rows:
             self.raw.write(json.dumps(r, ensure_ascii=False) + "\n")
         self.raw.flush()
 
     def save_state(self):
+        """Write the checkpoint atomically."""
         tmp = self.state_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.state, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(self.state_path)
 
     def merged(self):
+        """All raw observations merged per unit."""
         self.raw.flush()
         with self.raw_path.open(encoding="utf-8") as f:
             return P.merge_rows(json.loads(line) for line in f if line.strip())
 
     def export(self):
+        """Write the raw CSV and JSONL and the final dataset CSV."""
         rows = self.merged()
         with self.csv_path.open("w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=P.COLUMNS)
@@ -222,10 +230,10 @@ class Store:
 
 
 def in_window(row):
+    """Whether a row falls in the collection window."""
     return START_TS <= datetime.fromisoformat(row["created_at_utc"]).timestamp() < END_TS
 
 
-# ---------------------------------------------------------------- phases
 def load_queries(path):
     """Lines 'team query | recent fetch query' -> [(query, fetch)]; fetch defaults to the query."""
     out = []
@@ -236,11 +244,11 @@ def load_queries(path):
     return out
 
 
-# hits are kept only if they contain every word of one of the team's queries (all of them, not just this machine's)
 ALL_QUERIES = [q for q, _ in load_queries(config.KEYWORDS_FILE)]
 
 
 def search_keyword(b, store, kw, mode, max_pages):
+    """Collect search results for one keyword and mode."""
     recent = mode == "recent"
     b.open(f"{config.BASE_URL}/search?q={quote(kw)}&serp_type=default" + ("&filter=recent" if recent else ""))
     pages = [pg for blob in b.embedded("searchResults") for pg in P.search_pages(blob)]
@@ -266,9 +274,7 @@ def search_keyword(b, store, kw, mode, max_pages):
             times = [post["taken_at"] for post, _ in hits]
             if times:
                 oldest = min([oldest or times[0]] + times)
-                # Recent mixes in newer posts; use page median as the older stream clock.
                 below = below + 1 if statistics.median(times) < START_TS else 0
-        # pages this stream would need to reach START at its current pace (dense ORed queries need tens of thousands)
         needed = n_pages * (time.time() - START_TS) / max(time.time() - (oldest or time.time()), 1)
         too_dense = recent and n_pages >= config.RECENT_PROBE_PAGES and needed > max_pages
         done = (not has_next or n_pages >= max_pages or too_dense
@@ -295,6 +301,7 @@ def search_keyword(b, store, kw, mode, max_pages):
 
 
 def crawl_replies(b, store, root):
+    """Collect the replies of one root post."""
     code = root["permalink"].rsplit("/", 1)[1]
     b.open(P.PERMALINK.format(code=code))
     chains, has_next = [], True
@@ -327,6 +334,7 @@ def crawl_replies(b, store, root):
 
 
 def run(args):
+    """Run the collection."""
     data_dir = Path(args.data_dir).resolve()
     (data_dir / "logs").mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=[
@@ -334,11 +342,9 @@ def run(args):
         logging.StreamHandler(sys.stdout)])
     store = Store(data_dir, args.resume)
     queries = [(q, q) for q in args.only] if args.only else load_queries(args.keywords)
-    # Recent uses the 2-word fetch form (Threads ANDs those); Top uses the team query itself
     jobs = ([("recent", f) for f in dict.fromkeys(f for _, f in queries)] + [("top", q) for q, _ in queries])
     log.info("profile %s, %d queries from %s (%d searches), data dir %s", args.profile, len(queries),
              "--only" if args.only else args.keywords, len(jobs), data_dir)
-    # teammates compare this: different fingerprints = author_hash values that can't be merged
     log.info("salt fingerprint %s", hashlib.sha256(config.SALT.encode()).hexdigest()[:8])
 
     b = Browser(args.profile)
@@ -391,6 +397,7 @@ def run(args):
 
 
 def merge(args):
+    """Merge raw observation files into one export."""
     store = Store(Path(args.data_dir).resolve(), resume=True)
     if store.raw_path.stat().st_size:
         sys.exit(f"{store.raw_path} is not empty; merge into an empty --data-dir")
@@ -401,6 +408,7 @@ def merge(args):
 
 
 def ensure_salt(new_salt):
+    """Make sure a local author_hash salt exists."""
     if config.SALT:
         return
     local = config.ROOT / "config_local.py"
@@ -417,6 +425,7 @@ def ensure_salt(new_salt):
 
 
 def main():
+    """Command-line entry point."""
     ap = argparse.ArgumentParser(description="Threads MBG-budget scraper")
     ap.add_argument("--profile", default=config.DEFAULT_PROFILE, help="Chrome profile under ./profiles/")
     ap.add_argument("--resume", action="store_true", help="continue from state/checkpoint.json")

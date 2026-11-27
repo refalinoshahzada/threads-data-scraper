@@ -18,15 +18,18 @@ LOOKUP_DIRS = ("data/interim", "data/interim/relevance_audit_pp3", "reports", "s
 
 
 def sha256(data: bytes) -> str:
+    """SHA-256 of bytes."""
     return hashlib.sha256(data).hexdigest()
 
 
 def file_matches(path: Path, expected: str, text: bool = False) -> bool:
+    """Whether a file matches its recorded hash."""
     data = path.read_bytes()
     return sha256(data) == expected or (text and sha256(data.replace(b"\r\n", b"\n")) == expected)
 
 
 def locate(name: str) -> Path | None:
+    """Find a file named in a manifest."""
     if (ROOT / name).exists():
         return ROOT / name
     for folder in LOOKUP_DIRS:
@@ -36,20 +39,21 @@ def locate(name: str) -> Path | None:
 
 
 def check(manifest_path: Path) -> list[str]:
+    """List all hash mismatches of one manifest."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     problems: list[str] = []
-    checks: list[tuple[str, str, bool, str]] = []  # (label, name, is_text, expected)
-    if "pipeline" in manifest:  # preprocessing or analysis manifest
+    checks: list[tuple[str, str, bool, str]] = []
+    if "pipeline" in manifest:
         pipe = manifest["pipeline"]
         script = pipe.get("path") or f"preprocessing/{pipe['script']}"
         checks.append(("script", script, True, pipe["script_sha256"]))
         for helper, digest in pipe.get("helpers", {}).items():
             checks.append(("helper", helper, True, digest))
-        if "input" in manifest:  # single raw input (preprocessing)
+        if "input" in manifest:
             checks.append(("input", f"data/raw/{manifest['input']['file']}", False, manifest["input"]["sha256"]))
-        for name, digest in manifest.get("inputs", {}).items():  # analysis: hashed inputs by relative path
+        for name, digest in manifest.get("inputs", {}).items():
             checks.append(("input", name, False, digest))
-    else:  # relevance-audit manifest
+    else:
         checks.append(("script", f"scripts/{manifest['script']}", True, manifest["script_sha256"]))
         for name, digest in manifest["inputs"].items():
             checks.append(("input", name, False, digest))
@@ -65,6 +69,7 @@ def check(manifest_path: Path) -> list[str]:
 
 
 def main() -> int:
+    """Verify the given manifests, or all of them."""
     paths = [Path(a).resolve() for a in sys.argv[1:]] or sorted((ROOT / "metadata").glob("*manifest*.json"))
     failed = 0
     for path in paths:

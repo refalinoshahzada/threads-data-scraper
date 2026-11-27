@@ -50,15 +50,17 @@ LIMITATIONS = (
 
 
 def parse_times(raw: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Parse the UTC and WIB timestamp columns."""
     return (pd.to_datetime(raw.created_at_utc, utc=True, errors="coerce"),
             pd.to_datetime(raw.created_at_wib, utc=True, errors="coerce"))
 
 
 def schema_table(raw: pd.DataFrame, window: tuple[pd.Timestamp, pd.Timestamp]) -> pd.DataFrame:
+    """Check each raw column against its expected type and value range."""
     utc, wib = parse_times(raw)
     scraped = pd.to_datetime(raw.scraped_at_utc, utc=True, errors="coerce")
     counts = {c: pd.to_numeric(raw[c], errors="coerce") for c in common.ENGAGEMENT}
-    rules = {  # column -> (expected type, violation mask)
+    rules = {
         "platform": ("category = threads", raw.platform.ne("threads")),
         "unit_id": ("digit string, unique", ~raw.unit_id.str.fullmatch(DIGITS, na=False) | raw.unit_id.duplicated()),
         "unit_type": ("post | reply | self_thread", ~raw.unit_type.isin(VALID_TYPES)),
@@ -88,6 +90,7 @@ def schema_table(raw: pd.DataFrame, window: tuple[pd.Timestamp, pd.Timestamp]) -
 
 
 def validity_table(raw: pd.DataFrame, full: pd.DataFrame, window: tuple[pd.Timestamp, pd.Timestamp]) -> pd.DataFrame:
+    """Run the validity checks on the raw export and the pp3 flags."""
     utc, wib = parse_times(raw)
     scraped = pd.to_datetime(raw.scraped_at_utc, utc=True, errors="coerce")
     present = raw.text.fillna("").str.strip().ne("")
@@ -133,7 +136,6 @@ def validity_table(raw: pd.DataFrame, full: pd.DataFrame, window: tuple[pd.Times
         ("same_author_duplicate", "same author repeats the same model text", len(raw), int(full.flag_dup_same_author.sum()), "flag_dup_same_author"),
     ]
     table = pd.DataFrame(checks, columns=["check", "description", "n_checked", "n_violations", "handled_by"])
-    # Only these checks are rules inside preprocess_v3.py; the others are audited here (a violation would need a new rule).
     table["handled_by"] = table.check.map(HANDLED_BY).fillna("audit only; no preprocessing rule needed (0 violations required)")
     table["violation_pct"] = (100 * table.n_violations / table.n_checked).round(2)
     table["status"] = table.n_violations.map(lambda v: "OK" if v == 0 else "ISSUE (handled)")
@@ -141,6 +143,7 @@ def validity_table(raw: pd.DataFrame, full: pd.DataFrame, window: tuple[pd.Times
 
 
 def completeness_table(full: pd.DataFrame) -> pd.DataFrame:
+    """Share of replies whose parent and root are present, per corpus stage."""
     ids = set(full.unit_id)
     rows = []
     for name, group in (("raw_all", full), ("in_all", full[full.in_all]), ("in_clean", full[full.in_clean]),
@@ -160,6 +163,7 @@ def completeness_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def profile(group: pd.DataFrame) -> dict:
+    """Summary figures of one group of units."""
     authors = group.author_hash.value_counts()
     types = group.unit_type.value_counts(normalize=True)
     return {
@@ -178,6 +182,7 @@ def profile(group: pd.DataFrame) -> dict:
 
 
 def impact_table(full: pd.DataFrame) -> pd.DataFrame:
+    """Effect of each preprocessing filter on the corpus profile."""
     bot = full.in_all & full.flag_bot
     campaign = full.in_all & ~full.flag_bot & full.flag_campaign
     repeat = full.in_all & ~full.flag_bot & ~full.flag_campaign & full.flag_repeat_author
@@ -190,6 +195,7 @@ def impact_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def bias_table(full: pd.DataFrame) -> pd.DataFrame:
+    """Search-mode and query shares plus concentration and peak-day indicators."""
     queries = [line.split("|")[0].strip() for line in common.KEYWORDS.read_text(encoding="utf-8").splitlines()
                if line.strip() and not line.startswith("#")]
     rows = []
@@ -218,6 +224,7 @@ def bias_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Write all audit tables, the figures and the manifest."""
     full, final = common.load_corpus()
     raw = pd.read_csv(common.RAW, dtype=str)
     window = tuple(pd.Timestamp(w) for w in json.loads(common.PP3_MANIFEST.read_text(encoding="utf-8"))

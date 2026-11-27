@@ -34,10 +34,12 @@ ANSWERS = ("yes", "no", "unclear")
 
 
 def sha256_of(path: Path) -> str:
+    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def prepare() -> None:
+    """Write the blind rating file."""
     sample = pd.read_csv(SAMPLE, dtype=str, keep_default_na=False)
     shuffled = sample.sample(frac=1, random_state=SHUFFLE_SEED).reset_index(drop=True)
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
@@ -48,6 +50,7 @@ def prepare() -> None:
 
 
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """Wilson 95% interval of a proportion."""
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
@@ -55,6 +58,7 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:
+    """Cohen kappa between two raters."""
     n = len(a)
     observed = sum(x == y for x, y in zip(a, b)) / n
     expected = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))
@@ -62,6 +66,7 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
 
 
 def read_rater(name: str, ids: list[str]) -> pd.DataFrame:
+    """Read and validate one rater's file."""
     df = pd.read_csv(AUDIT_DIR / f"{name}.csv", dtype=str, keep_default_na=False)
     if list(df.columns) != ["unit_id", "rater", "own_text", "with_context", "reason"]:
         raise ValueError(f"{name}: columns differ")
@@ -73,6 +78,7 @@ def read_rater(name: str, ids: list[str]) -> pd.DataFrame:
 
 
 def summarize() -> None:
+    """Precision per stratum with intervals and kappa."""
     key = pd.read_csv(AUDIT_DIR / "key.csv", dtype=str).set_index("unit_id").stratum
     ids = list(key.index)
     raters = {r: read_rater(r, ids) for r in RATERS}

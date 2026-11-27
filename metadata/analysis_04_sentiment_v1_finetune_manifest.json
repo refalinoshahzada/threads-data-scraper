@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "04_sentiment_v1.py",
     "path": "analysis/04_sentiment_v1.py",
-    "script_sha256": "b7f637cc600f3b04250c82bdb8dea147818dae662975cc2fa46132e26972b187",
+    "script_sha256": "e609d7c91576f7886551c31ac7f89d997a71f71dcfe18e0f81e4561204cdb5af",
     "helpers": {
-      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
       "analysis/ml_models.json": "8e54f76c2ee940c048eda53b5ee70bd35755f0229f03254e28e35c7e6e5f03a0"
     },
     "git": {
-      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T15:00:43+00:00",
+  "run_utc": "2026-11-27T02:39:20+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -75,7 +75,7 @@
   },
   "outputs": {
     "data/analysis/04_sentiment_v1/finetune_probs.csv": "2486c4d543a4f4271e101054d46686a1159f78dec5f8643bc12bab94e2c4500e",
-    "reports/tk3_04_sentiment_v1_finetune_runs.csv": "2a34d2e9d13753377cf56f93667d9211c15c8b940ff8f792a5bd3534688e1be4",
+    "reports/tk3_04_sentiment_v1_finetune_runs.csv": "30ade0161d591fd680b6456c5e9eb7ac2752d93568a0d61913a3a339b9c9aec3",
     "reports/tk3_04_sentiment_v1_finetune_metrics.csv": "b9fccd354f5cc46727c24482c9882b13d9b4e277333f0543490599ea78cc47a6",
     "reports/tk3_04_sentiment_v1_finetune_confusion.csv": "e07b56e6613b6d99a034b7931f2b7fc0cfbfb76dd5617736d5e14dca2b187eca",
     "runs/tk3_04_sentiment_v1/indobertweet_lr5e-05_seed20261201.pt": "944181c83f57a5f614294ae2e3d2402f0e5daf9f5129403704004d16a87967d1",

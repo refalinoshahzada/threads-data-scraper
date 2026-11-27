@@ -2,22 +2,22 @@
   "pipeline": {
     "script": "02_descriptive_v1.py",
     "path": "analysis/02_descriptive_v1.py",
-    "script_sha256": "66979b9c5bfacef183e11a769297878028b868fe5abfa3652b09afcfd02c73cd",
+    "script_sha256": "2e07c668e9e4f0ecef4fe84e939671fcd926e5a81ce31533e3a5afc2375a5f7f",
     "helpers": {
-      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e",
-      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
+      "analysis/tk3_charts.py": "ff22eb52dfd90c8176812e3b8630f035e8f66343f303f584cbaed499519845c6",
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929"
     },
     "git": {
-      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T16:18:15+00:00",
+  "run_utc": "2026-11-27T02:28:43+00:00",
   "inputs": {
     "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
-    "metadata/preprocessing_manifest_pp3.json": "5a89da0cc7644d67fd9bd1e6ee9aa5790c357f51195ba7686ff562d00d81a2b9",
+    "metadata/preprocessing_manifest_pp3.json": "8ad4d5f35a549f1c425e50edf60f121516ef75816d8fc1febbcf61ac9fd5ec49",
     "resources/stopwords_id.txt": "a42f19f5ca6179e43b78c6e730fc10ad190e4c7a1908b8c2833f59233ec7173f",
     "keywords.txt": "7015d99dfbe6e3a0a4f03e29016793f96443a72b27fa64064132059628dec03b"
   },

@@ -36,7 +36,7 @@ GUIDE = ROOT / "docs/annotation_guide.md"
 MANIFEST = ROOT / "metadata/analysis_03_annotation_v1_run_manifest.json"
 GUIDE_VERSION = "tk3_v2"
 AGENTS = ("literal", "contextual", "skeptical")
-ROUNDS = {"batch1": "anno", "batch2": "b2"}  # round -> sample_version in the vote file names (<agent>_<version>_<part>.csv)
+ROUNDS = {"batch1": "anno", "batch2": "b2"}
 DECISIONS = ("positif", "negatif", "netral", "sisihkan")
 LABELS = ("positif", "negatif", "netral")
 ASIDE = ("di_luar_sasaran", "konteks_kurang", "arah_tak_terputuskan")
@@ -44,13 +44,14 @@ CUES = ("eksplisit", "implisit_konteks", "sarkasme_jelas", "informatif", "pertan
 VOTE_FIELDS = ("unit_id", "agent_id", "guide_version", "sample_version", "decision", "set_aside_reason",
                "evidence_cue", "reason")
 SEED = 20261201
-LABELED_SHARE = 0.25  # labeled data = 25% of the corpus; the other 75% is labeled by the model
+LABELED_SHARE = 0.25
 SPLIT_RATIOS = {"train": 0.70, "validation": 0.15, "test": 0.15}
 GATES = {"fleiss_min": 0.70, "pairwise_min": 0.60, "aside_min": 0.05, "aside_max": 0.20, "persona_aside_ratio_max": 2.0}
 HELPERS = [Path(common.__file__), GUIDE]
 
 
 def write_csv(path: Path, rows: list[dict], fields: tuple[str, ...]) -> None:
+    """Write rows to a fully quoted UTF-8 CSV."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", quoting=csv.QUOTE_ALL)
@@ -59,11 +60,13 @@ def write_csv(path: Path, rows: list[dict], fields: tuple[str, ...]) -> None:
 
 
 def read_rows(path: Path) -> list[dict]:
+    """Read a CSV into a list of dicts."""
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 def validate_votes(rows: list[dict], agent: str, version: str, name: str) -> None:
+    """Check column names, identity and allowed values of vote rows."""
     for r in rows:
         if tuple(r) != VOTE_FIELDS:
             raise ValueError(f"{name}: columns differ")
@@ -80,6 +83,7 @@ def validate_votes(rows: list[dict], agent: str, version: str, name: str) -> Non
 
 
 def read_agent_votes(paths: list[Path], agent: str, version: str) -> list[dict]:
+    """Read and validate all vote files of one agent; unit ids must be unique."""
     rows = [r for path in paths for r in read_rows(path)]
     validate_votes(rows, agent, version, f"{agent}/{version}")
     ids = [r["unit_id"] for r in rows]
@@ -89,6 +93,7 @@ def read_agent_votes(paths: list[Path], agent: str, version: str) -> list[dict]:
 
 
 def vote_files(agent: str, version: str) -> list[Path]:
+    """Vote files of one agent and round, in part order."""
     paths = sorted(VOTES.glob(f"{agent}_{version}_*.csv"))
     if not paths:
         raise FileNotFoundError(f"No vote files for {agent}/{version} in {VOTES}")
@@ -133,6 +138,7 @@ def decide(votes: list[dict]) -> tuple[str, str, int, str]:
 
 
 def fleiss_kappa(rows: list[list[str]]) -> float:
+    """Fleiss kappa over the four decisions."""
     table = np.array([[r.count(c) for c in DECISIONS] for r in rows], dtype=float)
     n = table.sum(axis=1)[0]
     p_j = table.sum(axis=0) / table.sum()
@@ -142,6 +148,7 @@ def fleiss_kappa(rows: list[list[str]]) -> float:
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:
+    """Cohen kappa between two raters."""
     n = len(a)
     po = sum(x == y for x, y in zip(a, b)) / n
     pe = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))
@@ -149,6 +156,7 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
 
 
 def gate_rows(name: str, units: list[str], votes: dict, consensus: dict[str, tuple]) -> list[dict]:
+    """Quality gates for one group of units: kappa, set-aside rate, agent drift."""
     decisions = {a: [votes[a][u]["decision"] for u in units] for a in AGENTS}
     fleiss = fleiss_kappa([[decisions[a][i] for a in AGENTS] for i in range(len(units))])
     pairs = {f"{a}__{b}": cohen_kappa(decisions[a], decisions[b]) for a, b in itertools.combinations(AGENTS, 2)}
@@ -181,6 +189,7 @@ def audit_table(consensus: pd.DataFrame, verifier: list[dict]) -> pd.DataFrame:
 
 
 def audit_summary(audit: pd.DataFrame) -> pd.DataFrame:
+    """Confirmation rates of the blind re-read."""
     rows = []
     for kind, group in audit.groupby("kind"):
         rows.append({"check": kind, "n": len(group), "confirmed": int(group.confirmed.sum()),
@@ -266,6 +275,7 @@ def assign_stratified(frame: pd.DataFrame, ratios: dict[str, float], seed: int) 
 
 
 def run() -> None:
+    """Build consensus, quality reports, the 25% sample and the split."""
     full, final = common.load_corpus()
     order, votes, round_of, files = load_votes(set(final.unit_id))
     consensus = {u: decide([votes[a][u] for a in AGENTS]) for u in order}

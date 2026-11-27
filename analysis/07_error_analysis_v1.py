@@ -44,12 +44,14 @@ CATEGORIES = {
 
 
 def ensemble(final: pd.DataFrame) -> pd.DataFrame:
+    """Mean of the per-seed probabilities per unit."""
     probs = pd.read_csv(PROBS, dtype={"unit_id": str})
     mean = probs.groupby("unit_id")[[f"p_{c}" for c in LABELS]].mean()
     return final[["unit_id", "unit_type", "text_model"]].join(mean, on="unit_id", validate="one_to_one")
 
 
 def with_predictions(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add predicted label, confidence and error flag."""
     p = frame[[f"p_{c}" for c in LABELS]].to_numpy()
     out = frame.copy()
     out["pred"] = np.array(LABELS)[p.argmax(axis=1)]
@@ -61,6 +63,7 @@ def with_predictions(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def class_type_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """Error rate by true class and unit type."""
     rows = []
     for by, value in [("all", None)] + [("unit_type", t) for t in sorted(frame.unit_type.unique())]:
         part = frame if value is None else frame[frame.unit_type == value]
@@ -72,6 +75,7 @@ def class_type_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def confidence_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """Error rate by confidence bin."""
     bins = pd.cut(frame.confidence, list(CONFIDENCE_BINS), right=False)
     rows = [{"confidence": f"{b.left:g}-{min(b.right, 1):g}", "n": len(g), "errors": int(g.error.sum()),
              "error_rate": round(float(g.error.mean()), 4)} for b, g in frame.groupby(bins, observed=True)]
@@ -83,6 +87,7 @@ def confidence_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def category_table(errors: pd.DataFrame) -> pd.DataFrame:
+    """Summary of the error categories."""
     table = errors.groupby("category").agg(n=("unit_id", "size"),
                                            true_labels=("label", lambda s: "/".join(sorted(set(s)))),
                                            predicted_labels=("pred", lambda s: "/".join(sorted(set(s)))),
@@ -93,12 +98,14 @@ def category_table(errors: pd.DataFrame) -> pd.DataFrame:
 
 
 def confusion(frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    """Confusion counts and row percentages."""
     counts = pd.crosstab(frame.label, frame.pred).reindex(index=list(LABELS), columns=list(LABELS), fill_value=0).to_numpy()
     pct = counts / np.maximum(counts.sum(axis=1, keepdims=True), 1) * 100
     return counts, pct
 
 
 def attach_categories(errors: pd.DataFrame) -> pd.DataFrame:
+    """Attach the read error category to each validation error."""
     cats = pd.read_csv(CATEGORY_FILE, dtype=str)
     unknown = set(cats.category) - set(CATEGORIES)
     if unknown:
@@ -109,6 +116,7 @@ def attach_categories(errors: pd.DataFrame) -> pd.DataFrame:
 
 
 def stage_run() -> None:
+    """Analyse validation errors and write reports and confusion figures."""
     _, final = common.load_corpus()
     scored = ensemble(final)
     split = pd.read_csv(SPLIT, dtype=str, keep_default_na=False)

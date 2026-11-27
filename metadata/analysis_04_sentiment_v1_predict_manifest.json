@@ -2,16 +2,16 @@
   "pipeline": {
     "script": "04_sentiment_v1.py",
     "path": "analysis/04_sentiment_v1.py",
-    "script_sha256": "b7f637cc600f3b04250c82bdb8dea147818dae662975cc2fa46132e26972b187",
+    "script_sha256": "e609d7c91576f7886551c31ac7f89d997a71f71dcfe18e0f81e4561204cdb5af",
     "helpers": {
-      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065"
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929"
     },
     "git": {
-      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T15:01:26+00:00",
+  "run_utc": "2026-11-27T02:39:32+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",

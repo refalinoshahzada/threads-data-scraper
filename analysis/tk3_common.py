@@ -28,6 +28,7 @@ BOOL_COLUMNS = (
 
 
 def sha256_of(path: Path) -> str:
+    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -37,14 +38,12 @@ def text_sha256_of(path: Path) -> str:
 
 
 def rel(path: Path) -> str:
+    """Path relative to the project root."""
     return path.relative_to(ROOT).as_posix()
 
 
 def load_corpus() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return (all, final): all 9,368 rows with every pp3 flag, and the in_final rows (pp3 final CSV).
-
-    Stops if the raw export, the interim file or the final file differ from the pp3 manifest.
-    """
+    """Return (all rows with flags, in_final rows); stop if any file differs from the pp3 manifest."""
     manifest = json.loads(PP3_MANIFEST.read_text(encoding="utf-8"))
     if sha256_of(RAW) != manifest["input"]["sha256"]:
         raise ValueError("Raw export differs from the frozen snapshot")
@@ -59,7 +58,6 @@ def load_corpus() -> tuple[pd.DataFrame, pd.DataFrame]:
         full[column + "_n"] = pd.to_numeric(full[column], errors="coerce")
     full["created"] = pd.to_datetime(full.created_at_wib, utc=True, errors="coerce").dt.tz_convert("Asia/Jakarta")
     full["date_wib"] = full.created.dt.strftime("%Y-%m-%d")
-    # interim has no text_model yet: count words in the cleaned text with URLs and @mentions removed.
     masked = full.text_clean.str.replace(r"https?://\S+|www\.\S+", " ", regex=True).str.replace(r"@\w[\w.]*", " ", regex=True)
     full["n_words"] = masked.str.findall(r"[^\W\d_]+").str.len()
     final = pd.read_csv(FINAL, dtype=str, keep_default_na=False)
@@ -69,6 +67,7 @@ def load_corpus() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def git_state() -> dict:
+    """Current commit and whether the tree is dirty."""
     def run(*args: str) -> str | None:
         try:
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()

@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "07_error_analysis_v1.py",
     "path": "analysis/07_error_analysis_v1.py",
-    "script_sha256": "717b2544a376d0a5721df7e2a5a7b65da8abf6018c13fad2796b0ed74dca50d9",
+    "script_sha256": "c19e0c4ca01b15aea708d0599e61d24620423aebf87e97c3f7652667c563108b",
     "helpers": {
-      "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
-      "analysis/tk3_charts.py": "5da51886ef67a1c9b579b2363d0c95c573215c483bf12bbe423608fe87cb2e5e"
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
+      "analysis/tk3_charts.py": "ff22eb52dfd90c8176812e3b8630f035e8f66343f303f584cbaed499519845c6"
     },
     "git": {
-      "commit": "8c940eadb4bcdc4d177637553a138279434acde6",
+      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T16:18:17+00:00",
+  "run_utc": "2026-11-27T02:45:22+00:00",
   "inputs": {
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",

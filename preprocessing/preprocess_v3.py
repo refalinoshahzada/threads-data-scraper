@@ -35,7 +35,6 @@ from pathlib import Path
 import emoji
 import pandas as pd
 
-# ---- Parameters: edit here, then re-run. The functions below contain no dataset-specific values.
 PIPELINE_VERSION = "3.0"
 DATASET_VERSION = "2026-09_v1"
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,31 +46,25 @@ REPORT_DIR = ROOT / "reports"
 MANIFEST_PATH = ROOT / "metadata/preprocessing_manifest_pp3.json"
 INTERIM_FILE = INTERIM_DIR / "threads_2026-09_pp3_flagged.csv"
 FINAL_CSV = PROCESSED_DIR / "threads_2026-09_pp3_final.csv"
-AUDIT_FILE = INTERIM_DIR / "threads_2026-09_pp3_relevance_audit_sample.csv"  # private: contains text
+AUDIT_FILE = INTERIM_DIR / "threads_2026-09_pp3_relevance_audit_sample.csv"
 START_WIB = pd.Timestamp("2026-09-03T00:00:00+07:00")
 END_WIB = pd.Timestamp("2026-09-30T23:59:59+07:00")
-# Meta AI (@meta.ai): 818 automatic replies; identity checked on 3 public permalinks (28 Oct 2026).
 BOT_AUTHOR_HASH = "80ac16d6a37404aab983670ed2377d29d47475f8f68e3b6036b379ede67eb0c7"
 CAMPAIGN_HASHTAGS = ("#jagaindonesia", "#gizidanpendidikan")
-# An account with at least REPEAT_MIN_COPIES units whose word sets overlap (Jaccard) >= REPEAT_JACCARD
-# with an earlier unit of the same account is treated as repetitive. 0.4 / 10 isolates one account.
 REPEAT_JACCARD = 0.4
 REPEAT_MIN_COPIES = 10
-# AUDIT ONLY: the rejected v3-prototype rule (reply, root names MBG, reply has one of these cue words).
-# It defines the audit stratum root_and_cue_rejected; it is NOT used to select units.
 REPLY_CUE_PATTERN = re.compile(
     r"\b(?:anggar|dana|duit|uang|triliun|miliar|apbn|apbd|pajak|biaya|budget|utang|hutang|defisit|efisien"
     r"|subsidi|bpjs|makan|gizi|susu|menu|dapur|keracun|siswa|sekolah|murid|anak|guru|pendidik|program"
     r"|pemerintah|prabowo|presiden|menkeu|purbaya|dpr|negara|rakyat|korup|rp)\w*|\b\d+\s*t\b", re.I)
-MIN_WORDS = 5          # fewer words than this -> flag_short_text
-AUDIT_PER_STRATUM = 60  # reading-audit sample size per relevance stratum
+MIN_WORDS = 5
+AUDIT_PER_STRATUM = 60
 AUDIT_SEED = 42
-URL_TOKEN = "HTTPURL"   # IndoBERTweet training format
-USER_TOKEN = "@USER"    # IndoBERTweet training format
+URL_TOKEN = "HTTPURL"
+USER_TOKEN = "@USER"
 
 MBG_PATTERN = re.compile(
     r"\b(mbg|kmbg|bgn|sppg)\b|makan\s+bergizi|makan\s+siang\s+gratis|badan\s+gizi", re.I)
-# "MBG 2027" also appears in unrelated Malaysian posts (driving license, vespa, emcee); 5 units found.
 OFFTOPIC_PATTERN = re.compile(r"vespa|jentera|\blesen\b|emcee|@mbgvlj", re.I)
 URL_PATTERN = re.compile(r"https?://\S+|www\.\S+", re.I)
 MENTION_PATTERN = re.compile(r"(?<!\w)@\w(?:[\w.]*\w)?")
@@ -81,8 +74,6 @@ REQUIRED = (
     "quote_count", "permalink", "author_hash", "matched_keywords", "search_mode",
     "scraped_at_utc",
 )
-# Only columns that vary inside in_final: context_model / flag_context_needed / relevance_basis are constant
-# there (every unit names MBG itself) and live in data/interim.
 ANALYSIS_COLUMNS = (
     "unit_id", "unit_type", "parent_id", "thread_root_id", "created_at_wib", "author_hash",
     "like_count", "reply_count", "repost_count", "quote_count",
@@ -136,7 +127,6 @@ def step2_clean_and_flag(df: pd.DataFrame) -> pd.DataFrame:
     df["flag_campaign"] = df.text_clean.map(lambda s: bool(signature.search(s)))
     df["mentions_mbg"] = df.text_clean.map(lambda s: bool(MBG_PATTERN.search(s)))
     df["flag_offtopic"] = df.text_clean.map(lambda s: bool(OFFTOPIC_PATTERN.search(s)))
-    # Nothing but URL/mention tokens or symbols left (emoji count as words: they carry sentiment).
     stripped = df.text_clean.map(model_text).str.replace(URL_TOKEN, "").str.replace(USER_TOKEN, "")
     df["flag_no_words"] = ~df.flag_text_missing & ~stripped.str.contains(r"[^\W\d_]", regex=True)
     return df
@@ -146,7 +136,6 @@ def step3_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Flag repeated text. Identical text is kept once (non-flagged, then earliest) before any train/test split."""
     df = df.copy()
     eligible = ~(df.flag_text_missing | df.flag_no_words | df.flag_offtopic | df.flag_out_of_window)
-    # Identical = identical model input (case, URLs, and mentions masked), so no near-copy can leak across a later split.
     df["dup_key"] = df.text_clean.map(model_text)
     pool = df[eligible].assign(_flagged=df.flag_bot | df.flag_campaign)
     chronological = pool.sort_values(["created_at", "unit_id"], kind="stable")
@@ -232,7 +221,6 @@ def step4b_relevance(df: pd.DataFrame) -> pd.DataFrame:
     df.loc[relevant, "relevance_basis"] = "own_mention"
     df["flag_not_relevant"] = ~relevant
     df["in_final"] = df.in_clean & relevant
-    # Units the rejected prototype rule would have kept (audit stratum only).
     reply = df.unit_type.ne("post")
     cue = df.text_clean.map(lambda s: bool(REPLY_CUE_PATTERN.search(s)))
     root_mbg = df.thread_root_id.map(dict(zip(df.unit_id, df.mentions_mbg))).eq(True)
@@ -256,7 +244,7 @@ def step5_model_text(df: pd.DataFrame) -> pd.DataFrame:
     df["text_model"] = df.text_clean.map(model_text)
     df["context_model"] = df.context_text.map(model_text)
     words = df.text_model.str.replace(URL_TOKEN, " ").str.replace(USER_TOKEN, " ").str.findall(r"[^\W\d_]+")
-    df["flag_short_text"] = words.str.len().lt(MIN_WORDS)  # emoji words count: they carry sentiment
+    df["flag_short_text"] = words.str.len().lt(MIN_WORDS)
     return df
 
 
@@ -322,7 +310,7 @@ def step6_write_reports(df: pd.DataFrame) -> dict:
 
     check = df[df.flag_text_missing][["unit_id", "unit_type", "search_mode", "permalink",
                                       "like_count", "reply_count"]].copy()
-    check["decision"] = ""  # image_only -> drop; fetch_failed -> re-collect
+    check["decision"] = ""
     check.to_csv(REPORT_DIR / "missing_text_check_pp3.csv", index=False, encoding="utf-8")
     return flags
 
@@ -343,10 +331,12 @@ def step6b_audit_sample(df: pd.DataFrame) -> None:
 
 
 def sha256_of(path: Path) -> str:
+    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def git_state() -> dict:
+    """Current commit and whether the tree is dirty."""
     def run(*args: str) -> str | None:
         try:
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
@@ -390,6 +380,7 @@ def step7_write_outputs(df: pd.DataFrame, flags: dict) -> None:
 
 
 def main() -> None:
+    """Run all steps and write outputs and manifest."""
     df = step1_load_validate()
     original_rows = len(df)
     df = step2_clean_and_flag(df)
@@ -399,13 +390,12 @@ def main() -> None:
     df = step4b_relevance(df)
     INTERIM_DIR.mkdir(parents=True, exist_ok=True)
     df.drop(columns=["created_at"]).to_csv(INTERIM_FILE, index=False, encoding="utf-8",
-                                           quoting=csv.QUOTE_ALL)  # flags only; no model text yet
+                                           quoting=csv.QUOTE_ALL)
     df = step5_model_text(df)
     if len(df) != original_rows or not df.text_raw.equals(df.text) or df.unit_id.nunique() != len(df):
         raise AssertionError("Rows, IDs, or raw text changed during preprocessing")
     flags = step6_write_reports(df)
     step6b_audit_sample(df)
-    # Reports are written before the manifest so their hashes can be recorded.
     step7_write_outputs(df, flags)
     for key in ("units", "flag_text_missing", "flag_no_words", "flag_offtopic", "flag_bot", "flag_campaign", "flag_repeat_author", "flag_campaign_on_30_sep",
                 "rows_in_identical_text_groups", "flag_context_needed", "in_all", "in_clean", "not_relevant_among_in_clean",
