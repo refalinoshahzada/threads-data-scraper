@@ -63,7 +63,6 @@ def read_rows(path: Path) -> list[dict]:
         return list(csv.DictReader(stream))
 
 
-# ------------------------------------------------------------------ votes
 def validate_votes(rows: list[dict], agent: str, version: str, name: str) -> None:
     for r in rows:
         if tuple(r) != VOTE_FIELDS:
@@ -133,7 +132,6 @@ def decide(votes: list[dict]) -> tuple[str, str, int, str]:
     return "set_aside", "", count, "tanpa_mayoritas"
 
 
-# ---------------------------------------------------------------- quality
 def fleiss_kappa(rows: list[list[str]]) -> float:
     table = np.array([[r.count(c) for c in DECISIONS] for r in rows], dtype=float)
     n = table.sum(axis=1)[0]
@@ -193,7 +191,6 @@ def audit_summary(audit: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# ------------------------------------------------------------ 25% + split
 def select_labeled(labeled: pd.DataFrame, target: int, seed: int) -> pd.DataFrame:
     """Keep every positive unit; thin negatif and netral at random (same neg:neu ratio) down to `target` units."""
     positives = labeled[labeled.label == "positif"]
@@ -268,7 +265,6 @@ def assign_stratified(frame: pd.DataFrame, ratios: dict[str, float], seed: int) 
     return result, comp
 
 
-# -------------------------------------------------------------------- run
 def run() -> None:
     full, final = common.load_corpus()
     order, votes, round_of, files = load_votes(set(final.unit_id))

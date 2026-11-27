@@ -135,18 +135,18 @@ class SplitTests(unittest.TestCase):
         out = anno.select_labeled(labeled, 50, 7)
         kept = out[out.selected]
         self.assertEqual(len(kept), 50)
-        self.assertEqual(int((kept.label == "positif").sum()), 10)               # no positive is ever dropped
-        self.assertEqual(int((kept.label == "negatif").sum()), 27)              # 40 slots split 60:30 -> 27 negatif
-        self.assertEqual(int((kept.label == "netral").sum()), 13)               # and 13 netral
-        self.assertTrue(out.equals(anno.select_labeled(labeled, 50, 7)))         # deterministic
+        self.assertEqual(int((kept.label == "positif").sum()), 10)  # no positive is ever dropped
+        self.assertEqual(int((kept.label == "negatif").sum()), 27)  # 40 slots split 60:30 -> 27 negatif
+        self.assertEqual(int((kept.label == "netral").sum()), 13)  # and 13 netral
+        self.assertTrue(out.equals(anno.select_labeled(labeled, 50, 7)))  # deterministic
 
     def test_select_labeled_rejects_impossible_targets(self):
         labeled = pd.DataFrame([("a", "b", "positif"), ("b", "b", "positif"), ("c", "b", "negatif")],
                                columns=["unit_id", "batch", "label"])
         with self.assertRaises(ValueError):
-            anno.select_labeled(labeled, 1, 1)      # fewer than the positives
+            anno.select_labeled(labeled, 1, 1)  # fewer than the positives
         with self.assertRaises(ValueError):
-            anno.select_labeled(labeled, 9, 1)      # more than available
+            anno.select_labeled(labeled, 9, 1)  # more than available
 
     def test_split_is_deterministic(self):
         a, _ = anno.assign_stratified(self.frame(), self.ratios(), 3)

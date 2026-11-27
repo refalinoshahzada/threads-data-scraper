@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "03_annotation_v1.py",
     "path": "analysis/03_annotation_v1.py",
-    "script_sha256": "591bff7f85fb841b4a99810881435d7d33da0466178a03d6136558a205855d56",
+    "script_sha256": "0fc1a5261c1587f449f0b9d79cc08aeccaf2ac078801222543a4032a35de7266",
     "helpers": {
       "analysis/tk3_common.py": "9a9f8525c2f2aedb3022897a1c4103ece0af50974136d9624d7c66c40c434065",
       "docs/annotation_guide.md": "2b01e1395dc17bcbf4de74147299360cfef89985af7e5ac97464d2921862d6c9"
     },
     "git": {
-      "commit": "5bd19820eab0d2b1dcf6d1d4e3ce58a3e165d454",
+      "commit": "69650f1ebaded4baa05bba7f367076ad8d22a353",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-26T15:31:35+00:00",
+  "run_utc": "2026-11-27T02:23:20+00:00",
   "inputs": {
     "data/analysis/03_annotation_v1/votes/literal_anno_A.csv": "f7d27b8c7efb6d65c2d181bf14c81b423785e08ad5331a8f45167fbf45a760b6",
     "data/analysis/03_annotation_v1/votes/literal_anno_B.csv": "f5f17042da10cd310ea92f3d154c9b824ee22391d8d6c165441addcbf93903c0",

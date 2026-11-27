@@ -41,11 +41,11 @@ class RelevanceRuleTests(unittest.TestCase):
     def frame(self):
         rows = [  # unit_id, type, root, text, mentions_mbg, offtopic, in_clean
             ("1", "post", "1", "anggaran MBG 2027 terlalu besar", True, False, True),
-            ("2", "reply", "1", "anggaran segini besar sekali", False, False, True),      # rejected prototype rule
-            ("3", "reply", "1", "setuju mbg tetap jalan", True, False, False),              # relevant but flagged
-            ("4", "reply", "9", "MBG 2027 mantap", True, False, True),                       # root is off-topic
-            ("5", "reply", "1", "wkwk", False, False, True),                                 # context only, no cue
-            ("9", "post", "9", "MBG 2027 vespa", True, True, True),                          # off-topic root post
+            ("2", "reply", "1", "anggaran segini besar sekali", False, False, True),  # rejected prototype rule
+            ("3", "reply", "1", "setuju mbg tetap jalan", True, False, False),  # relevant but flagged
+            ("4", "reply", "9", "MBG 2027 mantap", True, False, True),  # root is off-topic
+            ("5", "reply", "1", "wkwk", False, False, True),  # context only, no cue
+            ("9", "post", "9", "MBG 2027 vespa", True, True, True),  # off-topic root post
         ]
         return pd.DataFrame(rows, columns=["unit_id", "unit_type", "thread_root_id", "text_clean",
                                            "mentions_mbg", "flag_offtopic", "in_clean"])
@@ -54,9 +54,9 @@ class RelevanceRuleTests(unittest.TestCase):
         out = pp3.step4b_relevance(self.frame()).set_index("unit_id")
         self.assertEqual(out.loc["1", "relevance_basis"], "own_mention")
         self.assertTrue(out.loc["1", "in_final"])
-        self.assertFalse(out.loc["2", "in_final"])                     # reply relevant only through thread
-        self.assertFalse(out.loc["3", "in_final"])                     # flagged units never reach final
-        self.assertFalse(out.loc["4", "in_final"])                     # off-topic root
+        self.assertFalse(out.loc["2", "in_final"])  # reply relevant only through thread
+        self.assertFalse(out.loc["3", "in_final"])  # flagged units never reach final
+        self.assertFalse(out.loc["4", "in_final"])  # off-topic root
         self.assertFalse(out.loc["5", "in_final"])
         self.assertFalse(out.loc["9", "in_final"])
 
