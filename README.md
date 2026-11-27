@@ -39,6 +39,8 @@ Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clea
 
 ## TK3: anotasi, sentimen, topik, sintesis
 
+Konteks, keputusan, cara memperbarui, dan reproduksi: [docs/handoff.md](docs/handoff.md).
+
 Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, CUDA) dan dua model di cache lokal (`analysis/ml_models.json`; set `HF_HOME`). Di Windows torch harus dimuat sebelum pandas (sudah ditangani di skrip).
 
 ```powershell
