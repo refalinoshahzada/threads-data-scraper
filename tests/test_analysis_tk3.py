@@ -126,5 +126,25 @@ class PrivateOutputTests(unittest.TestCase):
             self.assertEqual(verifier.check(ROOT / "metadata" / name), [], name)
 
 
+class ChainTests(unittest.TestCase):
+    def manifests(self, folder: Path, second_input: str) -> list[Path]:
+        first = {"outputs": {"data/a.csv": "h1"}}
+        second = {"inputs": {"data/a.csv": second_input}, "outputs": {"data/b.csv": "h2"}}
+        paths = []
+        for name, content in (("first.json", first), ("second.json", second)):
+            (folder / name).write_text(json.dumps(content), encoding="utf-8")
+            paths.append(folder / name)
+        return paths
+
+    def test_stale_input_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(verifier.chain_problems(self.manifests(Path(tmp), "h1")), [])
+            self.assertEqual(len(verifier.chain_problems(self.manifests(Path(tmp), "old"))), 1)
+
+    def test_recorded_manifests_form_an_unbroken_chain(self):
+        paths = [p for p in (ROOT / "metadata").glob("*manifest*.json") if "collection" not in p.name]
+        self.assertEqual(verifier.chain_problems(paths), [])
+
+
 if __name__ == "__main__":
     unittest.main()

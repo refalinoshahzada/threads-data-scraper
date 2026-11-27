@@ -178,8 +178,20 @@ class AuditTests(unittest.TestCase):
 class PrivateOutputTests(unittest.TestCase):
     def setUp(self):
         self.data = ROOT / "data/analysis/03_annotation_v1"
-        if not (self.data / "split.csv").exists():
+        if not (self.data / "split.csv").exists() or not (self.data / "sample/round2.csv").exists():
             self.skipTest("private annotation data unavailable")
+
+    def test_round2_sample_is_disjoint_from_round1_follows_the_votes_and_hides_the_frame(self):
+        import tk3_common as common
+        sample = pd.read_csv(self.data / "sample/round2.csv", dtype=str)
+        blind = pd.read_csv(self.data / "sample/round2_blind.csv", dtype=str)
+        _, final = common.load_corpus()
+        ids1, _, _ = anno.round_votes(anno.ROUNDS["batch1"], set(final.unit_id))
+        ids2, _, _ = anno.round_votes(anno.ROUNDS["batch2"], set(final.unit_id))
+        self.assertEqual(sample.unit_id.tolist(), ids2)
+        self.assertFalse(set(ids1) & set(ids2))
+        self.assertEqual(list(blind.columns), list(anno.BLIND_FIELDS))
+        self.assertEqual(set(sample.frame), {"uniform_random", "support_cue"})
 
     def test_split_has_no_leakage_and_keeps_every_positive(self):
         import tk3_common as common

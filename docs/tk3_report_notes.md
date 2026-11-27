@@ -53,7 +53,7 @@ Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desembe
 |---|---|---|
 | Pengumpulan | Selenium, 12 kueri (`keywords.txt`), pencarian Recent/Top dan reply crawl, 3–30 Sep 2026 | 9.368 unit unik |
 | Preprocessing `pp3` | flag bot, kampanye, akun repetitif, duplikat, teks kosong; aturan relevansi (teks sendiri menyebut MBG/BGN); teks model format IndoBERTweet | 3.413 unit; aturan dipilih lewat audit baca (n = 60 per kelompok) |
-| Anotasi | tiga agen AI (`literal`, `contextual`, `skeptical`), pedoman `tk3_v2`, label positif/negatif/netral atau disisihkan; konsensus 2-dari-3 | 25% korpus = 853 unit; κ Fleiss 0,865; penyisihan 15,5%; audit baca ulang positif 82,3% dikonfirmasi |
+| Anotasi | 1.411 unit dibaca dalam dua putaran (putaran 2 ditarik seed oleh `sample`); tiga agen AI (`literal`, `contextual`, `skeptical`), pedoman `tk3_v2`, label positif/negatif/netral atau disisihkan; konsensus 2-dari-3 | 25% korpus = 853 unit; κ Fleiss 0,865; penyisihan 15,5%; audit baca ulang positif 82,3% dikonfirmasi |
 | Sentimen | fine-tune IndoBERTweet (`indolem/indobertweet-base-uncased`), kerugian berbobot kelas, 3 laju belajar × 3 seed, ansambel 3 seed | split 70/15/15 per thread/penulis/duplikat; pemilihan di validation; test sekali |
 | Topik | BERTopic (embedding MiniLM multibahasa, UMAP, HDBSCAN, c-TF-IDF), grid 5 × 2 × 3 seed, aturan pemilihan tetap (NPMI) | min_topic_size 80, n_neighbors 15; 9 topik, outlier 29,2%, ARI 0,40 |
 | Sintesis | gabung per `unit_id`; tabel topik × sentimen, Cramér's V (CI bootstrap per thread), subset pemeriksa | 6 subset; unit outlier dikeluarkan dari asosiasi |
@@ -95,7 +95,7 @@ Pilih ukuran yang relevan dengan RQ dan **interpretasikan**; rubrik: "bukan mela
 
 1. Hanya ±53% unit final membahas alokasi; sisanya menyebut MBG tetapi membahas pelaksanaan. Sentimen "netral" prediksi dapat memuat unit seperti itu.
 2. Reply sebagai reaksi (opini tanpa kata MBG) tidak masuk korpus: pilihan konstruk, sikap terhadap alokasi tidak terbaca dari teks mereka (0% pada audit, bahkan dengan konteks).
-3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar agen bukan validasi. Audit relevansi juga hanya memakai penilai AI (kappa 0,57–0,68).
+3. Label sentimen adalah label AI dari satu keluarga model; kesepakatan tinggi antar agen bukan validasi. Pemilihan unit putaran 1 (926 dari 1.193 unit berlabel) tidak dapat direproduksi dengan skrip; hanya hasilnya yang terekam. Audit relevansi juga hanya memakai penilai AI (kappa 0,57–0,68).
 4. Positif langka (79 berlabel; 12 di validation dan 12 di test): laporkan dukungan per kelas dan interval.
 5. Penjelasan alternatif untuk lonjakan 30 September: cakupan pencarian dan kampanye berhashtag seragam, bukan hanya peristiwa.
 6. Model sentimen: IndoBERTweet di-fine-tune pada 597 unit; macro-F1 validation 0,737, test 0,704 (CI 95% 0,57–0,81, 129 unit); F1 positif test 0,38 (recall 3 dari 12); hasil per seed bervariasi (test 0,67–0,77).

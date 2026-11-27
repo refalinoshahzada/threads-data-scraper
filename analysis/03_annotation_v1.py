@@ -1,14 +1,16 @@
 """TK3 stage 03: labeled data for the sentiment model = 25% of the corpus, annotated by three AI personas.
 
-Run: python analysis/03_annotation_v1.py run
+Run: python analysis/03_annotation_v1.py sample    # round-2 units to annotate (+ the annotator-facing file)
+     python analysis/03_annotation_v1.py run       # votes -> consensus -> 25% sample -> split
 
-Three AI annotators (literal, contextual, skeptical) labeled the same units with docs/annotation_guide.md:
-positif, negatif, netral, or sisihkan when a unit cannot be labeled (docs/tk3_annotation.md). The original vote
-files (data/analysis/03_annotation_v1/votes/) are never edited; this script recomputes everything from them:
+Flow (docs/tk3_annotation.md): units are drawn (sample) -> three AI annotators (literal, contextual, skeptical) label
+them with docs/annotation_guide.md outside this script -> run turns the votes into the training data:
   1. consensus   label = decision of at least 2 of 3 personas that is not sisihkan; the rest is set aside
   2. quality     Fleiss / pairwise kappa, set-aside rate, persona drift, and a blind re-read of every positive
   3. 25% sample  keep every positive, thin negatif and netral at random down to 25% of the corpus
   4. split       train / validation / test (70/15/15), whole thread/author/duplicate groups, stratified by class
+Round 1 (votes/*_anno_*) predates this pipeline: its units are known only from the vote files. Round 2 is drawn by
+`sample`. The original vote files are never edited.
 
 Votes are AI judgements, never human ground truth. Reports hold aggregates only; per-unit files stay under data/.
 """
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -33,7 +36,9 @@ VOTES = DATA / "votes"
 REPORTS = ROOT / "reports"
 PREFIX = "tk3_03_annotation_v1"
 GUIDE = ROOT / "docs/annotation_guide.md"
+SAMPLE, BLIND = DATA / "sample/round2.csv", DATA / "sample/round2_blind.csv"
 MANIFEST = ROOT / "metadata/analysis_03_annotation_v1_run_manifest.json"
+SAMPLE_MANIFEST = ROOT / "metadata/analysis_03_annotation_v1_sample_manifest.json"
 GUIDE_VERSION = "tk3_v2"
 AGENTS = ("literal", "contextual", "skeptical")
 ROUNDS = {"batch1": "anno", "batch2": "b2"}
@@ -43,6 +48,11 @@ ASIDE = ("di_luar_sasaran", "konteks_kurang", "arah_tak_terputuskan")
 CUES = ("eksplisit", "implisit_konteks", "sarkasme_jelas", "informatif", "pertanyaan", "kutipan")
 VOTE_FIELDS = ("unit_id", "agent_id", "guide_version", "sample_version", "decision", "set_aside_reason",
                "evidence_cue", "reason")
+BLIND_FIELDS = ("unit_id", "unit_type", "text", "parent_text", "root_text", "context_status")
+STANCE_CUE = re.compile(r"\b(?:setuju|dukung|mendukung|bagus|baik|tepat|penting|investasi|lanjut|lanjutkan|teruskan"
+                        r"|perlu|wajar|layak|manfaat|apresiasi|mantap|alhamdulillah)\b")
+UNIFORM_N = 150
+PARTS = ("A", "B")
 SEED = 20261201
 LABELED_SHARE = 0.25
 SPLIT_RATIOS = {"train": 0.70, "validation": 0.15, "test": 0.15}
@@ -109,21 +119,34 @@ def votes_by_unit(per_agent: dict[str, list[dict]]) -> tuple[list[str], dict[str
     return order, {a: {r["unit_id"]: r for r in rows} for a, rows in per_agent.items()}
 
 
-def load_votes(in_corpus: set[str]) -> tuple[list[str], dict, dict[str, str], list[Path]]:
-    """All votes of both rounds, restricted to units of the current corpus: (order, votes[agent][unit], round_of, files)."""
-    order, votes, round_of, files = [], {a: {} for a in AGENTS}, {}, []
+def round_votes(version: str, in_corpus: set[str]) -> tuple[list[str], dict[str, dict[str, dict]], list[Path]]:
+    """Votes of one round restricted to corpus units: (unit order, votes[agent][unit], files)."""
+    paths = {a: vote_files(a, version) for a in AGENTS}
+    per_agent = {a: [r for r in read_agent_votes(p, a, version) if r["unit_id"] in in_corpus] for a, p in paths.items()}
+    order, by_unit = votes_by_unit(per_agent)
+    return order, by_unit, [p for ps in paths.values() for p in ps]
+
+
+def load_votes(in_corpus: set[str]) -> tuple[list[str], dict, dict[str, str], dict[str, str], list[Path]]:
+    """Votes of both rounds: (order, votes[agent][unit], round_of, frame_of, files); round 2 must follow the sample."""
+    order, votes, round_of, frame_of, files = [], {a: {} for a in AGENTS}, {}, {}, []
+    drawn_rows = read_rows(SAMPLE)
     for name, version in ROUNDS.items():
-        paths = {a: vote_files(a, version) for a in AGENTS}
-        per_agent = {a: [r for r in read_agent_votes(p, a, version) if r["unit_id"] in in_corpus] for a, p in paths.items()}
-        ids, by_unit = votes_by_unit(per_agent)
+        ids, by_unit, paths = round_votes(version, in_corpus)
+        if name == "batch2":
+            if ids != [r["unit_id"] for r in drawn_rows]:
+                raise ValueError("Round-2 votes do not follow the order of sample/round2.csv")
+            frame_of.update({r["unit_id"]: r["frame"] for r in drawn_rows})
+        else:
+            frame_of.update({u: "round1_purposive" for u in ids})
         order += ids
         round_of.update({u: name for u in ids})
         for agent in AGENTS:
             votes[agent].update(by_unit[agent])
-        files += [p for ps in paths.values() for p in ps]
+        files += paths
     if len(order) != len(set(order)):
         raise ValueError("A unit appears in both rounds")
-    return order, votes, round_of, files
+    return order, votes, round_of, frame_of, files + [SAMPLE]
 
 
 def decide(votes: list[dict]) -> tuple[str, str, int, str]:
@@ -274,12 +297,49 @@ def assign_stratified(frame: pd.DataFrame, ratios: dict[str, float], seed: int) 
     return result, comp
 
 
+def unit_view(full: pd.DataFrame) -> dict[str, dict]:
+    """What an annotator sees: own text plus parent and root text when those units are in the dataset."""
+    text = dict(zip(full.unit_id, full.text_raw))
+    views = {}
+    for row in full.itertuples(index=False):
+        parent = text.get(row.parent_id, "") if row.parent_id else ""
+        root = text.get(row.thread_root_id, "") if row.thread_root_id and row.thread_root_id != row.unit_id else ""
+        views[row.unit_id] = {"unit_id": row.unit_id, "unit_type": row.unit_type, "text": row.text_raw, "parent_text": parent,
+                              "root_text": root, "context_status": "available" if parent or root or row.unit_type == "post" else "missing"}
+    return views
+
+
+def sample() -> None:
+    """Draw round 2 from the units not read in round 1: 150 simple random plus every unit with a support cue word."""
+    full, final = common.load_corpus()
+    ids1, _, vote_paths = round_votes(ROUNDS["batch1"], set(final.unit_id))
+    unread = sorted(set(final.unit_id) - set(ids1))
+    rng = np.random.default_rng(SEED)
+    uniform = [str(u) for u in rng.choice(np.array(unread), UNIFORM_N, replace=False)]
+    text = full.set_index("unit_id").text_clean.str.lower()
+    cue = [u for u in unread if u not in set(uniform) and STANCE_CUE.search(text[u])]
+    drawn = [(u, "uniform_random") for u in uniform] + [(u, "support_cue") for u in cue]
+    drawn = [drawn[i] for i in rng.permutation(len(drawn))]
+    half = len(drawn) // 2
+    views = unit_view(full)
+    rows = [{**views[u], "frame": frame, "part": PARTS[0] if i < half else PARTS[1]} for i, (u, frame) in enumerate(drawn)]
+    write_csv(SAMPLE, rows, ("unit_id", "frame", "part"))
+    write_csv(BLIND, rows, BLIND_FIELDS)
+    report = REPORTS / f"{PREFIX}_sampling_frames.csv"
+    pd.DataFrame([{"frame": "unread_pool", "n": len(unread)}, {"frame": "uniform_random", "n": len(uniform)},
+                  {"frame": "support_cue", "n": len(cue)}, {"frame": "round2_total", "n": len(rows)}]).to_csv(report, index=False)
+    common.write_manifest(SAMPLE_MANIFEST, Path(__file__), HELPERS, vote_paths + [common.FINAL, common.INTERIM],
+                          {"version": VERSION, "seed": SEED, "uniform_n": UNIFORM_N, "stance_cue_regex": STANCE_CUE.pattern, "parts": PARTS},
+                          [SAMPLE, BLIND, report], {"unread_pool": len(unread), "uniform": len(uniform), "cue": len(cue), "total": len(rows)})
+    print(f"round 2: {len(rows)} units (uniform {len(uniform)}, support cue {len(cue)}) from a pool of {len(unread)}")
+
+
 def run() -> None:
     """Build consensus, quality reports, the 25% sample and the split."""
     full, final = common.load_corpus()
-    order, votes, round_of, files = load_votes(set(final.unit_id))
+    order, votes, round_of, frame_of, files = load_votes(set(final.unit_id))
     consensus = {u: decide([votes[a][u] for a in AGENTS]) for u in order}
-    cons = pd.DataFrame([{"unit_id": u, "batch": round_of[u], "status": s, "label": label, "agreeing_votes": n,
+    cons = pd.DataFrame([{"unit_id": u, "batch": round_of[u], "frame": frame_of[u], "status": s, "label": label, "agreeing_votes": n,
                           "set_aside_reason": reason, **{a: votes[a][u]["decision"] for a in AGENTS}}
                          for u, (s, label, n, reason) in consensus.items()])
     cons_path = DATA / "consensus.csv"
@@ -327,6 +387,7 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["run"]:
+    actions = {"sample": sample, "run": run}
+    if sys.argv[1:2] not in [[name] for name in actions]:
         sys.exit(__doc__)
-    run()
+    actions[sys.argv[1]]()

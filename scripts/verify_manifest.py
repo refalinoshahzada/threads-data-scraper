@@ -1,7 +1,10 @@
-"""Re-check a provenance manifest: input hash, script hash, and every output hash.
+"""Re-check provenance manifests: input hash, script hash, every output hash, and the chain between stages.
 
 Run: python scripts/verify_manifest.py                       # all manifests in metadata/
      python scripts/verify_manifest.py metadata/preprocessing_manifest_pp3.json
+
+The chain check confirms that every input a stage recorded is byte-identical to the output recorded by the
+stage that produced it, so no stage was run on a stale file.
 
 A script hash matches if the file's bytes match, or if they match after CRLF -> LF (so a Windows checkout
 verifies). Exit code 1 and a list of mismatches if anything differs; nothing is ever rewritten.
@@ -68,6 +71,18 @@ def check(manifest_path: Path) -> list[str]:
     return problems
 
 
+def chain_problems(paths: list[Path]) -> list[str]:
+    """Inputs whose recorded hash differs from the hash recorded by the manifest that produced the file."""
+    manifests = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
+    produced = {name: (digest, p.name) for p, m in manifests.items() for name, digest in m["outputs"].items()}
+    problems = []
+    for p, m in manifests.items():
+        for name, digest in m.get("inputs", {}).items():
+            if name in produced and produced[name][0] != digest:
+                problems.append(f"{p.name}: input {name} differs from the output of {produced[name][1]}")
+    return problems
+
+
 def main() -> int:
     """Verify the given manifests, or all of them."""
     paths = [Path(a).resolve() for a in sys.argv[1:]] or sorted((ROOT / "metadata").glob("*manifest*.json"))
@@ -80,7 +95,11 @@ def main() -> int:
         for problem in problems:
             print(f"     - {problem}")
         failed += bool(problems)
-    return 1 if failed else 0
+    chain = chain_problems([p for p in paths if "collection" not in p.name])
+    print(f"{'OK  ' if not chain else 'FAIL'} chain between stages")
+    for problem in chain:
+        print(f"     - {problem}")
+    return 1 if failed or chain else 0
 
 
 if __name__ == "__main__":

@@ -46,12 +46,45 @@ Skrip bernomor versi, konstanta di bagian atas, fungsi sederhana; keluaran berta
 | Tahap | Skrip (aksi) | Keluaran privat (`data/analysis/…`) | Agregat (`reports/`) |
 |---|---|---|---|
 | 01–02 | `01_data_audit_v1.py`, `02_descriptive_v1.py` | | `tk3_01_*`, `tk3_02_*`, `figures/` |
-| 03 | `03_annotation_v1.py` (`run`) | `03_annotation_v1/` (`votes/` suara asli, `consensus.csv`, `split.csv`) | `tk3_03_annotation_v1_*` |
+| 03 | `03_annotation_v1.py` (`sample`, `run`) | `03_annotation_v1/` (`sample/` unit putaran 2, `votes/` suara asli, `consensus.csv`, `split.csv`) | `tk3_03_annotation_v1_*` |
 | 04 | `04_sentiment_v1.py` (`finetune`, `predict`) | `04_sentiment_v1/` (`finetune_probs.csv`, `predictions.csv`); bobot di `runs/tk3_04_sentiment_v1/` | `tk3_04_sentiment_v1_*` |
 | 05 | `05_topics_v1.py` (`run`) | `05_topics_v1/topics.csv` | `tk3_05_topics_v1_*` |
 | 06 | `06_synthesis_v1.py` (`run`) | `06_synthesis_v1/unit_table.csv` | `tk3_06_synthesis_v1_*`, `figures/tk3_06_*.svg` |
 | 07 | `07_error_analysis_v1.py` (`run`) | `07_error_analysis_v1/` (`validation_errors.csv`, `error_categories.csv` hasil pembacaan) | `tk3_07_error_analysis_v1_*`, `figures/tk3_07_*.svg` |
 | 08 | `08_campaign_sensitivity_v1.py` (`run`) | `08_campaign_sensitivity_v1/campaign_predictions.csv` | `tk3_08_campaign_sensitivity_v1_*` |
+
+### Peta data dan keterlacakan
+
+Alur data privat (di `data/`, tidak masuk Git; setiap berkas di-hash di manifest `metadata/` dan `python scripts/verify_manifest.py` memeriksa isi tiap berkas serta rantai antar tahap: masukan sebuah tahap harus identik dengan keluaran tahap yang membuatnya):
+
+| Berkas | Isi | Dibuat oleh | Menjadi masukan |
+|---|---|---|---|
+| `raw/threads_units_2026-09_v1.csv` | 9.368 unit hasil koleksi (beku) | koleksi | preprocessing |
+| `interim/…pp3_flagged.csv`, `processed/…pp3_final.csv` | semua unit dengan flag; 3.413 unit korpus | `preprocess_v3.py` | semua tahap 01–08 |
+| `analysis/03…/votes/*_anno_*` | suara tiga agen AI, putaran 1 (1.000 unit; 926 ada di korpus) | agen AI (di luar skrip) | `run` |
+| `analysis/03…/sample/round2.csv`, `round2_blind.csv` | 485 unit putaran 2 (acak seed + kata sinyal) dan berkas yang dilihat agen | `sample` | agen AI; `run` |
+| `analysis/03…/votes/*_b2_*`, `verifier.csv` | suara putaran 2; pembacaan ulang positif | agen AI (di luar skrip) | `run` |
+| `analysis/03…/consensus.csv` | 1.411 unit yang dibaca: putaran, kerangka, label konsensus atau alasan disisihkan | `run` | `run` |
+| `analysis/03…/split.csv` | **853 unit berlabel (25%)** dengan partisi train/validation/test | `run` | tahap 04, 06, 07 |
+| `analysis/04…/finetune_probs.csv`, `runs/…/*.pt` | probabilitas per seed untuk 3.413 unit; bobot model | `04 finetune` | `04 predict`, tahap 07 |
+| `analysis/04…/predictions.csv` | **sentimen 3.413 unit**: label anotasi untuk 853, label model untuk 2.560 | `04 predict` | tahap 06, 08 |
+| `analysis/05…/topics.csv` | topik 3.413 unit | tahap 05 | tahap 06 |
+| `analysis/06…/unit_table.csv` | topik, aspek, dan sentimen per unit | tahap 06 | — |
+
+Langkah yang dikerjakan AI atau manusia, bukan skrip, beserta tempat rekamnya:
+
+| Langkah | Pelaksana | Rekam |
+|---|---|---|
+| Koleksi data (login manual di Chrome) | manusia dengan pengumpul Selenium | `data/raw`, `metadata/collection_snapshot_*.json` |
+| Audit relevansi preprocessing (60 unit per kelompok) | dua penilai AI | `data/interim/relevance_audit_pp3/`, manifest `relevance_audit_pp3` |
+| Anotasi sentimen, putaran 1 dan 2 | tiga agen AI | `votes/`, di-hash di manifest tahap 03 |
+| Pemilihan unit putaran 1 | pendahulu pipeline ini; tidak dapat direproduksi dengan skrip | hanya daftar unit pada berkas suara putaran 1 |
+| Pembacaan ulang positif konsensus (audit anotasi) | satu pembaca AI | `votes/verifier.csv` |
+| Nama topik dan aspek kebijakan | peneliti/AI | `analysis/topic_names_v1.json` (di Git) |
+| Kategori kesalahan model | satu pembaca AI | `data/analysis/07…/error_categories.csv`, di-hash di manifest tahap 07 |
+| Pembacaan 18 unit kampanye | satu pembaca AI | tidak direkam; hanya deskripsi di [tk3_campaign_sensitivity.md](tk3_campaign_sensitivity.md) |
+
+Reproduksi dari awal membutuhkan data privat di atas (raw, suara AI, berkas kategori, berkas penilai audit) dan cache model Hugging Face (`analysis/ml_models.json`); semua skrip menolak berjalan bila hash masukan berbeda.
 
 Konfigurasi dan pembantu: `analysis/tk3_common.py`, `tk3_charts.py`, `ml_models.json` (ID, revisi, dan hash bobot model), `topic_names_v1.json` (nama topik), `requirements-analysis.txt` (pustaka ML dipin). Tes: `tests/test_*_tk3.py`. Setiap tahap memverifikasi hash masukan dan menulis `metadata/analysis_<NN>_<tahap>_*manifest.json`.
 

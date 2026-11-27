@@ -42,7 +42,8 @@ Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clea
 Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, CUDA) dan dua model di cache lokal (`analysis/ml_models.json`; set `HF_HOME`). Di Windows torch harus dimuat sebelum pandas (sudah ditangani di skrip).
 
 ```powershell
-.venv\Scripts\python analysis\03_annotation_v1.py run        # konsensus 3 agen AI, 25% data berlabel, split (dari suara asli)
+.venv\Scripts\python analysis\03_annotation_v1.py sample     # unit putaran 2 yang dianotasi agen AI
+.venv\Scripts\python analysis\03_annotation_v1.py run        # setelah anotasi AI: konsensus, 25% data berlabel, split
 .venv\Scripts\python analysis\04_sentiment_v1.py finetune    # IndoBERTweet; lalu: predict
 .venv\Scripts\python analysis\05_topics_v1.py run
 .venv\Scripts\python analysis\06_synthesis_v1.py run

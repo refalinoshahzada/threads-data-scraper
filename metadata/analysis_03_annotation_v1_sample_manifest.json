@@ -1,0 +1,57 @@
+{
+  "pipeline": {
+    "script": "03_annotation_v1.py",
+    "path": "analysis/03_annotation_v1.py",
+    "script_sha256": "12883fb352e9d3d99a56ebeb2a234d8ec2f058099a7f857e8ec766e366c7d381",
+    "helpers": {
+      "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
+      "docs/annotation_guide.md": "2b01e1395dc17bcbf4de74147299360cfef89985af7e5ac97464d2921862d6c9"
+    },
+    "git": {
+      "commit": "3c22b2bef37f0add78972ebcabcddbe79544c45b",
+      "dirty": true
+    }
+  },
+  "run_utc": "2026-11-27T03:11:38+00:00",
+  "inputs": {
+    "data/analysis/03_annotation_v1/votes/literal_anno_A.csv": "f7d27b8c7efb6d65c2d181bf14c81b423785e08ad5331a8f45167fbf45a760b6",
+    "data/analysis/03_annotation_v1/votes/literal_anno_B.csv": "f5f17042da10cd310ea92f3d154c9b824ee22391d8d6c165441addcbf93903c0",
+    "data/analysis/03_annotation_v1/votes/literal_anno_C.csv": "98124a83fb5900548d0cac3a02901326e6fd0e67591268553bb2f3efdb764922",
+    "data/analysis/03_annotation_v1/votes/literal_anno_D.csv": "091ee5a30cae81a171e3bfe80693e904137a1bd1f2a5e9bfe55ffeea7e8ad867",
+    "data/analysis/03_annotation_v1/votes/contextual_anno_A.csv": "aed2db9625b426d1d168001ad28505f4c7b5832f62c22399a6685fd9caccf25f",
+    "data/analysis/03_annotation_v1/votes/contextual_anno_B.csv": "6f78d18959c20ed65c499041bd41e4fe9ff6dd5c15b2a5e0b799b7338513df24",
+    "data/analysis/03_annotation_v1/votes/contextual_anno_C.csv": "6498d294f61ee256c0fe7a87544252b9cc061f9d2e262a2292da76b01aac2b39",
+    "data/analysis/03_annotation_v1/votes/contextual_anno_D.csv": "f54eb6bc4b33afc95060df6bf3a757fd73726ba05af9a5cf78e29024e0c8117c",
+    "data/analysis/03_annotation_v1/votes/skeptical_anno_A.csv": "1b33a7d0a9a829753a9a1e6ff3a0b16ba6f0fc5c04bc78323710a629663634ba",
+    "data/analysis/03_annotation_v1/votes/skeptical_anno_B.csv": "d1f99de027e86aa03f4839ca396b0d2a33e763ddff80a1cdb9365a21913b6939",
+    "data/analysis/03_annotation_v1/votes/skeptical_anno_C.csv": "fb92691f2ca4429e4d93af34bf3f738a023131cddd29fb451efa6e292d97e3a9",
+    "data/analysis/03_annotation_v1/votes/skeptical_anno_D.csv": "34894224d0869b622451670d42d6bfb4506f64d22def5a273297f93306642242",
+    "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
+    "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"
+  },
+  "parameters": {
+    "version": "1.0",
+    "seed": 20261201,
+    "uniform_n": 150,
+    "stance_cue_regex": "\\b(?:setuju|dukung|mendukung|bagus|baik|tepat|penting|investasi|lanjut|lanjutkan|teruskan|perlu|wajar|layak|manfaat|apresiasi|mantap|alhamdulillah)\\b",
+    "parts": [
+      "A",
+      "B"
+    ]
+  },
+  "software": {
+    "python": "3.11.9",
+    "pandas": "2.2.3"
+  },
+  "counts": {
+    "unread_pool": 2487,
+    "uniform": 150,
+    "cue": 335,
+    "total": 485
+  },
+  "outputs": {
+    "data/analysis/03_annotation_v1/sample/round2.csv": "3bb64202a032241e54ab01e2a8a1d03d8e3111fd6ce089527d3c34ee8df62bbc",
+    "data/analysis/03_annotation_v1/sample/round2_blind.csv": "77b3078b8f5cd416cf8cef34fbe84d89a1c0bc8a9bdafa60052b673ba3e6cd49",
+    "reports/tk3_03_annotation_v1_sampling_frames.csv": "ccf8276741f43de12c4c30c2265f2ba9ec39c66d8b34079ed801a5c78f823a4a"
+  }
+}
