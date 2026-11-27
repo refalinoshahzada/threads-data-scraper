@@ -2,7 +2,7 @@
 
 **Alur singkat.** Sebanyak **25% korpus (853 dari 3.413 unit)** dianotasi oleh **tiga agen AI** dengan satu pedoman. Kelasnya `positif`, `negatif`, `netral`; unit yang tidak dapat dilabeli disisihkan. 853 unit berlabel itu menjadi data latih, validasi, dan uji untuk fine-tuning **IndoBERTweet** ([tahap 04](tk3_plan.md)); 75% sisanya (2.560 unit) diberi label oleh model. **Semua label adalah label AI, bukan ground truth manusia**, dan laporan wajib menyatakan penggunaan alat bantu AI.
 
-Definisi label: [annotation_guide.md](annotation_guide.md) (`tk3_v2`, di-hash di manifest). Skrip: `python analysis/03_annotation_v1.py sample` (menarik unit putaran 2 dan menulis berkas yang dilihat agen) lalu, setelah agen AI selesai, `python analysis/03_annotation_v1.py run`, yang dihitung ulang dari suara asli di `data/analysis/03_annotation_v1/votes/` (privat). Agregat: `reports/tk3_03_annotation_v1_*.csv`; manifest: `metadata/analysis_03_annotation_v1_run_manifest.json`. Verifikasi: `python scripts/verify_manifest.py`.
+Prompt yang diberikan ke agen: [tk3_prompts.md](tk3_prompts.md). Validasi oleh empat anggota tim: [tk3_validation_protocol.md](tk3_validation_protocol.md). Definisi label: [annotation_guide.md](annotation_guide.md) (`tk3_v2`, di-hash di manifest). Skrip: `python analysis/03_annotation_v1.py sample` (menarik unit putaran 2 dan menulis berkas yang dilihat agen) lalu, setelah agen AI selesai, `python analysis/03_annotation_v1.py run`, yang dihitung ulang dari suara asli di `data/analysis/03_annotation_v1/votes/` (privat). Agregat: `reports/tk3_03_annotation_v1_*.csv`; manifest: `metadata/analysis_03_annotation_v1_run_manifest.json`. Verifikasi: `python scripts/verify_manifest.py`.
 
 ## 1. Ketentuan anotasi
 

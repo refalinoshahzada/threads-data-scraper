@@ -34,6 +34,8 @@ Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desembe
 - **Privasi.** Konten publik; `author_hash` adalah pseudonim bergaram, bukan anonimitas pasti; teks post, permalink, dan data per unit tidak dibagikan; di laporan hanya agregat (dan contoh yang telah ditinjau privasinya, tanpa username/tautan).
 - **Platform dan etika** di bagian dataset: akun login manusia, jeda acak 3–7 detik, tanpa menembus tantangan login; rujuk AoIR Internet Research Ethics 3.0 (TK2 [16]).
 
+**Ketentuan mentor untuk LLM pada analisis sentimen** (disampaikan lewat chat): LLM boleh dipakai, tetapi (1) **prompt harus dijelaskan**, (2) **output prompt harus divalidasi**, (3) **beberapa metode dibandingkan**. Pemenuhannya: prompt, desain, dan lapisan validasi otomatis di [tk3_prompts.md](tk3_prompts.md) (templat prompt masuk lampiran); validasi manusia oleh empat anggota tim dan perbandingan metode di [tk3_validation_protocol.md](tk3_validation_protocol.md) (**belum dijalankan**; sebelum selesai, kalimat contoh di atas tetap berlaku dan label disebut label AI).
+
 ## 4. Peta ke struktur laporan (template §4) dan sumber bukti
 
 | Bagian (kata) | Isi yang harus ada | Sumber bukti | Status |

@@ -5,7 +5,7 @@ Baca ini pertama setelah [README.md](../README.md). Dokumen ini merangkum **posi
 ## 1. Posisi sekarang
 
 - **Selesai:** koleksi data, preprocessing `pp3`, audit dan deskriptif (01–02), anotasi AI (03), model sentimen (04), topik (05), sintesis topik × sentimen (06), analisis kesalahan (07), sensitivitas unit kampanye (08). Semua terverifikasi (`python scripts/verify_manifest.py`, `python -m unittest discover -s tests`).
-- **Belum:** laporan (PDF, template ACM, 4.000–5.000 kata, tenggat **2 Desember 2026, 23:59:59 WIB**). Bahan dan peta bukti: [tk3_report_notes.md](tk3_report_notes.md).
+- **Belum:** validasi manusia atas label AI oleh empat anggota tim dan perbandingan metode (ketentuan mentor; protokol di [tk3_validation_protocol.md](tk3_validation_protocol.md), prompt di [tk3_prompts.md](tk3_prompts.md)); laporan (PDF, template ACM, 4.000–5.000 kata, tenggat **2 Desember 2026, 23:59:59 WIB**). Bahan dan peta bukti: [tk3_report_notes.md](tk3_report_notes.md).
 - **Hasil utama:** 3.413 unit korpus; sentimen gabungan negatif 76,5%, netral 18,1%, positif 5,4%; 9 topik (29,2% outlier) dalam 6 aspek kebijakan; asosiasi topik–sentimen kuat (Cramér's V 0,52) tetapi sebagian besar mengikuti jenis unit; model sentimen macro-F1 test 0,704 (positif lemah: recall 3 dari 12). Angka lengkap: [tk3_plan.md](tk3_plan.md) §4–§7.
 - **Nama topik dan aspek** ditetapkan oleh asisten AI atas persetujuan pemilik repo agar sejalan dengan tujuan TK2; tim boleh mengubahnya (§4).
 
@@ -111,6 +111,8 @@ Lama: `finetune` dan `05` masing-masing ±10 menit. Anotasi AI terjadi antara `s
 | [README.md](../README.md) | gambaran proyek, perintah, koleksi data |
 | [tk3_plan.md](tk3_plan.md) | alur, keputusan, metode tiap tahap, hasil, peta data dan langkah non-skrip |
 | [tk3_annotation.md](tk3_annotation.md), [annotation_guide.md](annotation_guide.md) | ketentuan anotasi AI, mutu, hasil; definisi label |
+| [tk3_prompts.md](tk3_prompts.md) | prompt LLM (templat, persona, rancangan), lapisan validasi output |
+| [tk3_validation_protocol.md](tk3_validation_protocol.md) | validasi manusia (4 orang), label akhir, perbandingan metode, jadwal |
 | [preprocessing_protocol.md](preprocessing_protocol.md) | preprocessing dan audit relevansi |
 | [tk3_data_audit_and_descriptive.md](tk3_data_audit_and_descriptive.md) | audit data dan deskriptif (01–02) |
 | [tk3_topic_review.md](tk3_topic_review.md) | topik, aspek, sentimen per topik |
