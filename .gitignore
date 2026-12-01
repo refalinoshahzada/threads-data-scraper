@@ -7,7 +7,6 @@ logs/
 output/
 runs/
 # private text-bearing datasets and reports (aggregates are added with -f)
-data/
 # secrets (author_hash salt)
 config_local.py
 .env

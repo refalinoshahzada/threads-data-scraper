@@ -1,0 +1,16 @@
+unit_id,unit_type,label,pred,confidence,n_words,category
+3981513706237363914,reply,netral,negatif,0.8558,44,netral_berkata_kritik
+3986754499142547656,post,negatif,netral,0.886,82,kritik_tersirat
+3990670721340865213,reply,positif,negatif,0.5474,79,bantahan_pro
+3997385612093251479,post,positif,netral,0.9903,58,berita_tersirat_positif
+3990564165584633315,reply,positif,negatif,0.8327,32,bantahan_pro
+3985320354944064301,reply,netral,negatif,0.9496,14,netral_berkata_kritik
+3979116170775265470,post,negatif,netral,0.9468,43,kritik_tersirat
+3991524927999150655,post,positif,negatif,0.6499,39,bantahan_pro
+3989513065259528934,post,negatif,netral,0.6129,13,kritik_tersirat
+3991464098764741910,reply,positif,negatif,0.805,74,bantahan_pro
+3988193151395543729,self_thread,negatif,netral,0.9761,38,kritik_tersirat
+3989309371947359911,reply,positif,negatif,0.8718,27,bantahan_pro
+3997459652103209274,post,positif,netral,0.9888,70,berita_tersirat_positif
+3986436779875566483,reply,positif,negatif,0.9238,38,bantahan_pro
+3978170013656002191,reply,positif,negatif,0.9057,43,bantahan_pro
