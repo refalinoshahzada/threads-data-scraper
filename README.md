@@ -1,6 +1,6 @@
 # Analisis diskusi anggaran MBG 2027 di Threads
 
-Proyek Analitika Media Sosial UI ini meneliti sentimen, tema, dan hubungan keduanya pada 3.413 post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027. Korpus mencakup unggahan tanggal 3–30 September 2026 WIB. [Metode dan hasil](docs/tk3_plan.md) · [Draf laporan](report/TK3_beno.pdf)
+Proyek Analitika Media Sosial UI ini meneliti sentimen, tema, dan hubungan keduanya pada 3.413 post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027. Korpus mencakup unggahan tanggal 3–30 September 2026 WIB. [Metode dan hasil](docs/tk3_plan.md)
 
 ## Alur singkat
 

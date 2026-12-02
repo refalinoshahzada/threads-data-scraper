@@ -26,7 +26,7 @@ reports/funnel_pp3.csv, flag_summary_pp3.csv, missing_text_check_pp3.csv, releva
 metadata/preprocessing_manifest_pp3.json, relevance_audit_pp3_manifest.json
 ```
 
-Menjalankan: `python preprocessing/preprocess_v3.py`. Memverifikasi: `python scripts/verify_manifest.py`. Tes: `python -m unittest discover -s tests`.
+Menjalankan: `python preprocessing/preprocess_v3.py`. Memverifikasi: `python scripts/verify_manifest.py`.
 
 ## 3. Funnel (9.368 → 3.413)
 
@@ -48,7 +48,7 @@ Angka berurutan: jumlah yang tersaring pada suatu langkah bukan total semua bari
 
 | Keputusan | Alasan | Dampak yang perlu diketahui |
 |---|---|---|
-| Teks asli tidak pernah diubah (`text_raw == text`) | dasar penelusuran | semua tes memeriksa ini |
+| Teks asli tidak pernah diubah (`text_raw == text`) | dasar penelusuran | diperiksa saat pra-pemrosesan |
 | **Flag, bukan hapus** pada interim | sensitivitas dan penelusuran | `in_all`, `in_clean`, `in_final` memberi tiga populasi bertingkat |
 | Duplikat: kunci = teks model (huruf kecil, URL/mention dimasker) | mencegah salinan lintas split model | 507 salinan; satu dipertahankan (yang tidak berflag, lalu tertua) |
 | Bot Meta AI (satu `author_hash`, 818 reply) dikeluarkan | identitas dicek pada 3 permalink publik; 114 dari 120 induk men-tag @meta.ai | bukan opini manusia |

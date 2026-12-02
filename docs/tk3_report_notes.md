@@ -1,6 +1,6 @@
 # Catatan penulisan laporan TK3
 
-Catatan ini merangkum temuan dan sumber angkanya untuk [draf laporan](../report/TK3_beno.pdf). Tambahan untuk §4.3 dan diskusi tersedia di [hasil perbandingan IndoBERTweet dan IndoBERT](tk3_sentiment_comparison.md). Gunakan template ACM dari SCeLE dan kumpulkan PDF.
+Catatan ini merangkum temuan dan sumber angkanya untuk laporan tim. Tambahan untuk §4.3 dan diskusi tersedia di [hasil perbandingan IndoBERTweet dan IndoBERT](tk3_sentiment_comparison.md). Gunakan template ACM dari SCeLE dan kumpulkan PDF.
 
 ## 1. Alur argumen: TK2 → jawaban RQ
 

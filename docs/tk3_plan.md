@@ -62,7 +62,7 @@ Alur data privat (di `data/`, tidak masuk Git; setiap berkas di-hash di manifest
 | `raw/threads_units_2026-09_v1.csv` | 9.368 unit hasil koleksi (beku) | koleksi | preprocessing |
 | `interim/…pp3_flagged.csv`, `processed/…pp3_final.csv` | semua unit dengan flag; 3.413 unit korpus | `preprocess_v3.py` | semua tahap 01–08 |
 | `analysis/03…/votes/*_anno_*` | suara tiga agen AI, putaran 1 (1.000 unit; 926 ada di korpus) | agen AI (di luar skrip) | `run` |
-| `analysis/03…/sample/round2.csv`, `round2_blind.csv` | 485 unit putaran 2 (acak seed + kata sinyal) dan berkas yang dilihat agen | `sample` | agen AI; `run` |
+| `analysis/03…/sample/units.csv` | 1.411 unit dari kedua putaran dalam urutan anotasi | `sample` | arsip anotasi |
 | `analysis/03…/votes/*_b2_*`, `verifier.csv` | suara putaran 2; pembacaan ulang positif | agen AI (di luar skrip) | `run` |
 | `analysis/03…/consensus.csv` | 1.411 unit yang dibaca: putaran, kerangka, label konsensus atau alasan disisihkan | `run` | `run` |
 | `analysis/03…/split.csv` | **853 unit berlabel (25%)** dengan partisi train/validation/test | `run` | tahap 04, 06, 07 |
@@ -147,7 +147,7 @@ Menggabungkan topik (tahap 05) dan sentimen (tahap 04) per `unit_id` untuk menja
 ## 8. Sisa pekerjaan
 
 1. Nama topik dan aspek sudah ditetapkan; tim dapat mengubahnya (`analysis/topic_names_v1.json`) dengan menjalankan ulang tahap 05 dan 06.
-2. Masukkan [hasil perbandingan sentimen](tk3_sentiment_comparison.md) ke §4.3 dan diskusi pada [draf laporan](../report/TK3_beno.pdf).
+2. Masukkan [hasil perbandingan sentimen](tk3_sentiment_comparison.md) ke Bab 4 dan diskusi pada laporan tim.
 3. Daftar periksa akhir di `tk3_report_notes.md` §9, lalu `git status` dan publikasi hanya setelah izin pemilik repo.
 
 ## 9. Aturan tetap

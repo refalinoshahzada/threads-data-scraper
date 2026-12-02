@@ -5,7 +5,7 @@ Baca ini pertama setelah [README.md](../README.md). Dokumen ini merangkum **posi
 ## 1. Posisi sekarang
 
 - **Selesai:** koleksi data, preprocessing `pp3`, audit dan deskriptif (01–02), anotasi AI (03), model sentimen (04), topik (05), sintesis topik × sentimen (06), analisis kesalahan (07), sensitivitas unit kampanye (08). Semua terverifikasi (`python scripts/verify_manifest.py`, `python -m unittest discover -s tests`).
-- **Laporan:** draf [PDF](../report/TK3_beno.pdf) sudah ada. Angka serta interpretasi IndoBERT untuk §4.3 tersedia di [catatan perbandingan](tk3_sentiment_comparison.md).
+- **Laporan:** angka serta interpretasi IndoBERT untuk Bab 4 tersedia di [catatan perbandingan](tk3_sentiment_comparison.md).
 - **Hasil utama:** 3.413 unit korpus; sentimen gabungan negatif 76,5%, netral 18,1%, positif 5,4%; 9 topik (29,2% outlier) dalam 6 aspek kebijakan; asosiasi topik–sentimen kuat (Cramér's V 0,52) tetapi sebagian besar mengikuti jenis unit; model sentimen macro-F1 test 0,704 (positif lemah: recall 3 dari 12). Angka lengkap: [tk3_plan.md](tk3_plan.md) §4–§7.
 - **Nama topik dan aspek** ditetapkan oleh asisten AI atas persetujuan pemilik repo agar sejalan dengan tujuan TK2; tim boleh mengubahnya (§4).
 
@@ -93,9 +93,9 @@ Lama: `finetune` dan tahap 05 masing-masing sekitar 10 menit pada GPU yang dipak
 
 ### Membentuk ulang split dari arsip
 
-Lakukan ini bila perlu mengaudit pembentukan split. Ambil CSV keputusan kedua putaran dan `verifier.csv` dari `data/analysis/03_annotation_v1/votes/` di handoff privat. Jalankan tahap 03 dengan argumen `sample` untuk membentuk ulang daftar putaran kedua, lalu `run` untuk menghitung konsensus dan menghasilkan `split.csv`. Kedua perintah membaca berkas lokal. [Metode anotasi](tk3_annotation.md)
+Lakukan ini bila perlu mengaudit pembentukan split. Ambil CSV keputusan kedua putaran dan `verifier.csv` dari `data/analysis/03_annotation_v1/votes/` di handoff privat. Jalankan tahap 03 dengan argumen `sample` untuk menulis daftar kedua putaran ke `sample/units.csv`, lalu `run` untuk menghitung konsensus dan menghasilkan `split.csv`. Kedua perintah membaca berkas lokal. [Metode anotasi](tk3_annotation.md)
 
-**Yang sudah diverifikasi:** `sample` menghasilkan unit putaran 2 dan berkas anotator yang identik byte-per-byte dengan yang dipakai; menjalankan ulang `run`, `finetune`, `predict`, dan 05 menghasilkan berkas identik (hash sama; hanya durasi pelatihan di `finetune_runs.csv` berubah). Pelatihan GPU tidak dijamin identik di mesin lain; `predict` direproduksi persis dari probabilitas tersimpan.
+Pada integrasi ini, keluaran `sample` dan `run` tahap 03 cocok dengan hash historis, termasuk `sample/units.csv` dan `split.csv`. Tahap `predict` dapat diulang dengan probabilitas yang tersimpan. Versi perangkat lunak dan GPU dapat memengaruhi hasil pelatihan.
 
 **Keterbatasan reproduksi:** pemilihan 926 unit putaran 1 mendahului pipeline ini dan tidak dapat direproduksi dengan skrip (hanya hasilnya yang terekam); langkah AI/manusia tidak dapat dijalankan ulang oleh skrip; pembacaan 18 unit kampanye tidak direkam.
 
