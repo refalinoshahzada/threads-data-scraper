@@ -117,7 +117,6 @@ def clean_characters(value: str | None) -> str:
 
 
 def step2_clean_and_flag(df: pd.DataFrame) -> pd.DataFrame:
-    """Light character cleaning plus the row-level quality flags (missing, no words, off-topic, window, bot, campaign)."""
     df = df.copy()
     df["text_clean"] = df.text_raw.map(clean_characters)
     df["flag_text_missing"] = df.text_clean.eq("")
