@@ -15,8 +15,8 @@ Hasil mendukung penggunaan IndoBERTweet untuk analisis sentimen korpus ini, deng
 
 Pembanding Transformer memakai `indolem/indobert-base-uncased`, model bahasa Indonesia umum yang menjadi dasar eksperimen IndoBERTweet. Skrip memakai `text_model` pp3, label konsensus, split, dan anggaran pelatihan yang sama dengan run IndoBERTweet. Setiap model memakai tokenizernya sendiri. Sembilan run per model mencakup tiga laju belajar (2e-5, 3e-5, 5e-5) × tiga seed dengan batch 16, batas 128 token, maksimal lima epoch, dan loss berbobot kelas. Epoch dan laju belajar dipilih dengan macro-F1 validation. Probabilitas tiga seed pada laju belajar terpilih dirata-ratakan untuk evaluasi test. [IndoBERT](https://aclanthology.org/2020.coling-main.66/) · [IndoBERTweet](https://aclanthology.org/2021.emnlp-main.833/)
 
-1. Letakkan `data/processed/threads_2026-09_pp3_final.csv` dan `data/analysis/03_annotation_v1/split.csv` asli di path tersebut. Skrip memeriksa keduanya terhadap manifest IndoBERTweet sebelum training. Jika hanya memiliki ekspor mentah, jalankan preprocessing pp3 sesuai [README](../README.md) untuk menghasilkan korpus final. Split berasal dari handoff anotasi tim.
-2. Gunakan environment analisis yang didokumentasikan di [README](../README.md). CUDA memakai fp16 autocast seperti run asli. CPU juga didukung dengan fp32 dan dicatat di manifest. Dari PowerShell, jalankan perintah berikut. Unduhan memuat checkpoint publik dan tokenizer.
+1. Ambil `data/analysis/03_annotation_v1/split.csv` dari handoff tim. Siapkan `data/processed/threads_2026-09_pp3_final.csv` dari handoff atau jalankan preprocessing pp3 sesuai [README](../README.md). Skrip memeriksa kedua file terhadap manifest IndoBERTweet.
+2. Aktifkan environment analisis di [README](../README.md) dan jalankan perintah PowerShell di bawah. CUDA memakai fp16 autocast. CPU memakai fp32. Manifest mencatat mode yang dipakai.
 
 ```powershell
 python analysis/04_sentiment_indobert_comparison_v1.py --check-inputs
