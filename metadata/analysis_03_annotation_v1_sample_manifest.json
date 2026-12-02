@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "03_annotation_v1.py",
     "path": "analysis/03_annotation_v1.py",
-    "script_sha256": "12883fb352e9d3d99a56ebeb2a234d8ec2f058099a7f857e8ec766e366c7d381",
+    "script_sha256": "64585b3988cc4848aa833d3e06f7ecc600675e5efbebd8cdea55b67a482081ee",
     "helpers": {
       "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
       "docs/annotation_guide.md": "2b01e1395dc17bcbf4de74147299360cfef89985af7e5ac97464d2921862d6c9"
     },
     "git": {
-      "commit": "3c22b2bef37f0add78972ebcabcddbe79544c45b",
+      "commit": "a52efda034f6927512dd8f7a9d52cf883d7f0228",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-27T03:11:38+00:00",
+  "run_utc": "2026-12-02T00:01:04+00:00",
   "inputs": {
     "data/analysis/03_annotation_v1/votes/literal_anno_A.csv": "f7d27b8c7efb6d65c2d181bf14c81b423785e08ad5331a8f45167fbf45a760b6",
     "data/analysis/03_annotation_v1/votes/literal_anno_B.csv": "f5f17042da10cd310ea92f3d154c9b824ee22391d8d6c165441addcbf93903c0",
@@ -33,25 +33,20 @@
     "version": "1.0",
     "seed": 20261201,
     "uniform_n": 150,
-    "stance_cue_regex": "\\b(?:setuju|dukung|mendukung|bagus|baik|tepat|penting|investasi|lanjut|lanjutkan|teruskan|perlu|wajar|layak|manfaat|apresiasi|mantap|alhamdulillah)\\b",
-    "parts": [
-      "A",
-      "B"
-    ]
+    "stance_cue_regex": "\\b(?:setuju|dukung|mendukung|bagus|baik|tepat|penting|investasi|lanjut|lanjutkan|teruskan|perlu|wajar|layak|manfaat|apresiasi|mantap|alhamdulillah)\\b"
   },
   "software": {
     "python": "3.11.9",
     "pandas": "2.2.3"
   },
   "counts": {
-    "unread_pool": 2487,
-    "uniform": 150,
-    "cue": 335,
-    "total": 485
+    "round1": 926,
+    "round2": 485,
+    "total": 1411,
+    "unread_pool": 2487
   },
   "outputs": {
-    "data/analysis/03_annotation_v1/sample/round2.csv": "3bb64202a032241e54ab01e2a8a1d03d8e3111fd6ce089527d3c34ee8df62bbc",
-    "data/analysis/03_annotation_v1/sample/round2_blind.csv": "77b3078b8f5cd416cf8cef34fbe84d89a1c0bc8a9bdafa60052b673ba3e6cd49",
+    "data/analysis/03_annotation_v1/sample/units.csv": "e46bb79749eff1e08f366bfe50eca43b31cae23003c1405068e2085246a44580",
     "reports/tk3_03_annotation_v1_sampling_frames.csv": "ccf8276741f43de12c4c30c2265f2ba9ec39c66d8b34079ed801a5c78f823a4a"
   }
 }
