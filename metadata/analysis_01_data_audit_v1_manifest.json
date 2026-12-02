@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "01_data_audit_v1.py",
     "path": "analysis/01_data_audit_v1.py",
-    "script_sha256": "25a7fd624e7d0c24bc04e8fe76e43da97c49af80d3e95cf103f3486b007f4c54",
+    "script_sha256": "c86db34d73bf18593ee66ab4f5d68a2ba68bc8cb14f6e9127eeacd6fb961142f",
     "helpers": {
       "analysis/tk3_charts.py": "ff22eb52dfd90c8176812e3b8630f035e8f66343f303f584cbaed499519845c6",
       "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929"
     },
     "git": {
-      "commit": "acaa9221988abc23756f475d25bab88d48d71bde",
+      "commit": "a52efda034f6927512dd8f7a9d52cf883d7f0228",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-27T02:28:41+00:00",
+  "run_utc": "2026-12-02T00:01:46+00:00",
   "inputs": {
     "data/raw/threads_units_2026-09_v1.csv": "95c2af37f13bbacbebff1a04c7ac311c6e972e2c5cb67ce64b85e3d882d728df",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2",
@@ -45,7 +45,6 @@
     "reports/tk3_01_data_audit_v1_filter_impact.csv": "34df16bf2d8a15caa8b5240b2f66dce9e173ebc8e59dca34e9e851fa2c6aec6a",
     "reports/tk3_01_data_audit_v1_sampling_bias.csv": "940112404ade31cabf2370483277aa779a5f9b0734f73beda3680f9971d963b5",
     "reports/figures/tk3_01_funnel_pp3.svg": "c113dee5d74af0b691e0eeb5b050794138d1b2ad52f80be933ca40fe6e5ea917",
-    "reports/figures/tk3_01_query_membership_raw.svg": "1507be0bc9842b55efddb9f0bb24133ec3e59836400be5484445a6aea70e4d78",
     "reports/tk3_01_data_audit_v1_summary.json": "fdfa6328e45cdd2c16ba4b59f9006339661a9b0adc8a514acd40bd2fad3a0f5a"
   }
 }

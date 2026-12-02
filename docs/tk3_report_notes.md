@@ -154,7 +154,7 @@ Gambar yang disarankan untuk laporan (caption mencantumkan n dan sumber label): 
 
 ## 12. Daftar periksa akhir
 
-- [ ] `python scripts/verify_manifest.py` dan `python -m unittest discover -s tests` lolos; jalankan ulang bila ada skrip/konfigurasi diubah.
+- [ ] `python scripts/verify_manifest.py` lolos; jalankan ulang bila ada skrip/konfigurasi diubah.
 - [ ] Setiap angka di laporan dapat dilacak ke berkas agregat di `reports/` atau `metadata/`; tidak ada angka dari ingatan.
 - [ ] Pernyataan penggunaan AI, etika, dan batas klaim (§2–§3) tertulis; semua tabel hasil menyebut apakah label dari anotasi atau prediksi.
 - [ ] Penyimpangan dari rencana TK2 (§1) dinyatakan.

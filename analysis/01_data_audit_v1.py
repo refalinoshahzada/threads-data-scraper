@@ -246,13 +246,7 @@ def main() -> None:
     charts.hbar_svg(figure_funnel, "Funnel: 9.368 unit mentah menjadi 3.413 unit korpus final",
                     steps.step.tolist(), steps.n_out.tolist(),
                     note="Jumlah unit tersisa setelah tiap langkah (berurutan). Sumber: reports/funnel_pp3.csv")
-    bias = tables["sampling_bias"]
-    queries = bias[(bias.group == "raw_all") & (bias.metric == "query_membership")]
-    figure_queries = FIGURES / "tk3_01_query_membership_raw.svg"
-    charts.hbar_svg(figure_queries, "Unit mentah per kueri pencarian (satu unit dapat cocok dengan beberapa kueri)",
-                    queries.key.tolist(), queries.n.tolist(),
-                    note="Menunjukkan kueri mana yang membentuk sampel; bukan tema. Sumber: matched_keywords")
-    outputs += [figure_funnel, figure_queries]
+    outputs += [figure_funnel]
     validity = tables["validity"]
     summary = {
         "raw_rows": len(raw), "final_rows": len(final), "checks_run": len(validity),

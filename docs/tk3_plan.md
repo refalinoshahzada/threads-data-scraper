@@ -46,7 +46,7 @@ Skrip bernomor versi, konstanta di bagian atas, fungsi sederhana; keluaran berta
 | Tahap | Skrip (aksi) | Keluaran privat (`data/analysis/…`) | Agregat (`reports/`) |
 |---|---|---|---|
 | 01–02 | `01_data_audit_v1.py`, `02_descriptive_v1.py` | | `tk3_01_*`, `tk3_02_*`, `figures/` |
-| 03 | `03_annotation_v1.py` (`sample`, `run`) | `03_annotation_v1/` (`sample/` unit putaran 2, `votes/` suara asli, `consensus.csv`, `split.csv`) | `tk3_03_annotation_v1_*` |
+| 03 | `03_annotation_v1.py` (`sample`, `run`) | `03_annotation_v1/` (`sample/units.csv` 1.411 unit tanpa label, `votes/` suara asli, `consensus.csv`, `split.csv`) | `tk3_03_annotation_v1_*` |
 | 04 | `04_sentiment_v1.py` (`finetune`, `predict`) | `04_sentiment_v1/` (`finetune_probs.csv`, `predictions.csv`); bobot di `runs/tk3_04_sentiment_v1/` | `tk3_04_sentiment_v1_*` |
 | 05 | `05_topics_v1.py` (`run`) | `05_topics_v1/topics.csv` | `tk3_05_topics_v1_*` |
 | 06 | `06_synthesis_v1.py` (`run`) | `06_synthesis_v1/unit_table.csv` | `tk3_06_synthesis_v1_*`, `figures/tk3_06_*.svg` |
@@ -62,7 +62,7 @@ Alur data privat (di `data/`, tidak masuk Git; setiap berkas di-hash di manifest
 | `raw/threads_units_2026-09_v1.csv` | 9.368 unit hasil koleksi (beku) | koleksi | preprocessing |
 | `interim/…pp3_flagged.csv`, `processed/…pp3_final.csv` | semua unit dengan flag; 3.413 unit korpus | `preprocess_v3.py` | semua tahap 01–08 |
 | `analysis/03…/votes/*_anno_*` | suara tiga agen AI, putaran 1 (1.000 unit; 926 ada di korpus) | agen AI (di luar skrip) | `run` |
-| `analysis/03…/sample/round2.csv`, `round2_blind.csv` | 485 unit putaran 2 (acak seed + kata sinyal) dan berkas yang dilihat agen | `sample` | agen AI; `run` |
+| `analysis/03…/sample/units.csv` | 1.411 unit yang dianotasi (putaran 1 dan 2), tanpa label, sebagaimana dilihat agen | `sample` | agen AI |
 | `analysis/03…/votes/*_b2_*`, `verifier.csv` | suara putaran 2; pembacaan ulang positif | agen AI (di luar skrip) | `run` |
 | `analysis/03…/consensus.csv` | 1.411 unit yang dibaca: putaran, kerangka, label konsensus atau alasan disisihkan | `run` | `run` |
 | `analysis/03…/split.csv` | **853 unit berlabel (25%)** dengan partisi train/validation/test | `run` | tahap 04, 06, 07 |
@@ -86,7 +86,7 @@ Langkah yang dikerjakan AI atau manusia, bukan skrip, beserta tempat rekamnya:
 
 Reproduksi dari awal membutuhkan data privat di atas (raw, suara AI, berkas kategori, berkas penilai audit) dan cache model Hugging Face (`analysis/ml_models.json`); semua skrip menolak berjalan bila hash masukan berbeda.
 
-Konfigurasi dan pembantu: `analysis/tk3_common.py`, `tk3_charts.py`, `ml_models.json` (ID, revisi, dan hash bobot model), `topic_names_v1.json` (nama topik), `requirements-analysis.txt` (pustaka ML dipin). Tes: `tests/test_*_tk3.py`. Setiap tahap memverifikasi hash masukan dan menulis `metadata/analysis_<NN>_<tahap>_*manifest.json`.
+Konfigurasi dan pembantu: `analysis/tk3_common.py`, `tk3_charts.py`, `ml_models.json` (ID, revisi, dan hash bobot model), `topic_names_v1.json` (nama topik), `requirements-analysis.txt` (pustaka ML dipin). Setiap tahap memverifikasi hash masukan dan menulis `metadata/analysis_<NN>_<tahap>_*manifest.json`.
 
 ## 4. Tahap 04: analisis sentimen
 

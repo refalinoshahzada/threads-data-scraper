@@ -2,17 +2,17 @@
   "pipeline": {
     "script": "03_annotation_v1.py",
     "path": "analysis/03_annotation_v1.py",
-    "script_sha256": "12883fb352e9d3d99a56ebeb2a234d8ec2f058099a7f857e8ec766e366c7d381",
+    "script_sha256": "64585b3988cc4848aa833d3e06f7ecc600675e5efbebd8cdea55b67a482081ee",
     "helpers": {
       "analysis/tk3_common.py": "5fee1b210a82aed1102f609bd2dd583b4b3e05c5816a2e24a4f5877551647929",
       "docs/annotation_guide.md": "2b01e1395dc17bcbf4de74147299360cfef89985af7e5ac97464d2921862d6c9"
     },
     "git": {
-      "commit": "3c22b2bef37f0add78972ebcabcddbe79544c45b",
+      "commit": "a52efda034f6927512dd8f7a9d52cf883d7f0228",
       "dirty": true
     }
   },
-  "run_utc": "2026-11-27T03:11:45+00:00",
+  "run_utc": "2026-12-02T00:01:10+00:00",
   "inputs": {
     "data/analysis/03_annotation_v1/votes/literal_anno_A.csv": "f7d27b8c7efb6d65c2d181bf14c81b423785e08ad5331a8f45167fbf45a760b6",
     "data/analysis/03_annotation_v1/votes/literal_anno_B.csv": "f5f17042da10cd310ea92f3d154c9b824ee22391d8d6c165441addcbf93903c0",
@@ -32,7 +32,6 @@
     "data/analysis/03_annotation_v1/votes/contextual_b2_B.csv": "083a6b87b0623e6806e7e3c3b9e8a8c6feaafb3e5c80216acbe0280805e117f9",
     "data/analysis/03_annotation_v1/votes/skeptical_b2_A.csv": "c9f9aaaf5117ab7a7ca586196da828e56bf25eb4d2f6bd6caa6861f1800cae73",
     "data/analysis/03_annotation_v1/votes/skeptical_b2_B.csv": "522d6acdfc2de8a9024556a15015b11b845cc850aa597ac16730eded372f9a54",
-    "data/analysis/03_annotation_v1/sample/round2.csv": "3bb64202a032241e54ab01e2a8a1d03d8e3111fd6ce089527d3c34ee8df62bbc",
     "data/analysis/03_annotation_v1/votes/verifier.csv": "53cdc5d9ad9b33bb66f00e250a984423de9f0e9845c34709bcd2ea2db7e19dce",
     "data/processed/threads_2026-09_pp3_final.csv": "927dd62823deabeaa9684ff2eb65b0fa6cfabf35c88abe3c1d5fefe329090c0d",
     "data/interim/threads_2026-09_pp3_flagged.csv": "7c849cc4251a9a17bd2974f59f25ef2c31bcdab0b45c7ff4b2ad2900e50f67d2"

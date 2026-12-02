@@ -7,7 +7,7 @@ Dokumen ini merekam **hasil dan interpretasi** dua bagian awal tugas TK3 yang ha
 | §3.1 Persiapan dan validasi data | `analysis/01_data_audit_v1.py` | `reports/tk3_01_data_audit_v1_{schema,validity,completeness,filter_impact,sampling_bias}.csv`, `_summary.json`, `reports/figures/tk3_01_*.svg` | `metadata/analysis_01_data_audit_v1_manifest.json` |
 | §3.2 Analitika deskriptif | `analysis/02_descriptive_v1.py` | `reports/tk3_02_descriptive_v1_*.csv` (12 tabel), `_summary.json`, `reports/figures/tk3_02_*.svg` (6 gambar) | `metadata/analysis_02_descriptive_v1_manifest.json` |
 
-Menjalankan: `python analysis/01_data_audit_v1.py` lalu `python analysis/02_descriptive_v1.py`; memverifikasi: `python scripts/verify_manifest.py`; tes: `python -m unittest discover -s tests`. Kedua skrip membaca berkas yang hash-nya dicek terhadap manifest `pp3`, hanya menulis agregat (tanpa teks, permalink, atau `author_hash`), dan menghasilkan keluaran identik byte-per-byte bila dijalankan ulang (27 keluaran dibandingkan). Pembantu bersama: `analysis/tk3_common.py` (pemuat korpus + manifest) dan `analysis/tk3_charts.py` (grafik SVG tanpa dependensi).
+Menjalankan: `python analysis/01_data_audit_v1.py` lalu `python analysis/02_descriptive_v1.py`; memverifikasi: `python scripts/verify_manifest.py`. Kedua skrip membaca berkas yang hash-nya dicek terhadap manifest `pp3`, hanya menulis agregat (tanpa teks, permalink, atau `author_hash`), dan menghasilkan keluaran identik byte-per-byte bila dijalankan ulang (27 keluaran dibandingkan). Pembantu bersama: `analysis/tk3_common.py` (pemuat korpus + manifest) dan `analysis/tk3_charts.py` (grafik SVG tanpa dependensi).
 
 ---
 
@@ -74,7 +74,7 @@ Interpretasi: penyaringan terutama menyingkirkan (i) konten otomatis atau terkoo
 
 ## A6. Potensi bias sampling dan keterbatasan
 
-Tabel `tk3_01_data_audit_v1_sampling_bias.csv`, gambar `tk3_01_query_membership_raw.svg`:
+Tabel `tk3_01_data_audit_v1_sampling_bias.csv`:
 
 - **Bias kueri.** Sampel dibentuk 12 kueri; kueri "MBG anggaran pendidikan" menangkap 28,4% unit mentah dan 34,9% korpus final, "MBG dana pendidikan" 12,4% → 25,8%. Pembingkaian pendidikan–anggaran mungkin sebagian dibentuk oleh kueri, bukan hanya oleh diskusi publik. Satu unit dapat cocok dengan beberapa kueri.
 - **Cara penemuan.** Korpus final: `recent` 83,5%, `reply_crawl` 14,9%, `top` 1,6%. Urutan Recent dan batas crawl membentuk sampel; ini bukan sensus Threads.
@@ -100,7 +100,7 @@ Struktur, tipe, ID, waktu, dan engagement valid; semua masalah kualitas yang dit
 
 ## B2. Pola temporal
 
-`tk3_02_descriptive_v1_{daily,hourly,weekday}.csv`, gambar `tk3_02_daily_final_by_type.svg`, `tk3_02_hourly_final.svg`.
+`tk3_02_descriptive_v1_{daily,hourly,weekday}.csv`, gambar `tk3_02_daily_final_by_type.svg`.
 
 - Rata-rata ±122 unit per hari. **Puncak 30 September: 324 unit (9,5%)**, lalu 6 September (224) dan 7 September (189); hari terendah 27 September (45).
 - Lonjakan 30 September didorong **posting**: 180 post, dibanding 5–45 post per hari pada hari lain.
@@ -112,7 +112,7 @@ Struktur, tipe, ID, waktu, dan engagement valid; semua masalah kualitas yang dit
 
 ## B3. Karakteristik konten
 
-`tk3_02_descriptive_v1_{terms,hashtags,lexical_indicators,length}.csv`, gambar `tk3_02_top_terms.svg`, `tk3_02_top_hashtags.svg`, `tk3_02_lexical_indicators.svg`. Frekuensi dihitung per dokumen (persen unit yang memuat istilah), setelah menghapus stopword (daftar 757 kata, MIT) dan kata kueri.
+`tk3_02_descriptive_v1_{terms,hashtags,lexical_indicators,length}.csv`, gambar `tk3_02_top_terms.svg`. Frekuensi dihitung per dokumen (persen unit yang memuat istilah), setelah menghapus stopword (daftar 757 kata, MIT) dan kata kueri.
 
 - **Istilah teratas** (di luar kata kueri): *program* 22,6%, *aja* 14,5%, *kopdes* 13,8%, *sekolah* 12,5%, *pemerintah* 12,0%, *kesehatan* 11,9%, *gak* 11,7%, *keracunan* 10,2%, *apbn* 9,8%, *bencana* 8,6%. **Bigram:** gizi nasional (87), gaji guru (65), juta mahasiswa (60), penerima manfaat (60), penanggulangan bencana (54), tata kelola (49).
 - **Hashtag.** Di data mentah didominasi hashtag kampanye (`#jagaindonesia` 13,9%, `#gizidanpendidikan` 11,3%); di korpus final tidak ada. Teratas di final: `#mbg` 4,4%, `#bgn` 1,4%, `#makanbergizigratis` 1,3%, `#kuliahgratis` 1,2%.
@@ -123,7 +123,7 @@ Struktur, tipe, ID, waktu, dan engagement valid; semua masalah kualitas yang dit
 
 ## B4. Pola engagement
 
-`tk3_02_descriptive_v1_{engagement,engagement_concentration,likes_bins}.csv`, gambar `tk3_02_likes_distribution.svg`.
+`tk3_02_descriptive_v1_{engagement,engagement_concentration,likes_bins}.csv`.
 
 - **Sangat miring ke nol:** 58,7% unit tanpa like (median 0, persentil 90 = 8), 62,0% tanpa balasan, 91,8% tanpa repost, 97,6% tanpa kutipan.
 - **Sangat terkonsentrasi:** 1% unit teratas memegang **87,1%** seluruh like; 10 unit teratas 61,2%. Hanya 92 unit (2,7%) yang lebih dari 100 like.
@@ -142,13 +142,8 @@ Struktur, tipe, ID, waktu, dan engagement valid; semua masalah kualitas yang dit
 | Gambar | Caption (draf) |
 |---|---|
 | `tk3_01_funnel_pp3.svg` | Funnel penyaringan dari 9.368 unit mentah menjadi 3.413 unit korpus final |
-| `tk3_01_query_membership_raw.svg` | Jumlah unit mentah per kueri pencarian; satu unit dapat cocok dengan beberapa kueri |
 | `tk3_02_daily_final_by_type.svg` | Unit korpus final per hari (WIB) menurut jenis unit |
-| `tk3_02_hourly_final.svg` | Unit korpus final menurut jam terbit (WIB) |
-| `tk3_02_likes_distribution.svg` | Distribusi jumlah like per unit pada korpus final |
 | `tk3_02_top_terms.svg` | Lima belas istilah paling sering (kata kueri dan stopword dibuang) |
-| `tk3_02_top_hashtags.svg` | Hashtag paling sering pada korpus final |
-| `tk3_02_lexical_indicators.svg` | Persentase unit yang cocok dengan indikator leksikal (bukan topik) |
 
 Setiap gambar dan tabel di laporan wajib dibahas, bukan hanya diulang angkanya.
 

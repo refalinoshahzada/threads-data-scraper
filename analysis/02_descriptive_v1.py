@@ -193,29 +193,16 @@ def main() -> None:
         path = REPORTS / f"{PREFIX}_{name}.csv"
         table.to_csv(path, index=False, encoding="utf-8")
         outputs.append(path)
-    daily, hourly = tables["daily"], tables["hourly"]
+    daily = tables["daily"]
     fig = lambda name: FIGURES / f"tk3_02_{name}.svg"
     charts.stacked_bar_svg(fig("daily_final_by_type"), "Unit korpus final per hari (WIB), menurut jenis unit", daily.date_wib.str[5:].tolist(),
                            {"post": daily.final_post.tolist(), "reply": daily.final_reply.tolist(),
                             "self_thread": daily.final_self_thread.tolist()},
                            ylabel="jumlah unit", note="n = 3.413. Pola harian dipengaruhi cakupan pencarian/crawl, bukan hanya aktivitas publik.", label_every=2)
-    charts.bar_svg(fig("hourly_final"), "Unit korpus final menurut jam terbit (WIB)", [f"{h:02d}" for h in hourly.hour_wib],
-                   hourly.final.tolist(), ylabel="jumlah unit", note="n = 3.413. Jam pada zona WIB.")
-    bins = tables["likes_bins"]
-    charts.bar_svg(fig("likes_distribution"), "Distribusi jumlah like per unit (korpus final)", bins.likes.tolist(), bins.units.tolist(),
-                   ylabel="jumlah unit", note="Sangat miring ke nol; sumbu x berupa kelas jumlah like.")
     terms = tables["terms"]
     top = terms[terms.list == "unigram_excluding_query_words"].head(15)
     charts.hbar_svg(fig("top_terms"), "15 istilah paling sering (jumlah unit; kata kueri dan stopword dibuang)", top.term.tolist(), top.units.tolist(),
                     note="Frekuensi dokumen, bukan tema. n = 3.413 unit.")
-    tags = tables["hashtags"]
-    tags = tags[tags.group == "in_final"].head(12)
-    charts.hbar_svg(fig("top_hashtags"), "Hashtag paling sering di korpus final (jumlah unit)", tags.hashtag.tolist(), tags.units.tolist(),
-                    note="Hashtag kampanye sudah dikeluarkan dari korpus final.")
-    lex = tables["lexical_indicators"]
-    lex = lex[lex.group == "in_final"]
-    charts.hbar_svg(fig("lexical_indicators"), "Indikator leksikal (% unit korpus final)", lex.indicator.tolist(), lex.pct.tolist(),
-                    note="Indikator kata, bukan topik; satu unit dapat cocok dengan beberapa indikator.")
     outputs += sorted(FIGURES.glob("tk3_02_*.svg"))
     c = tables["characteristics"]
     get = lambda g, m: c[(c.group == g) & (c.metric == m)].value.iloc[0]

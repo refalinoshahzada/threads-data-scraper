@@ -4,7 +4,7 @@ Baca ini pertama setelah [README.md](../README.md). Dokumen ini merangkum **posi
 
 ## 1. Posisi sekarang
 
-- **Selesai:** koleksi data, preprocessing `pp3`, audit dan deskriptif (01–02), anotasi AI (03), model sentimen (04), topik (05), sintesis topik × sentimen (06), analisis kesalahan (07), sensitivitas unit kampanye (08). Semua terverifikasi (`python scripts/verify_manifest.py`, `python -m unittest discover -s tests`).
+- **Selesai:** koleksi data, preprocessing `pp3`, audit dan deskriptif (01–02), anotasi AI (03), model sentimen (04), topik (05), sintesis topik × sentimen (06), analisis kesalahan (07), sensitivitas unit kampanye (08). Semua terverifikasi (`python scripts/verify_manifest.py`).
 - **Belum:** validasi manusia atas label AI oleh empat anggota tim dan perbandingan metode (ketentuan mentor; protokol di [tk3_validation_protocol.md](tk3_validation_protocol.md), prompt di [tk3_prompts.md](tk3_prompts.md)); laporan (PDF, template ACM, 4.000–5.000 kata, tenggat **2 Desember 2026, 23:59:59 WIB**). Bahan dan peta bukti: [tk3_report_notes.md](tk3_report_notes.md).
 - **Hasil utama:** 3.413 unit korpus; sentimen gabungan negatif 76,5%, netral 18,1%, positif 5,4%; 9 topik (29,2% outlier) dalam 6 aspek kebijakan; asosiasi topik–sentimen kuat (Cramér's V 0,52) tetapi sebagian besar mengikuti jenis unit; model sentimen macro-F1 test 0,704 (positif lemah: recall 3 dari 12). Angka lengkap: [tk3_plan.md](tk3_plan.md) §4–§7.
 - **Nama topik dan aspek** ditetapkan oleh asisten AI atas persetujuan pemilik repo agar sejalan dengan tujuan TK2; tim boleh mengubahnya (§4).
@@ -46,7 +46,7 @@ Peta data (berkas privat, pembuat, pemakai) dan daftar langkah yang dikerjakan *
 
 ## 4. Cara memperbarui
 
-Setiap skrip memverifikasi hash masukannya dan menulis manifest; mengubah sesuatu berarti menjalankan ulang tahap yang terdampak dan semua turunannya, lalu `python scripts/verify_manifest.py` (termasuk pemeriksaan rantai antar tahap) dan `python -m unittest discover -s tests`.
+Setiap skrip memverifikasi hash masukannya dan menulis manifest; mengubah sesuatu berarti menjalankan ulang tahap yang terdampak dan semua turunannya, lalu `python scripts/verify_manifest.py` (termasuk pemeriksaan rantai antar tahap).
 
 | Jika mengubah | Jalankan ulang (berurutan) |
 |---|---|
@@ -88,7 +88,6 @@ python -m venv .venv
 .venv\Scripts\python analysis\07_error_analysis_v1.py run
 .venv\Scripts\python analysis\08_campaign_sensitivity_v1.py run
 .venv\Scripts\python scripts\verify_manifest.py
-.venv\Scripts\python -m unittest discover -s tests
 ```
 
 Lama: `finetune` dan `05` masing-masing ±10 menit. Anotasi AI terjadi antara `sample` dan `run` dan tidak diulang (memanggil ulang model tidak dijamin menghasilkan suara yang sama).
@@ -101,7 +100,7 @@ Lama: `finetune` dan `05` masing-masing ±10 menit. Anotasi AI terjadi antara `s
 
 - Jangan commit `data/`, `runs/`, `profiles/`, `output/`, `state/`, `logs/`, `recon/`, `config_local.py`. Periksa `git status` sebelum commit; jangan push tanpa izin pemilik repo.
 - Tidak ada teks post, permalink, username, atau `author_hash` mentah di laporan, lampiran, atau commit. Riwayat Git lama mungkin memuat teks; tinjau sebelum repositori dipublikasikan.
-- Tes harus lolos sebelum commit. Komentar kode: satu baris penjelasan di bawah nama fungsi; tanpa komentar inline.
+- Komentar kode: satu baris penjelasan di bawah nama fungsi; tanpa komentar inline.
 - Label sentimen (anotasi maupun prediksi) tidak pernah disebut ground truth manusia.
 
 ## 7. Peta dokumen

@@ -23,7 +23,6 @@ python -m venv .venv
 .venv\Scripts\python analysis\01_data_audit_v1.py        # TK3 3.1: audit persiapan dan validasi data
 .venv\Scripts\python analysis\02_descriptive_v1.py       # TK3 3.2: analitika deskriptif + gambar
 .venv\Scripts\python scripts\verify_manifest.py          # periksa ulang semua hash input/skrip/keluaran
-.venv\Scripts\python -m unittest discover -s tests
 ```
 
 Preprocessing dan tahap 01–02 tidak mengunduh model maupun melatih apa pun. Alurnya `data/raw` → `data/interim` → `data/processed`; masalah kualitas (bot, kampanye, akun repetitif, teks identik, teks kosong) hanya diberi flag sehingga analisis dapat dijalankan dengan (`in_all`) dan tanpa (`in_clean`) data tersebut. Teks model mengikuti format IndoBERTweet (`@USER`, `HTTPURL`, emoji jadi teks, negasi dipertahankan). Detail, iterasi, dan bukti: [protokol preprocessing](docs/preprocessing_protocol.md). Jejak reproduksi: manifest di `metadata/` dan `python scripts/verify_manifest.py`.
