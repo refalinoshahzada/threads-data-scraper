@@ -101,7 +101,6 @@ def confusion(frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 
 
 def attach_categories(errors: pd.DataFrame) -> pd.DataFrame:
-    """Attach the read error category to each validation error."""
     cats = pd.read_csv(CATEGORY_FILE, dtype=str)
     unknown = set(cats.category) - set(CATEGORIES)
     if unknown:
