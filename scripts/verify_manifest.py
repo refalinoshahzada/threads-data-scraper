@@ -6,22 +6,24 @@ Run: python scripts/verify_manifest.py                       # all manifests in 
 The chain check confirms that every input a stage recorded is byte-identical to the output recorded by the
 stage that produced it, so no stage was run on a stale file.
 
-A script hash matches if the file's bytes match, or if they match after CRLF -> LF (so a Windows checkout
-verifies). Exit code 1 and a list of mismatches if anything differs; nothing is ever rewritten.
+For Python files edited in the comment cleanup, verify the recorded hash against the original Git blob
+and check that the current code differs only in comments or function docstrings.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOOKUP_DIRS = ("data/interim", "data/interim/relevance_audit_pp3", "reports", "scripts")
+SOURCE_BEFORE_CLEANUP = "bf14651ccf1c5fee97effe43c6044a0a99e565ef"
 
 
 def sha256(data: bytes) -> str:
-    """SHA-256 of bytes."""
     return hashlib.sha256(data).hexdigest()
 
 
@@ -29,6 +31,34 @@ def file_matches(path: Path, expected: str, text: bool = False) -> bool:
     """Whether a file matches its recorded hash."""
     data = path.read_bytes()
     return sha256(data) == expected or (text and sha256(data.replace(b"\r\n", b"\n")) == expected)
+
+
+def python_structure(source: bytes) -> str:
+    """Keep module help and type comments when comparing executable code."""
+    tree = ast.parse(source, type_comments=True)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(node) is not None:
+            node.body.pop(0)
+    return ast.dump(tree)
+
+
+def source_matches(path: Path, expected: str) -> bool:
+    if file_matches(path, expected, text=True):
+        return True
+    if path.suffix != ".py":
+        return False
+
+    name = path.relative_to(ROOT).as_posix()
+    try:
+        original = subprocess.check_output(
+            ["git", "show", f"{SOURCE_BEFORE_CLEANUP}:{name}"], cwd=ROOT, stderr=subprocess.DEVNULL,
+        )
+        lf = original.replace(b"\r\n", b"\n")
+        if expected not in (sha256(lf), sha256(lf.replace(b"\n", b"\r\n"))):
+            return False
+        return python_structure(path.read_bytes()) == python_structure(original)
+    except (OSError, SyntaxError, subprocess.CalledProcessError):
+        return False
 
 
 def locate(name: str) -> Path | None:
@@ -42,7 +72,6 @@ def locate(name: str) -> Path | None:
 
 
 def check(manifest_path: Path) -> list[str]:
-    """List all hash mismatches of one manifest."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     problems: list[str] = []
     checks: list[tuple[str, str, bool, str]] = []
@@ -66,7 +95,7 @@ def check(manifest_path: Path) -> list[str]:
         path = locate(name)
         if path is None:
             problems.append(f"{label} missing: {name}")
-        elif not file_matches(path, expected, is_text):
+        elif not (source_matches(path, expected) if is_text else file_matches(path, expected)):
             problems.append(f"{label} hash differs: {name}")
     return problems
 
@@ -84,7 +113,6 @@ def chain_problems(paths: list[Path]) -> list[str]:
 
 
 def main() -> int:
-    """Verify the given manifests, or all of them."""
     paths = [Path(a).resolve() for a in sys.argv[1:]] or sorted((ROOT / "metadata").glob("*manifest*.json"))
     failed = 0
     for path in paths:

@@ -22,7 +22,6 @@ PARTITIONS = ("train", "validation", "test")
 
 
 def checked_csv(path: Path, expected_hash: str) -> pd.DataFrame:
-    """Read an input only when it matches the original experiment."""
     if not path.is_file():
         raise SystemExit(f"Missing {common.rel(path)}. Use the original TK3 input (see docs/tk3_sentiment_comparison.md).")
     if common.sha256_of(path) != expected_hash:
@@ -45,7 +44,6 @@ def load_partitions(original: dict) -> tuple[pd.DataFrame, dict[str, pd.DataFram
 
 
 def score_partitions(labeled: pd.DataFrame, predictions: np.ndarray) -> dict[str, pd.DataFrame]:
-    """Build the same evaluation tables as the original IndoBERTweet run."""
     metrics, confusion = [], []
     for partition in PARTITIONS:
         mask = labeled.partition.eq(partition).to_numpy()

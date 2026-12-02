@@ -51,7 +51,6 @@ def ensemble(final: pd.DataFrame) -> pd.DataFrame:
 
 
 def with_predictions(frame: pd.DataFrame) -> pd.DataFrame:
-    """Add predicted label, confidence and error flag."""
     p = frame[[f"p_{c}" for c in LABELS]].to_numpy()
     out = frame.copy()
     out["pred"] = np.array(LABELS)[p.argmax(axis=1)]
@@ -63,7 +62,6 @@ def with_predictions(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def class_type_table(frame: pd.DataFrame) -> pd.DataFrame:
-    """Error rate by true class and unit type."""
     rows = []
     for by, value in [("all", None)] + [("unit_type", t) for t in sorted(frame.unit_type.unique())]:
         part = frame if value is None else frame[frame.unit_type == value]
@@ -75,7 +73,6 @@ def class_type_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def confidence_table(frame: pd.DataFrame) -> pd.DataFrame:
-    """Error rate by confidence bin."""
     bins = pd.cut(frame.confidence, list(CONFIDENCE_BINS), right=False)
     rows = [{"confidence": f"{b.left:g}-{min(b.right, 1):g}", "n": len(g), "errors": int(g.error.sum()),
              "error_rate": round(float(g.error.mean()), 4)} for b, g in frame.groupby(bins, observed=True)]
@@ -87,7 +84,6 @@ def confidence_table(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def category_table(errors: pd.DataFrame) -> pd.DataFrame:
-    """Summary of the error categories."""
     table = errors.groupby("category").agg(n=("unit_id", "size"),
                                            true_labels=("label", lambda s: "/".join(sorted(set(s)))),
                                            predicted_labels=("pred", lambda s: "/".join(sorted(set(s)))),
@@ -116,7 +112,6 @@ def attach_categories(errors: pd.DataFrame) -> pd.DataFrame:
 
 
 def stage_run() -> None:
-    """Analyse validation errors and write reports and confusion figures."""
     _, final = common.load_corpus()
     scored = ensemble(final)
     split = pd.read_csv(SPLIT, dtype=str, keep_default_na=False)

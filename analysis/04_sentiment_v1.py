@@ -50,7 +50,6 @@ MODEL_NAME = "indobertweet_ensemble"
 
 
 def manifest_path(stage: str) -> Path:
-    """Manifest path of a stage."""
     return ROOT / f"metadata/analysis_04_sentiment_v1_{stage}_manifest.json"
 
 
@@ -63,12 +62,10 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def to_labels(proba: np.ndarray) -> np.ndarray:
-    """Most probable label per row."""
     return np.array(LABELS)[proba.argmax(axis=1)]
 
 
 def macro_f1(y_true, y_pred) -> float:
-    """Macro-averaged F1 over the three classes."""
     return float(f1_score(y_true, y_pred, labels=list(LABELS), average="macro", zero_division=0))
 
 
@@ -82,7 +79,6 @@ def bootstrap_ci(y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> tuple[flo
 
 
 def metric_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray, seed: int) -> list[dict]:
-    """Per-class and macro precision, recall and F1."""
     p, r, f, s = precision_recall_fscore_support(y_true, y_pred, labels=list(LABELS), zero_division=0)
     rows = [{"model": name, "partition": part, "class": c, "precision": round(p[i], 4), "recall": round(r[i], 4),
              "f1": round(f[i], 4), "support": int(s[i])} for i, c in enumerate(LABELS)]
@@ -94,7 +90,6 @@ def metric_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray, se
 
 
 def confusion_rows(name: str, part: str, y_true: np.ndarray, y_pred: np.ndarray) -> list[dict]:
-    """Confusion matrix as table rows."""
     matrix = confusion_matrix(y_true, y_pred, labels=list(LABELS))
     return [{"model": name, "partition": part, "true": t, **{f"pred_{c}": int(matrix[i, j]) for j, c in enumerate(LABELS)}}
             for i, t in enumerate(LABELS)]
@@ -123,7 +118,6 @@ def class_weights(labels: pd.Series) -> list[float]:
 
 
 def encode(tokenizer, texts: list[str], max_length: int):
-    """Tokenize texts with truncation."""
     return tokenizer(texts, truncation=True, max_length=max_length)
 
 
@@ -206,7 +200,6 @@ def train_run(spec: dict, train: pd.DataFrame, validation: pd.DataFrame, lr: flo
 
 
 def weights_file(lr: float, seed: int) -> Path:
-    """Weights path of one fine-tune run."""
     return RUNS / f"indobertweet_lr{lr:g}_seed{seed}.pt"
 
 

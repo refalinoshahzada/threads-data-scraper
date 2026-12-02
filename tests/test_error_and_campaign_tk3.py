@@ -1,4 +1,3 @@
-"""Checks for TK3 stages 07 (error analysis) and 08 (campaign sensitivity)."""
 from __future__ import annotations
 
 import importlib.util

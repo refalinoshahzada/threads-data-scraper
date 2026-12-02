@@ -70,7 +70,6 @@ def write_csv(path: Path, rows: list[dict], fields: tuple[str, ...]) -> None:
 
 
 def read_rows(path: Path) -> list[dict]:
-    """Read a CSV into a list of dicts."""
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
@@ -161,7 +160,6 @@ def decide(votes: list[dict]) -> tuple[str, str, int, str]:
 
 
 def fleiss_kappa(rows: list[list[str]]) -> float:
-    """Fleiss kappa over the four decisions."""
     table = np.array([[r.count(c) for c in DECISIONS] for r in rows], dtype=float)
     n = table.sum(axis=1)[0]
     p_j = table.sum(axis=0) / table.sum()
@@ -171,7 +169,6 @@ def fleiss_kappa(rows: list[list[str]]) -> float:
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:
-    """Cohen kappa between two raters."""
     n = len(a)
     po = sum(x == y for x, y in zip(a, b)) / n
     pe = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))
@@ -212,7 +209,6 @@ def audit_table(consensus: pd.DataFrame, verifier: list[dict]) -> pd.DataFrame:
 
 
 def audit_summary(audit: pd.DataFrame) -> pd.DataFrame:
-    """Confirmation rates of the blind re-read."""
     rows = []
     for kind, group in audit.groupby("kind"):
         rows.append({"check": kind, "n": len(group), "confirmed": int(group.confirmed.sum()),
@@ -335,7 +331,6 @@ def sample() -> None:
 
 
 def run() -> None:
-    """Build consensus, quality reports, the 25% sample and the split."""
     full, final = common.load_corpus()
     order, votes, round_of, frame_of, files = load_votes(set(final.unit_id))
     consensus = {u: decide([votes[a][u] for a in AGENTS]) for u in order}

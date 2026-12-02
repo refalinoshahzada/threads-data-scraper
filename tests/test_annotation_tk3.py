@@ -1,4 +1,3 @@
-"""Checks for TK3 stage 03: consensus rule, vote validation, quality maths, audit, 25% selection, leakage-safe split."""
 from __future__ import annotations
 
 import csv

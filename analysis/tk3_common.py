@@ -28,7 +28,6 @@ BOOL_COLUMNS = (
 
 
 def sha256_of(path: Path) -> str:
-    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -38,7 +37,6 @@ def text_sha256_of(path: Path) -> str:
 
 
 def rel(path: Path) -> str:
-    """Path relative to the project root."""
     return path.relative_to(ROOT).as_posix()
 
 
@@ -67,7 +65,6 @@ def load_corpus() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def git_state() -> dict:
-    """Current commit and whether the tree is dirty."""
     def run(*args: str) -> str | None:
         try:
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()

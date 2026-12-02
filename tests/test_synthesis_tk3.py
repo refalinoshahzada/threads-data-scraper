@@ -1,4 +1,3 @@
-"""Checks for TK3 stage 06: topic x sentiment table, association statistics, unit-table integrity."""
 from __future__ import annotations
 
 import importlib.util

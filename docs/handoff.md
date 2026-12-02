@@ -60,7 +60,7 @@ Setiap skrip memverifikasi hash masukannya dan menulis manifest; mengubah sesuat
 | `tk3_charts.py` | 01, 02, 05, 06, 07 |
 | preprocessing | `preprocess_v3.py`, lalu semua tahap |
 
-Gunakan skrip dengan nomor versi baru bila metode berubah. Catat perubahan pengaturan di manifest run.
+Gunakan skrip dengan nomor versi baru bila metode berubah. Catat perubahan pengaturan di manifest run. Untuk run lama, pemeriksa memakai riwayat Git untuk mencocokkan hash sumber asli, lalu membandingkan struktur Python saat perubahan hanya berupa komentar atau docstring fungsi.
 
 ## 5. Reproduksi
 

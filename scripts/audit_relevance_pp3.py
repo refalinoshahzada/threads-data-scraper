@@ -34,7 +34,6 @@ ANSWERS = ("yes", "no", "unclear")
 
 
 def sha256_of(path: Path) -> str:
-    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -50,7 +49,6 @@ def prepare() -> None:
 
 
 def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
-    """Wilson 95% interval of a proportion."""
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
@@ -58,7 +56,6 @@ def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float:
-    """Cohen kappa between two raters."""
     n = len(a)
     observed = sum(x == y for x, y in zip(a, b)) / n
     expected = sum((a.count(c) / n) * (b.count(c) / n) for c in set(a) | set(b))

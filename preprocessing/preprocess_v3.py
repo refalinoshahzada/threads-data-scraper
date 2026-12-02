@@ -331,12 +331,10 @@ def step6b_audit_sample(df: pd.DataFrame) -> None:
 
 
 def sha256_of(path: Path) -> str:
-    """SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def git_state() -> dict:
-    """Current commit and whether the tree is dirty."""
     def run(*args: str) -> str | None:
         try:
             return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
@@ -347,7 +345,6 @@ def git_state() -> dict:
 
 
 def step7_write_outputs(df: pd.DataFrame, flags: dict) -> None:
-    """Write processed files and a provenance manifest (inputs, parameters, versions, outputs)."""
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     df.loc[df.in_final, list(ANALYSIS_COLUMNS)].to_csv(
         FINAL_CSV, index=False, encoding="utf-8", quoting=csv.QUOTE_ALL)
@@ -380,7 +377,6 @@ def step7_write_outputs(df: pd.DataFrame, flags: dict) -> None:
 
 
 def main() -> None:
-    """Run all steps and write outputs and manifest."""
     df = step1_load_validate()
     original_rows = len(df)
     df = step2_clean_and_flag(df)

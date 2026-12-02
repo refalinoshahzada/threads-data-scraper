@@ -43,7 +43,6 @@ SPIKE_DAY = "2026-09-30"
 
 
 def load_module(name: str, path: Path):
-    """Import a script file as a module."""
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -52,7 +51,6 @@ def load_module(name: str, path: Path):
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """Wilson 95% interval of a proportion."""
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
@@ -84,7 +82,6 @@ def predict_campaign(units: pd.DataFrame, pre) -> np.ndarray:
 
 
 def share_rows(group: str, labels: pd.Series) -> list[dict]:
-    """Label counts and shares with intervals."""
     rows = []
     for label in LABELS:
         k = int((labels == label).sum())
@@ -95,7 +92,6 @@ def share_rows(group: str, labels: pd.Series) -> list[dict]:
 
 
 def stage_run() -> None:
-    """Predict campaign units and compare with the main corpus."""
     full, final = common.load_corpus()
     pre = load_module("preprocess_v3", PREPROCESS_SCRIPT)
     units = campaign_units(full)

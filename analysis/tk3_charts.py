@@ -9,7 +9,6 @@ FONT = "font-family=\"Helvetica, Arial, sans-serif\""
 
 
 def _nice_max(value: float) -> float:
-    """Round a maximum up to an axis-friendly value."""
     if value <= 0:
         return 1.0
     magnitude = 10 ** (len(str(int(value))) - 1)
@@ -20,7 +19,6 @@ def _nice_max(value: float) -> float:
 
 
 def _frame(width: int, height: int, title: str, note: str, body: str) -> str:
-    """Wrap chart content in an SVG with title and note."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
             f'<rect width="{width}" height="{height}" fill="white"/>'
             f'<text x="20" y="26" font-size="16" font-weight="bold" {FONT}>{escape(title)}</text>'
@@ -30,14 +28,12 @@ def _frame(width: int, height: int, title: str, note: str, body: str) -> str:
 
 def bar_svg(path: Path, title: str, labels: list[str], values: list[float], *, ylabel: str = "", note: str = "",
             color: str = PALETTE[0], label_every: int = 1) -> None:
-    """Single-series bar chart."""
     stacked_bar_svg(path, title, labels, {ylabel or "n": values}, ylabel=ylabel, note=note, colors=(color,),
                     label_every=label_every, legend=False)
 
 
 def stacked_bar_svg(path: Path, title: str, labels: list[str], series: dict[str, list[float]], *, ylabel: str = "",
                     note: str = "", colors: tuple[str, ...] = PALETTE, label_every: int = 1, legend: bool = True) -> None:
-    """Stacked bar chart with legend."""
     n = len(labels)
     left, top, bottom, right = 70, 50, 70, 20
     width = max(560, left + right + n * 22)

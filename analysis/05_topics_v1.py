@@ -51,22 +51,18 @@ HELPERS = [Path(common.__file__), Path(charts.__file__), MODELS, common.STOPWORD
 
 
 def manifest_path() -> Path:
-    """Manifest path of this stage."""
     return ROOT / "metadata/analysis_05_topics_v1_run_manifest.json"
 
 
 def stopwords() -> list[str]:
-    """Load the Indonesian stopword list."""
     return [w.strip() for w in common.STOPWORDS.read_text(encoding="utf-8").splitlines() if w.strip() and not w.startswith("#")]
 
 
 def count_vectorizer(min_df: int = 3) -> CountVectorizer:
-    """Word counter with stopwords and a minimum document frequency."""
     return CountVectorizer(stop_words=stopwords(), min_df=min_df, token_pattern=r"(?u)\b[^\W\d_]{3,}\b")
 
 
 def embed(texts: list[str]) -> np.ndarray:
-    """Sentence embeddings of the texts."""
     os.environ.setdefault("HF_HOME", str(DEFAULT_HF_HOME))
     os.environ["HF_HUB_OFFLINE"] = "1"
     from sentence_transformers import SentenceTransformer
@@ -98,7 +94,6 @@ def diversity(topic_terms: list[list[str]]) -> float:
 
 
 def fit_bertopic(docs: list[str], embeddings: np.ndarray, min_topic_size: int, n_neighbors: int, seed: int):
-    """Fit one BERTopic model; returns topics, probabilities and top terms."""
     from bertopic import BERTopic
     from hdbscan import HDBSCAN as Hdb
     from umap import UMAP as Umap

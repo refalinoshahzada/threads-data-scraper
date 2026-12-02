@@ -1,4 +1,4 @@
-"""Collect Threads posts + replies about the MBG 2027 budget. See README.md and docs/collection_pipeline.md.
+"""Collect Threads posts and replies about the MBG 2027 budget.
 
 Flow: for each keyword run Recent then Top search (scroll + intercept GraphQL), then crawl replies of the
 kept root posts, most-replied first. Every observation is appended to raw_observations.jsonl; the deduped
@@ -39,7 +39,6 @@ class Blocked(Exception):
 
 
 def now_iso():
-    """Current UTC time as ISO text."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
@@ -131,7 +130,6 @@ class Browser:
             raise Blocked(f"page says '{hit}'")
 
     def pause(self, lo=config.DELAY_MIN, hi=config.DELAY_MAX):
-        """Wait a random delay."""
         end = time.time() + random.uniform(lo, hi)
         while time.time() < end:
             time.sleep(0.5)
@@ -146,7 +144,6 @@ class Browser:
         self.check_url(self.d.current_url)
 
     def scroll(self):
-        """Scroll to the bottom of the page."""
         self.d.execute_script("window.scrollTo(0, document.body.scrollHeight)")
         self.pause()
 
@@ -195,7 +192,6 @@ class Store:
         self.raw = self.raw_path.open("a", encoding="utf-8")
 
     def append(self, rows):
-        """Add new rows to the raw store."""
         for r in rows:
             self.raw.write(json.dumps(r, ensure_ascii=False) + "\n")
         self.raw.flush()
@@ -230,7 +226,6 @@ class Store:
 
 
 def in_window(row):
-    """Whether a row falls in the collection window."""
     return START_TS <= datetime.fromisoformat(row["created_at_utc"]).timestamp() < END_TS
 
 
@@ -248,7 +243,6 @@ ALL_QUERIES = [q for q, _ in load_queries(config.KEYWORDS_FILE)]
 
 
 def search_keyword(b, store, kw, mode, max_pages):
-    """Collect search results for one keyword and mode."""
     recent = mode == "recent"
     b.open(f"{config.BASE_URL}/search?q={quote(kw)}&serp_type=default" + ("&filter=recent" if recent else ""))
     pages = [pg for blob in b.embedded("searchResults") for pg in P.search_pages(blob)]
@@ -301,7 +295,6 @@ def search_keyword(b, store, kw, mode, max_pages):
 
 
 def crawl_replies(b, store, root):
-    """Collect the replies of one root post."""
     code = root["permalink"].rsplit("/", 1)[1]
     b.open(P.PERMALINK.format(code=code))
     chains, has_next = [], True
@@ -334,7 +327,6 @@ def crawl_replies(b, store, root):
 
 
 def run(args):
-    """Run the collection."""
     data_dir = Path(args.data_dir).resolve()
     (data_dir / "logs").mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=[
@@ -397,7 +389,6 @@ def run(args):
 
 
 def merge(args):
-    """Merge raw observation files into one export."""
     store = Store(Path(args.data_dir).resolve(), resume=True)
     if store.raw_path.stat().st_size:
         sys.exit(f"{store.raw_path} is not empty; merge into an empty --data-dir")
@@ -425,7 +416,6 @@ def ensure_salt(new_salt):
 
 
 def main():
-    """Command-line entry point."""
     ap = argparse.ArgumentParser(description="Threads MBG-budget scraper")
     ap.add_argument("--profile", default=config.DEFAULT_PROFILE, help="Chrome profile under ./profiles/")
     ap.add_argument("--resume", action="store_true", help="continue from state/checkpoint.json")

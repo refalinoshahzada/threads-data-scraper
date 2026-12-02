@@ -1,4 +1,4 @@
-"""Threads JSON -> output rows. See docs/history/threads_recon_2026-10-26.md."""
+"""Parse Threads responses into collection rows."""
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
@@ -12,7 +12,6 @@ FINAL_COLUMNS = ["content_id", "platform", "text", "created_at", "content_type",
 
 
 def final_row(row):
-    """Map a raw row to the team's final schema."""
     return {"content_id": f"threads:{row['unit_id']}", "platform": row["platform"], "text": row["text"],
             "created_at": row["created_at_utc"], "content_type": "post" if row["unit_type"] == "post" else "reply",
             "permalink": row["permalink"]}
@@ -51,12 +50,10 @@ def author_hash(username, salt):
 
 
 def _username(post):
-    """Username of a post."""
     return (post.get("user") or {}).get("username")
 
 
 def unit_type(post):
-    """Classify a post as post, reply or self-thread."""
     tpa = post.get("text_post_app_info") or {}
     if not tpa.get("is_reply"):
         return "post"
@@ -67,7 +64,6 @@ def unit_type(post):
 
 
 def to_row(post, utype, parent_id, root_id, salt, keyword, mode, scraped_at):
-    """Convert a post to a raw row."""
     tpa = post.get("text_post_app_info") or {}
     t = post["taken_at"]
     return {
