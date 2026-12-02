@@ -26,7 +26,6 @@ COUNT_COLUMNS = ("like_count", "reply_count", "repost_count", "quote_count")
 
 
 def sha256(path):
-    """SHA-256 of a file."""
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -43,7 +42,6 @@ def report_path(path):
 
 
 def read_csv(path, expected_columns):
-    """Read a CSV and check its columns."""
     with path.open("r", encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         if reader.fieldnames != expected_columns:
@@ -135,18 +133,20 @@ def audit(raw_path, team_path, checkpoint_path=None):
 
 
 def main():
-    """Command-line entry point."""
     command = argparse.ArgumentParser(description=__doc__)
     command.add_argument("--raw", type=Path, required=True, help="17-column threads_raw.csv")
     command.add_argument("--team", type=Path, required=True, help="6-column threads_dataset.csv")
     command.add_argument("--checkpoint", type=Path, help="optional checkpoint.json for status evidence")
     command.add_argument("--output", type=Path, required=True, help="aggregate JSON report")
     args = command.parse_args()
-    result = audit(args.raw.resolve(), args.team.resolve(), args.checkpoint.resolve() if args.checkpoint else None)
+    audit_report = audit(
+        args.raw.resolve(), args.team.resolve(), args.checkpoint.resolve() if args.checkpoint else None,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{result['files']['raw_units']['rows']} rows audited; {len(result['issues'])} issue types; {args.output}")
-    if result["issues"]:
+    args.output.write_text(json.dumps(audit_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    row_count = audit_report["files"]["raw_units"]["rows"]
+    print(f"{row_count} rows audited; {len(audit_report['issues'])} issue types; {args.output}")
+    if audit_report["issues"]:
         raise SystemExit(1)
 
 

@@ -1,4 +1,3 @@
-"""Checks for the TK3 data audit (3.1) and descriptive analytics (3.2): helpers, charts and private outputs."""
 from __future__ import annotations
 
 import importlib.util
@@ -8,6 +7,7 @@ import tempfile
 import unittest
 import xml.dom.minidom
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -56,9 +56,11 @@ class ChartTests(unittest.TestCase):
 
 
 class AuditLogicTests(unittest.TestCase):
-    def raw(self):
-        return pd.DataFrame({
-            "platform": ["threads", "threads", "other"], "unit_id": ["1", "2", "2"], "unit_type": ["post", "reply", "bogus"],
+    def test_schema_table_counts_violations_per_column(self):
+        window = (pd.Timestamp("2026-09-03T00:00:00+07:00"), pd.Timestamp("2026-09-30T23:59:59+07:00"))
+        raw_units = pd.DataFrame({
+            "platform": ["threads", "threads", "other"], "unit_id": ["1", "2", "2"],
+            "unit_type": ["post", "reply", "bogus"],
             "parent_id": [None, "1", None], "root_id": ["1", "1", "x"], "text": ["a", None, "c"],
             "created_at_utc": ["2026-09-04T01:00:00Z"] * 3, "created_at_wib": ["2026-09-04T08:00:00+07:00"] * 3,
             "like_count": ["0", "-1", "2"], "reply_count": ["0", "0", "0"], "repost_count": ["0", "0", "0"],
@@ -66,9 +68,7 @@ class AuditLogicTests(unittest.TestCase):
             "matched_keywords": [None] * 3, "search_mode": ["recent", "reply_crawl", "weird"],
             "scraped_at_utc": ["2026-09-05T00:00:00Z"] * 3})
 
-    def test_schema_table_counts_violations_per_column(self):
-        window = (pd.Timestamp("2026-09-03T00:00:00+07:00"), pd.Timestamp("2026-09-30T23:59:59+07:00"))
-        table = audit.schema_table(self.raw(), window).set_index("column")
+        table = audit.schema_table(raw_units, window).set_index("column")
         self.assertEqual(table.loc["platform", "violations"], 1)
         self.assertEqual(table.loc["unit_id", "violations"], 1)
         self.assertEqual(table.loc["unit_type", "violations"], 1)
@@ -124,6 +124,23 @@ class PrivateOutputTests(unittest.TestCase):
     def test_manifests_verify(self):
         for name in ("analysis_01_data_audit_v1_manifest.json", "analysis_02_descriptive_v1_manifest.json"):
             self.assertEqual(verifier.check(ROOT / "metadata" / name), [], name)
+
+
+class ManifestSourceTests(unittest.TestCase):
+    def test_historical_source_accepts_documentation_only_changes(self):
+        original = b'def count():\n    """Count records."""\n    return 1\n'
+        digest = verifier.sha256(original)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "count.py"
+            with patch.object(verifier, "ROOT", root), patch.object(
+                verifier.subprocess, "check_output", return_value=original,
+            ):
+                path.write_bytes(b"def count():\n    return 1\n")
+                self.assertTrue(verifier.source_matches(path, digest))
+                self.assertFalse(verifier.source_matches(path, "0" * 64))
+                path.write_bytes(b"def count():\n    return 2\n")
+                self.assertFalse(verifier.source_matches(path, digest))
 
 
 class ChainTests(unittest.TestCase):

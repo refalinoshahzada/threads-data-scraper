@@ -1,4 +1,3 @@
-"""Checks for TK3 stage 05: selection rule, coherence maths, output integrity."""
 from __future__ import annotations
 
 import importlib.util

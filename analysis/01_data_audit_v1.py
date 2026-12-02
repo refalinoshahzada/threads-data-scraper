@@ -50,7 +50,6 @@ LIMITATIONS = (
 
 
 def parse_times(raw: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
-    """Parse the UTC and WIB timestamp columns."""
     return (pd.to_datetime(raw.created_at_utc, utc=True, errors="coerce"),
             pd.to_datetime(raw.created_at_wib, utc=True, errors="coerce"))
 
@@ -163,7 +162,6 @@ def completeness_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def profile(group: pd.DataFrame) -> dict:
-    """Summary figures of one group of units."""
     authors = group.author_hash.value_counts()
     types = group.unit_type.value_counts(normalize=True)
     return {
@@ -182,7 +180,6 @@ def profile(group: pd.DataFrame) -> dict:
 
 
 def impact_table(full: pd.DataFrame) -> pd.DataFrame:
-    """Effect of each preprocessing filter on the corpus profile."""
     bot = full.in_all & full.flag_bot
     campaign = full.in_all & ~full.flag_bot & full.flag_campaign
     repeat = full.in_all & ~full.flag_bot & ~full.flag_campaign & full.flag_repeat_author
@@ -224,7 +221,6 @@ def bias_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    """Write all audit tables, the figures and the manifest."""
     full, final = common.load_corpus()
     raw = pd.read_csv(common.RAW, dtype=str)
     window = tuple(pd.Timestamp(w) for w in json.loads(common.PP3_MANIFEST.read_text(encoding="utf-8"))

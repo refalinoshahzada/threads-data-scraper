@@ -1,4 +1,4 @@
-"""Threads JSON -> output rows. See docs/history/threads_recon_2026-10-26.md."""
+"""Parse Threads responses into collection rows."""
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
@@ -12,7 +12,6 @@ FINAL_COLUMNS = ["content_id", "platform", "text", "created_at", "content_type",
 
 
 def final_row(row):
-    """Map a raw row to the team's final schema."""
     return {"content_id": f"threads:{row['unit_id']}", "platform": row["platform"], "text": row["text"],
             "created_at": row["created_at_utc"], "content_type": "post" if row["unit_type"] == "post" else "reply",
             "permalink": row["permalink"]}
@@ -51,12 +50,10 @@ def author_hash(username, salt):
 
 
 def _username(post):
-    """Username of a post."""
     return (post.get("user") or {}).get("username")
 
 
 def unit_type(post):
-    """Classify a post as post, reply or self-thread."""
     tpa = post.get("text_post_app_info") or {}
     if not tpa.get("is_reply"):
         return "post"
@@ -67,7 +64,6 @@ def unit_type(post):
 
 
 def to_row(post, utype, parent_id, root_id, salt, keyword, mode, scraped_at):
-    """Convert a post to a raw row."""
     tpa = post.get("text_post_app_info") or {}
     t = post["taken_at"]
     return {
@@ -121,8 +117,8 @@ def search_row(post, parent, salt, keyword, mode, scraped_at):
 
 def matching_queries(text, queries):
     """Queries whose every word occurs in the text (case-insensitive substring match)."""
-    t = (text or "").lower()
-    return [q for q in queries if all(w in t for w in q.lower().split())]
+    post_text = (text or "").lower()
+    return [query for query in queries if all(word in post_text for word in query.lower().split())]
 
 
 def reply_chains(obj):
@@ -145,7 +141,6 @@ def reply_chains(obj):
 
 
 def reply_rows(chains, root_pk, salt, scraped_at):
-    """Rows for the replies of a thread crawl."""
     rows = []
     for chain in chains:
         parent = str(root_pk)
@@ -158,20 +153,20 @@ def reply_rows(chains, root_pk, salt, scraped_at):
 
 def merge_rows(rows):
     """Dedupe by unit_id: union matched_keywords, keep first-seen fields, refresh counts from the latest."""
-    out = {}
-    for r in rows:
-        cur = out.get(r["unit_id"])
-        if cur is None:
-            out[r["unit_id"]] = dict(r)
+    units_by_id = {}
+    for row in rows:
+        unit = units_by_id.get(row["unit_id"])
+        if unit is None:
+            units_by_id[row["unit_id"]] = dict(row)
             continue
-        kws = [k for k in cur["matched_keywords"].split(";") if k]
-        for k in r["matched_keywords"].split(";"):
-            if k and k not in kws:
-                kws.append(k)
-        cur["matched_keywords"] = ";".join(kws)
-        for c in ("like_count", "reply_count", "repost_count", "quote_count"):
-            if r[c] is not None:
-                cur[c] = r[c]
-        for c in ("parent_id", "root_id"):
-            cur[c] = cur[c] or r[c]
-    return list(out.values())
+        keywords = [keyword for keyword in unit["matched_keywords"].split(";") if keyword]
+        for keyword in row["matched_keywords"].split(";"):
+            if keyword and keyword not in keywords:
+                keywords.append(keyword)
+        unit["matched_keywords"] = ";".join(keywords)
+        for column in ("like_count", "reply_count", "repost_count", "quote_count"):
+            if row[column] is not None:
+                unit[column] = row[column]
+        for column in ("parent_id", "root_id"):
+            unit[column] = unit[column] or row[column]
+    return list(units_by_id.values())

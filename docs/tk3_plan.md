@@ -147,7 +147,7 @@ Menggabungkan topik (tahap 05) dan sentimen (tahap 04) per `unit_id` untuk menja
 ## 8. Sisa pekerjaan
 
 1. Nama topik dan aspek sudah ditetapkan; tim dapat mengubahnya (`analysis/topic_names_v1.json`) dengan menjalankan ulang tahap 05 dan 06.
-2. Laporan pada template mengikuti [tk3_report_notes.md](tk3_report_notes.md); ekspor PDF.
+2. Masukkan [hasil perbandingan sentimen](tk3_sentiment_comparison.md) ke §4.3 dan diskusi pada [draf laporan](../report/TK3_beno.pdf).
 3. Daftar periksa akhir di `tk3_report_notes.md` §9, lalu `git status` dan publikasi hanya setelah izin pemilik repo.
 
 ## 9. Aturan tetap

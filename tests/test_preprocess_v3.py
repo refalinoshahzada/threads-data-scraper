@@ -1,4 +1,3 @@
-"""Checks for preprocess_v3 rules (synthetic frames) and, when private data exists, its outputs."""
 from __future__ import annotations
 
 import importlib.util

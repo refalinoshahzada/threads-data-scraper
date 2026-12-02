@@ -43,7 +43,6 @@ EMOJI_TOKEN = re.compile(r":[a-z0-9_&.'’()-]+:")
 
 
 def stopwords() -> set[str]:
-    """Load the Indonesian stopword list."""
     return {w.strip().lower() for w in common.STOPWORDS.read_text(encoding="utf-8").splitlines() if w.strip()}
 
 
@@ -84,7 +83,6 @@ def characteristics(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def temporal(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Unit counts per day, hour and weekday."""
     final = full[full.in_final]
     days = pd.date_range("2026-09-03", "2026-09-30").strftime("%Y-%m-%d")
     daily = pd.DataFrame({"date_wib": days})
@@ -145,7 +143,6 @@ def content(final: pd.DataFrame, full: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def engagement(full: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Engagement distribution and concentration by unit type."""
     final = full[full.in_final]
     rows, conc = [], []
     for kind, group in [("all", final)] + [(k, final[final.unit_type == k]) for k in ("post", "reply", "self_thread")]:
@@ -181,7 +178,6 @@ def thread_structure(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    """Write all descriptive tables, the figures and the manifest."""
     full, final = common.load_corpus()
     final = final.merge(full[["unit_id", "text_clean"]], on="unit_id", how="left")
     tables: dict[str, pd.DataFrame] = {"characteristics": characteristics(full), "thread_structure": thread_structure(full)}

@@ -1,4 +1,3 @@
-"""Checks for TK3 stage 04: label order, metrics, fine-tune configuration, output integrity."""
 from __future__ import annotations
 
 import importlib.util
