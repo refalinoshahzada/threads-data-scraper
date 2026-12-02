@@ -87,16 +87,18 @@ def run(check_inputs: bool = False) -> None:
     if common.sha256_of(checkpoint) != MODEL["weights_sha256"]:
         raise SystemExit("IndoBERT checkpoint hash does not match the pinned release.")
 
-    runs, weights = [], {}
+    training_runs, weights = [], {}
     for lr in config["learning_rates"]:
         for seed in config["seeds"]:
             weights[lr, seed] = RUNS / f"indobert_lr{lr:g}_seed{seed}.pt"
-            result = sentiment.train_run(MODEL, parts["train"], parts["validation"], lr, seed, weights[lr, seed])
-            runs.append(result)
-            print(result, flush=True)
-    run_table = pd.DataFrame(runs)
-    scores = run_table.groupby("learning_rate").validation_macro_f1.mean()
-    chosen_lr = float(scores.sort_values(ascending=False, kind="stable").index[0])
+            training_run = sentiment.train_run(
+                MODEL, parts["train"], parts["validation"], lr, seed, weights[lr, seed],
+            )
+            training_runs.append(training_run)
+            print(training_run, flush=True)
+    run_table = pd.DataFrame(training_runs)
+    mean_validation_f1 = run_table.groupby("learning_rate").validation_macro_f1.mean()
+    chosen_lr = float(mean_validation_f1.sort_values(ascending=False, kind="stable").index[0])
 
     tokenizer = tokenizer_class.from_pretrained(MODEL["id"], revision=MODEL["revision"])
     texts = labeled.text_model.tolist()
@@ -113,9 +115,9 @@ def run(check_inputs: bool = False) -> None:
     predictions = sentiment.to_labels(np.mean(probabilities, axis=0))
 
     tables = {"runs": run_table}
-    for kind, result in score_partitions(labeled, predictions).items():
+    for kind, indobert_table in score_partitions(labeled, predictions).items():
         prior = baseline[kind]
-        tables[kind] = pd.concat([prior.loc[prior.model.eq(sentiment.MODEL_NAME)], result])
+        tables[kind] = pd.concat([prior.loc[prior.model.eq(sentiment.MODEL_NAME)], indobert_table])
     outputs = []
     for name, table in tables.items():
         path = sentiment.REPORTS / f"{PREFIX}_{name}.csv"
@@ -130,7 +132,7 @@ def run(check_inputs: bool = False) -> None:
          "selection": original["parameters"]["selection"], "device": device,
          "precision": "fp16 autocast" if device == "cuda" else "fp32",
          "torch": torch.__version__, "transformers": transformers.__version__},
-        [*outputs, *kept_weights], {**{p: len(parts[p]) for p in PARTITIONS}, "runs": len(runs)},
+        [*outputs, *kept_weights], {**{p: len(parts[p]) for p in PARTITIONS}, "runs": len(training_runs)},
     )
     for (lr, _), path in weights.items():
         if lr != chosen_lr:
