@@ -19,13 +19,14 @@ Pembanding Transformer memakai `indolem/indobert-base-uncased`, model bahasa Ind
 2. Gunakan environment analisis yang didokumentasikan di [README](../README.md). CUDA memakai fp16 autocast seperti run asli. CPU juga didukung dengan fp32 dan dicatat di manifest. Dari PowerShell, jalankan perintah berikut. Unduhan memuat checkpoint publik dan tokenizer.
 
 ```powershell
+python analysis/04_sentiment_indobert_comparison_v1.py --check-inputs
 hf download indolem/indobert-base-uncased config.json pytorch_model.bin vocab.txt tokenizer_config.json special_tokens_map.json added_tokens.json --revision 7ccb3cd0f5b08ffbaa465aade22328e8600e23eb
 python analysis/04_sentiment_indobert_comparison_v1.py
 python scripts/verify_manifest.py metadata/analysis_04_sentiment_indobert_comparison_v1_manifest.json
 ```
 
-Fine-tuning IndoBERT selesai pada GPU Tesla T4 Kaggle dengan PyTorch 2.11.0+cu130 dan Transformers 5.13.0. Rata-rata macro-F1 validation dari tiga seed memilih laju belajar 5e-5. Hasil IndoBERTweet berasal dari run TK3 yang sudah disimpan dan memakai lingkungan GPU yang berbeda. Keluaran Kaggle diverifikasi terhadap manifest run sebelum disalin ke repo. [Sembilan run IndoBERT](../reports/tk3_04_sentiment_indobert_comparison_v1_runs.csv) · [Notebook privat Kaggle dan manifest run](https://www.kaggle.com/code/andharuhanif/tk3-indobert-vs-indobertweet?scriptVersionId=377065215)
+Fine-tuning IndoBERT selesai pada GPU Tesla T4 Kaggle dengan PyTorch 2.11.0+cu130 dan Transformers 5.13.0. Rata-rata macro-F1 validation dari tiga seed memilih laju belajar 5e-5. Hasil IndoBERTweet berasal dari run TK3 yang sudah disimpan dan memakai lingkungan GPU yang berbeda. Keluaran Kaggle diverifikasi terhadap manifest run sebelum disalin ke repo. [Skrip yang dipakai di Kaggle](https://github.com/refalinoshahzada/threads-data-scraper/blob/cb1ba7b/analysis/04_sentiment_indobert_comparison_v1.py) · [Sembilan run IndoBERT](../reports/tk3_04_sentiment_indobert_comparison_v1_runs.csv) · [Notebook privat Kaggle dan manifest run](https://www.kaggle.com/code/andharuhanif/tk3-indobert-vs-indobertweet?scriptVersionId=377065215)
 
 ## Validasi anotasi untuk laporan
 
-Templat prompt, tiga peran anotator, aturan konsensus minimal 2 dari 3, dan hasil pemeriksaan dicatat di [dokumentasi anotasi](tk3_annotation.md). Fleiss κ mencapai 0,865. Audit baca ulang oleh agen AI terpisah mengonfirmasi 65 dari 79 positif konsensus dan 19 dari 30 kasus sampel dengan persetujuan 2 dari 3. Pemeriksaan ini mengukur kesepakatan dan kerapuhan label. Validasi dengan penilai manusia masih terbuka.
+Fleiss κ mencapai 0,865. Audit baca ulang oleh anotator LLM terpisah mengonfirmasi 65 dari 79 positif konsensus dan 19 dari 30 kasus sampel dengan persetujuan 2 dari 3. Pemeriksaan ini mengukur kesepakatan dan kerapuhan label. Validasi dengan penilai manusia masih terbuka. [Metode anotasi](tk3_annotation.md)

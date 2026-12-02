@@ -1,6 +1,6 @@
 # Catatan penulisan laporan TK3
 
-Dokumen kerja untuk menulis laporan; **bukan draf laporan**. Tenggat **2 Desember 2026, 23:59:59** (PDF wajib; selain PDF bernilai 0), 4.000–5.000 kata di luar referensi, template ACM dari SCeLE tidak boleh dimodifikasi, referensi format ACM, kode di repositori publik. Status: semua analisis (preprocessing `pp3`, anotasi, sentimen, topik, sintesis topik × sentimen, analisis kesalahan, sensitivitas unit kampanye) selesai dan terverifikasi; yang tersisa adalah menulis laporan. Sebelum mengutip angka, jalankan `python scripts/verify_manifest.py`.
+Catatan ini merangkum temuan dan sumber angkanya untuk [draf laporan](../report/TK3_beno.pdf). Tambahan untuk §4.3 dan diskusi tersedia di [hasil perbandingan IndoBERTweet dan IndoBERT](tk3_sentiment_comparison.md). Gunakan template ACM dari SCeLE dan kumpulkan PDF.
 
 ## 1. Alur argumen: TK2 → jawaban RQ
 

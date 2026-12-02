@@ -1,43 +1,10 @@
-# Anotasi TK3 (tahap 03): 25% korpus, tiga agen AI, tiga kelas
+# Data berlabel TK3
 
-**Alur singkat.** Sebanyak **25% korpus (853 dari 3.413 unit)** dianotasi oleh **tiga agen AI** dengan satu pedoman. Kelasnya `positif`, `negatif`, `netral`; unit yang tidak dapat dilabeli disisihkan. 853 unit berlabel itu menjadi data latih, validasi, dan uji untuk fine-tuning **IndoBERTweet** ([tahap 04](tk3_plan.md)); 75% sisanya (2.560 unit) diberi label oleh model. **Semua label adalah label AI, bukan ground truth manusia**, dan laporan wajib menyatakan penggunaan alat bantu AI.
-
-Definisi label: [annotation_guide.md](annotation_guide.md) (`tk3_v2`, di-hash di manifest). Skrip: `python analysis/03_annotation_v1.py sample` (menarik unit putaran 2 dan menulis berkas yang dilihat agen) lalu, setelah agen AI selesai, `python analysis/03_annotation_v1.py run`, yang dihitung ulang dari suara asli di `data/analysis/03_annotation_v1/votes/` (privat). Agregat: `reports/tk3_03_annotation_v1_*.csv`; manifest: `metadata/analysis_03_annotation_v1_run_manifest.json`. Verifikasi: `python scripts/verify_manifest.py`.
+Eksperimen sentimen memakai `split.csv` dari tahap 03. Isinya 853 dari 3.413 unit, dengan kelas `positif`, `negatif`, dan `netral`. Kedua model sentimen memakai partisi yang sama. Untuk melatih model, ambil berkas split asli dari handoff privat tim. Prosedur untuk membentuk ulang split dari arsip keputusan ada di [panduan reproduksi](handoff.md).
 
 ## 1. Ketentuan anotasi
 
-**Pelaksana.** Subagen AI (alat Agent Claude Code, jenis `general-purpose`). Model tiap subagen mengikuti model sesi dan **ID-nya tidak dicatat alat** (keterbatasan penelusuran). Putaran 2 dan audit dijalankan pada 25 November 2026; tidak ada insiden isolasi yang dilaporkan. Tiga agen yang berbeda sudut pandangnya membaca unit yang sama dengan definisi label yang sama; agen hanya mengubah *cara memeriksa*, bukan *apa yang dianggap positif/negatif/netral*:
-
-| Agen | Mandat | Menyisihkan bila | Kesalahan yang dihindari |
-|---|---|---|---|
-| `literal` | menilai sikap yang **tertulis eksplisit** terhadap alokasi anggaran 2027 | sikap terhadap alokasi tidak tertulis | membaca "niat" yang tidak ada di teks |
-| `contextual` | memakai `parent_text`/`root_text` untuk memahami rujukan reply, **tanpa mewarisi sikap parent/root** | rujukan tetap tidak jelas setelah konteks dibaca | menyalin sikap parent; menganggap "setuju" selalu setuju dengan anggaran |
-| `skeptical` | mencari ambiguitas, sarkasme, dan target yang keliru | ragu (memilih `sisihkan` daripada menebak), tetapi tidak menyisihkan sikap yang tertulis jelas | menyisihkan berlebihan |
-
-**Aturan kerja bersama.**
-1. **Isolasi:** hanya membaca pedoman dan berkas sampel yang disamarkan (`unit_id, unit_type, text, parent_text, root_text, context_status`); tidak boleh membuka suara agen lain, konsensus, atau laporan.
-2. **Dibaca, bukan dihitung:** tiap unit dibaca satu per satu; tanpa aturan kata, regex, atau pengklasifikasi.
-3. **Satu keputusan per unit:** `positif`, `negatif`, `netral`, atau `sisihkan` (dengan alasan penyisihan); **tanpa skor keyakinan**.
-4. **Keluaran:** satu CSV delapan kolom per bagian (±250 unit), urutan sama dengan sampel; `reason` berupa parafrasa singkat tanpa username, permalink, atau kutipan verbatim.
-5. **Suara asli tidak boleh disunting atau dihapus.** Memanggil ulang model tidak dijamin menghasilkan suara yang sama.
-
-**Label akhir:** keputusan minimal 2 dari 3 agen yang bukan `sisihkan` ([guide](annotation_guide.md) §7); selain itu unit disisihkan dengan alasan tercatat (`tanpa_mayoritas` bila ketiganya berbeda).
-
-**Templat instruksi** (hanya `{AGEN}`, `{PERSONA}`, bagian dan rentang baris yang berubah):
-
-```text
-You are annotator `{AGEN}` (persona: {PERSONA}) in a research annotation task. Work independently.
-STRICT ISOLATION: open ONLY docs/annotation_guide.md and the blind sample file; nothing else under data/ or reports/.
-1. Follow the guide's definitions exactly (positif / negatif / netral / sisihkan). No confidence score. netral = clearly
-   about the 2027 allocation but the author states NO evaluative stance; use sisihkan (not netral) for unclear,
-   out-of-scope, context-missing or undecidable-direction units.
-2. Read every unit yourself (rows {MULAI}-{AKHIR-1}, zero-based); do NOT use keyword/regex rules or any classifier.
-3. Write exactly one CSV (same order, 8-column header from the guide, QUOTE_ALL, UTF-8). reason = short Indonesian
-   paraphrase naming the evidence; no usernames, permalinks or verbatim quotes.
-4. Modify no other repo file. Final reply: only counts of decisions and a confirmation.
-```
-
-`{PERSONA}`: `literal` = judge the author's EXPLICIT stance toward the 2027 MBG/BGN budget allocation, never infer an unwritten stance; `contextual` = use parent_text/root_text to resolve what a reply refers to but NEVER inherit the parent's stance; `skeptical` = actively look for ambiguity, sarcasm and wrong targets, choose `sisihkan` rather than guess, but do NOT set aside a stance that is plainly written.
+Tiga anotator berbasis LLM menghasilkan keputusan di luar pipeline. Mereka membaca sampel yang disamarkan secara independen, dengan fokus pada sikap eksplisit, konteks reply, dan ambiguitas. Ketiganya memakai [pedoman label yang sama](annotation_guide.md). Versi model per anotator tidak tercatat. Untuk memasukkan unit ke data berlabel, tahap 03 memerlukan dua keputusan yang sama dari tiga anotator pada salah satu kelas sentimen.
 
 ## 2. Dari sampel ke 25% data berlabel
 

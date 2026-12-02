@@ -1,6 +1,7 @@
 """Fine-tune IndoBERT and compare it with the published TK3 IndoBERTweet ensemble."""
 from __future__ import annotations
 
+import argparse
 import importlib
 import json
 import os
@@ -29,14 +30,8 @@ def checked_csv(path: Path, expected_hash: str) -> pd.DataFrame:
     return pd.read_csv(path, dtype={"unit_id": str}, keep_default_na=False)
 
 
-def run() -> None:
-    """Match the original training budget and evaluate on the same held-out units."""
-    original_path = sentiment.manifest_path("finetune")
-    original = json.loads(original_path.read_text(encoding="utf-8"))
-    config = sentiment.FINETUNE
-    if json.dumps(config, sort_keys=True) != json.dumps(original["parameters"]["finetune"], sort_keys=True):
-        raise SystemExit("Training settings differ from the published IndoBERTweet experiment.")
-
+def load_partitions(original: dict) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Join the frozen labels to the corpus and check each partition size."""
     final_path, split_path = common.FINAL, sentiment.SPLIT
     split = checked_csv(split_path, original["inputs"][common.rel(split_path)])
     final = checked_csv(final_path, original["inputs"][common.rel(final_path)])
@@ -46,11 +41,42 @@ def run() -> None:
     parts = {p: labeled.loc[labeled.partition.eq(p)].reset_index(drop=True) for p in PARTITIONS}
     if any(len(parts[p]) != original["counts"][p] for p in PARTITIONS):
         raise SystemExit("Partition sizes differ from the published experiment.")
+    return labeled, parts
 
-    original_metrics_path = sentiment.REPORTS / f"{sentiment.PREFIX}_finetune_metrics.csv"
-    original_confusion_path = sentiment.REPORTS / f"{sentiment.PREFIX}_finetune_confusion.csv"
-    original_metrics = checked_csv(original_metrics_path, original["outputs"][common.rel(original_metrics_path)])
-    original_confusion = checked_csv(original_confusion_path, original["outputs"][common.rel(original_confusion_path)])
+
+def score_partitions(labeled: pd.DataFrame, predictions: np.ndarray) -> dict[str, pd.DataFrame]:
+    """Build the same evaluation tables as the original IndoBERTweet run."""
+    metrics, confusion = [], []
+    for partition in PARTITIONS:
+        mask = labeled.partition.eq(partition).to_numpy()
+        truth, pred = labeled.label.to_numpy()[mask], predictions[mask]
+        metrics.extend(sentiment.metric_rows("indobert_ensemble", partition, truth, pred, sentiment.SEED + 4))
+        confusion.extend(sentiment.confusion_rows("indobert_ensemble", partition, truth, pred))
+    return {"metrics": pd.DataFrame(metrics), "confusion": pd.DataFrame(confusion)}
+
+
+def run(check_inputs: bool = False) -> None:
+    """Validate the inputs and optionally train on the frozen split."""
+    original_path = sentiment.manifest_path("finetune")
+    original = json.loads(original_path.read_text(encoding="utf-8"))
+    config = sentiment.FINETUNE
+    if json.dumps(config, sort_keys=True) != json.dumps(original["parameters"]["finetune"], sort_keys=True):
+        raise SystemExit("Training settings differ from the published IndoBERTweet experiment.")
+
+    labeled, parts = load_partitions(original)
+    baseline_paths = {
+        kind: sentiment.REPORTS / f"{sentiment.PREFIX}_finetune_{kind}.csv"
+        for kind in ("metrics", "confusion")
+    }
+    baseline = {
+        kind: checked_csv(path, original["outputs"][common.rel(path)])
+        for kind, path in baseline_paths.items()
+    }
+    if check_inputs:
+        for partition, rows in parts.items():
+            print(f"{partition}: {len(rows)} labeled units")
+        print("Corpus, split and IndoBERTweet reports match the original manifest.")
+        return
 
     os.environ.setdefault("HF_HOME", str(Path.home() / ".cache" / "huggingface"))
     torch, tokenizer_class, model_class = sentiment.load_transformers()
@@ -88,17 +114,10 @@ def run() -> None:
         torch.cuda.empty_cache()
     predictions = sentiment.to_labels(np.mean(probabilities, axis=0))
 
-    metrics, confusion = [], []
-    for partition in PARTITIONS:
-        mask = labeled.partition.eq(partition).to_numpy()
-        truth, pred = labeled.label.to_numpy()[mask], predictions[mask]
-        metrics.extend(sentiment.metric_rows("indobert_ensemble", partition, truth, pred, sentiment.SEED + 4))
-        confusion.extend(sentiment.confusion_rows("indobert_ensemble", partition, truth, pred))
-    tables = {
-        "runs": run_table,
-        "metrics": pd.concat([original_metrics.loc[original_metrics.model.eq(sentiment.MODEL_NAME)], pd.DataFrame(metrics)]),
-        "confusion": pd.concat([original_confusion.loc[original_confusion.model.eq(sentiment.MODEL_NAME)], pd.DataFrame(confusion)]),
-    }
+    tables = {"runs": run_table}
+    for kind, result in score_partitions(labeled, predictions).items():
+        prior = baseline[kind]
+        tables[kind] = pd.concat([prior.loc[prior.model.eq(sentiment.MODEL_NAME)], result])
     outputs = []
     for name, table in tables.items():
         path = sentiment.REPORTS / f"{PREFIX}_{name}.csv"
@@ -108,7 +127,7 @@ def run() -> None:
     common.write_manifest(
         ROOT / f"metadata/analysis_{PREFIX.removeprefix('tk3_')}_manifest.json",
         Path(__file__), [Path(sentiment.__file__), Path(common.__file__)],
-        [original_path, final_path, split_path, original_metrics_path, original_confusion_path],
+        [original_path, common.FINAL, sentiment.SPLIT, *baseline_paths.values()],
         {"model": MODEL, "finetune": config, "chosen_learning_rate": chosen_lr,
          "selection": original["parameters"]["selection"], "device": device,
          "precision": "fp16 autocast" if device == "cuda" else "fp32",
@@ -122,4 +141,6 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-inputs", action="store_true", help="verify the frozen inputs without training")
+    run(check_inputs=parser.parse_args().check_inputs)

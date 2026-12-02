@@ -1,6 +1,6 @@
-# Threads MBG 2027: collection and preprocessing
+# Analisis diskusi anggaran MBG 2027 di Threads
 
-Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027, diterbitkan **3–30 September 2026 WIB**. RQ1 membahas sentimen, RQ2 tema, dan RQ3 hubungan keduanya. Repo ini menyiapkan data dan analisis TK3. **Korpus analisis = `pp3` (3.413 unit)**; anotasi AI, model sentimen (IndoBERTweet), pemodelan topik, dan sintesis topik × sentimen sudah dijalankan; laporan belum ditulis (rencana dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); bahan laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md)).
+Proyek Analitika Media Sosial UI ini meneliti sentimen, tema, dan hubungan keduanya pada 3.413 post dan reply Threads tentang anggaran Makan Bergizi Gratis (MBG) 2027. Korpus mencakup unggahan tanggal 3–30 September 2026 WIB. [Metode dan hasil](docs/tk3_plan.md) · [Draf laporan](report/TK3_beno.pdf)
 
 ## Alur singkat
 
@@ -8,7 +8,7 @@ Proyek Analitika Media Sosial UI ini mengumpulkan post dan reply Threads tentang
 2. **Pembekuan**: ekspor disalin ke `data/raw/` dan hash-nya dicatat di `metadata/`.
 3. **Preprocessing**: `preprocessing/preprocess_v3.py` (iterasi 3) menambah flag, relevansi, dan teks model, lalu menulis **satu** dataset final untuk IndoBERTweet (`data/processed/`). `preprocess_v1.py` dan `preprocess_v2.py` adalah iterasi sebelumnya (keluarannya `pp1`/`pp2` tidak diubah). Protokol lengkap dan bukti: **[docs/preprocessing_protocol.md](docs/preprocessing_protocol.md)**. Bagian awal TK3 (§3.1 persiapan/validasi dan §3.2 deskriptif): `analysis/01_data_audit_v1.py` dan `analysis/02_descriptive_v1.py`; hasil dan interpretasi di **[docs/tk3_data_audit_and_descriptive.md](docs/tk3_data_audit_and_descriptive.md)**.
 
-Data (teks, permalink, anotasi) bersifat privat dan **tidak** ada di repo publik; yang dipublikasikan hanya kode, dokumentasi, dan ringkasan agregat.
+Untuk menjalankan ulang analisis, minta data dan anotasi dari handoff privat tim. Simpan berkas sumber di `data/` dan bobot model di `runs/`.
 
 ## Input privat
 
@@ -37,29 +37,28 @@ Preprocessing dan tahap 01–02 tidak mengunduh model maupun melatih apa pun. Al
 
 Run saat ini (`pp3`): **9.368 unit** → **8.759 `in_all`** → **6.762 `in_clean`** → **3.413 `in_final`** (teks sendiri menyebut MBG/BGN; aturan diuji dengan audit baca, lihat protokol); 818 balasan dari satu akun otomatis, 1.354 unit kampanye (1.205 pada 30 September), 100 unit dari satu akun repetitif, 507 salinan teks identik dibuang. Flag bersifat sementara, bukan bukti identitas atau koordinasi.
 
-## TK3: anotasi, sentimen, topik, sintesis
+## Analisis TK3
 
-Konteks, keputusan, cara memperbarui, dan reproduksi: [docs/handoff.md](docs/handoff.md).
+Mulai dari `data/analysis/03_annotation_v1/split.csv` yang berisi 853 label dan partisi yang dipakai dalam eksperimen. Ambil salinan asli dari handoff tim. [Asal label](docs/tk3_annotation.md) · [Reproduksi dari arsip anotasi](docs/handoff.md)
 
 Untuk perbandingan sentimen, lihat [hasil IndoBERTweet dan IndoBERT pada split yang sama](docs/tk3_sentiment_comparison.md).
 
-Tahap berikut memerlukan paket ML (`pip install -r requirements-analysis.txt`, CUDA) dan dua model di cache lokal (`analysis/ml_models.json`; set `HF_HOME`). Di Windows torch harus dimuat sebelum pandas (sudah ditangani di skrip).
+Instal paket dari `requirements-analysis.txt` dan siapkan cache model sesuai `analysis/ml_models.json` melalui `HF_HOME`. Tahap 07 juga memakai berkas audit kesalahan dari handoff tim. [Peta input](docs/tk3_plan.md#peta-data-dan-keterlacakan)
 
 ```powershell
-.venv\Scripts\python analysis\03_annotation_v1.py sample     # unit putaran 2 yang dianotasi agen AI
-.venv\Scripts\python analysis\03_annotation_v1.py run        # setelah anotasi AI: konsensus, 25% data berlabel, split
-.venv\Scripts\python analysis\04_sentiment_v1.py finetune    # IndoBERTweet; lalu: predict
+.venv\Scripts\python analysis\04_sentiment_v1.py finetune
+.venv\Scripts\python analysis\04_sentiment_v1.py predict
 .venv\Scripts\python analysis\05_topics_v1.py run
 .venv\Scripts\python analysis\06_synthesis_v1.py run
-.venv\Scripts\python analysis\07_error_analysis_v1.py run       # analisis kesalahan model (validation)
-.venv\Scripts\python analysis\08_campaign_sensitivity_v1.py run  # sensitivitas unit kampanye
+.venv\Scripts\python analysis\07_error_analysis_v1.py run
+.venv\Scripts\python analysis\08_campaign_sensitivity_v1.py run
 ```
 
-Anotasi 25% korpus (853 unit) oleh tiga agen AI ([ketentuan dan hasil](docs/tk3_annotation.md), [pedoman label](docs/annotation_guide.md)); IndoBERTweet di-fine-tune pada 597 unit dan memberi label pada 2.560 sisanya; BERTopic memberi 9 topik + outlier pada seluruh 3.413 unit; tahap 06 menggabungkan topik dan sentimen (sentimen di tiap topik) di `reports/tk3_06_*` dan gambar di `reports/figures/`; tahap 07 menganalisis kesalahan model ([docs/tk3_error_analysis.md](docs/tk3_error_analysis.md)) dan tahap 08 menguji unit kampanye yang dikeluarkan ([docs/tk3_campaign_sensitivity.md](docs/tk3_campaign_sensitivity.md)); nama dan tinjauan topik di [docs/tk3_topic_review.md](docs/tk3_topic_review.md). Rencana, aturan pemilihan, dan hasil: [docs/tk3_plan.md](docs/tk3_plan.md); batasan untuk laporan: [docs/tk3_report_notes.md](docs/tk3_report_notes.md).
+IndoBERTweet memberi label pada 2.560 unit di luar split. BERTopic menghasilkan sembilan topik serta kelompok outlier. Tabel hasil ada di `reports/` dan grafik di `reports/figures/`. [Cara membaca hasil](docs/tk3_report_notes.md)
 
-## Keputusan terbuka
+## Catatan kualitas data
 
-Akun `80ac16d6…` diberi flag sebagai bot Meta AI karena 818 balasannya; identitasnya sudah dicek pada 3 permalink publik (halaman bernama Meta AI, @meta.ai); 114 dari 120 induk reply yang terkumpul men-tag @meta.ai dan jawaban muncul median 26 detik kemudian. 81 teks kosong sudah diperiksa pada halaman publik dan seluruhnya berisi media tanpa caption (satu halaman tidak tersedia), sehingga dikeluarkan. Berikutnya: menulis laporan TK3.
+Akun Meta AI menghasilkan 818 balasan dan ditandai sebagai akun otomatis. Pemeriksaan unggahan dengan teks kosong menemukan media tanpa caption pada halaman yang dapat dibuka. [Audit kualitas data](docs/tk3_data_audit_and_descriptive.md)
 
 ## Scraper
 
