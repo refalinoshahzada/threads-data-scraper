@@ -50,6 +50,7 @@ LIMITATIONS = (
 
 
 def parse_times(raw: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """Parse the UTC and WIB timestamp columns."""
     return (pd.to_datetime(raw.created_at_utc, utc=True, errors="coerce"),
             pd.to_datetime(raw.created_at_wib, utc=True, errors="coerce"))
 
@@ -162,6 +163,7 @@ def completeness_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def profile(group: pd.DataFrame) -> dict:
+    """Summary figures of one group of units."""
     authors = group.author_hash.value_counts()
     types = group.unit_type.value_counts(normalize=True)
     return {
@@ -180,6 +182,7 @@ def profile(group: pd.DataFrame) -> dict:
 
 
 def impact_table(full: pd.DataFrame) -> pd.DataFrame:
+    """Effect of each preprocessing filter on the corpus profile."""
     bot = full.in_all & full.flag_bot
     campaign = full.in_all & ~full.flag_bot & full.flag_campaign
     repeat = full.in_all & ~full.flag_bot & ~full.flag_campaign & full.flag_repeat_author
@@ -221,6 +224,7 @@ def bias_table(full: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Write all audit tables, the figures and the manifest."""
     full, final = common.load_corpus()
     raw = pd.read_csv(common.RAW, dtype=str)
     window = tuple(pd.Timestamp(w) for w in json.loads(common.PP3_MANIFEST.read_text(encoding="utf-8"))
@@ -242,13 +246,7 @@ def main() -> None:
     charts.hbar_svg(figure_funnel, "Funnel: 9.368 unit mentah menjadi 3.413 unit korpus final",
                     steps.step.tolist(), steps.n_out.tolist(),
                     note="Jumlah unit tersisa setelah tiap langkah (berurutan). Sumber: reports/funnel_pp3.csv")
-    bias = tables["sampling_bias"]
-    queries = bias[(bias.group == "raw_all") & (bias.metric == "query_membership")]
-    figure_queries = FIGURES / "tk3_01_query_membership_raw.svg"
-    charts.hbar_svg(figure_queries, "Unit mentah per kueri pencarian (satu unit dapat cocok dengan beberapa kueri)",
-                    queries.key.tolist(), queries.n.tolist(),
-                    note="Menunjukkan kueri mana yang membentuk sampel; bukan tema. Sumber: matched_keywords")
-    outputs += [figure_funnel, figure_queries]
+    outputs += [figure_funnel]
     validity = tables["validity"]
     summary = {
         "raw_rows": len(raw), "final_rows": len(final), "checks_run": len(validity),
