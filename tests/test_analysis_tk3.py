@@ -56,9 +56,11 @@ class ChartTests(unittest.TestCase):
 
 
 class AuditLogicTests(unittest.TestCase):
-    def raw(self):
-        return pd.DataFrame({
-            "platform": ["threads", "threads", "other"], "unit_id": ["1", "2", "2"], "unit_type": ["post", "reply", "bogus"],
+    def test_schema_table_counts_violations_per_column(self):
+        window = (pd.Timestamp("2026-09-03T00:00:00+07:00"), pd.Timestamp("2026-09-30T23:59:59+07:00"))
+        raw_units = pd.DataFrame({
+            "platform": ["threads", "threads", "other"], "unit_id": ["1", "2", "2"],
+            "unit_type": ["post", "reply", "bogus"],
             "parent_id": [None, "1", None], "root_id": ["1", "1", "x"], "text": ["a", None, "c"],
             "created_at_utc": ["2026-09-04T01:00:00Z"] * 3, "created_at_wib": ["2026-09-04T08:00:00+07:00"] * 3,
             "like_count": ["0", "-1", "2"], "reply_count": ["0", "0", "0"], "repost_count": ["0", "0", "0"],
@@ -66,9 +68,7 @@ class AuditLogicTests(unittest.TestCase):
             "matched_keywords": [None] * 3, "search_mode": ["recent", "reply_crawl", "weird"],
             "scraped_at_utc": ["2026-09-05T00:00:00Z"] * 3})
 
-    def test_schema_table_counts_violations_per_column(self):
-        window = (pd.Timestamp("2026-09-03T00:00:00+07:00"), pd.Timestamp("2026-09-30T23:59:59+07:00"))
-        table = audit.schema_table(self.raw(), window).set_index("column")
+        table = audit.schema_table(raw_units, window).set_index("column")
         self.assertEqual(table.loc["platform", "violations"], 1)
         self.assertEqual(table.loc["unit_id", "violations"], 1)
         self.assertEqual(table.loc["unit_type", "violations"], 1)
